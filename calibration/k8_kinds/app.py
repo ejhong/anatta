@@ -5,26 +5,31 @@ module k8.py and its config.yaml go into the image as they are, and the helpers 
 app.py's own, unchanged (tests/test_k8_kinds.py compares them with K8's file). Claude (Opus 5.5), 1 Dec 2026.
 
 One stage, one GPU call per pair (Modal app anatta-calib-k8-kinds), on the recipient, from K8's stored keys and facts
-on the anatta-runs volume (mounted read-only):
-  kinds_pair  K8's selection of the pair's facts (app._select, copied); K8's validation split set aside; the rest cut
-              into five folds by subject. For each fold, at K8's graded layers: the natural fit (k8.fit_map), the
-              balanced fit (kinds.fit_map_weighted, the kinds weighted alike) and the two controls (k8.random_map,
-              k8.shuffled_map) on the other folds' facts; for each kind, the held-out fit on every fact of the other
-              kinds. Swaps within each fold (k8.make_swaps), read under each fit, the recipient's own key for the donor
-              subject (self-swap), the two controls and the no-op; the share of each donor key's energy in the span of
-              each fit's keys; and the anchor: K8's graded map read on K8's graded test swaps.
+on the anatta-runs volume (mounted read-only), each pair on the GPU type K8 graded it on (config pairs.gpu):
+  kinds_pair  K8's selection of the pair's facts (app._select, copied); then kinds.build_sets: K8's validation split
+              set aside, the rest cut into five folds by subject, swaps within each fold (k8.make_swaps), the held-out
+              training sets; kinds.out_of_sample_faults must find none. For each fold, at K8's graded layers: the
+              natural fit (k8.fit_map), the balanced fit (kinds.fit_map_weighted, the kinds weighted alike), and the
+              controls (k8.random_map of each, k8.shuffled_map) on the other folds' facts; for each kind, the held-out
+              fit on the facts of the other kinds that share no subject with it, its random control, and the same fit
+              centred on the kind's own facts in the other folds (described). Every swap read under each map, the
+              recipient's own key for the donor subject (self-swap) and the no-op; the share of each donor key's energy
+              in the span of the natural and held-out fits' keys; and the anchor: K8's graded map, and the self-swap,
+              read on K8's graded test swaps.
 Then, on the laptop: the reading by the rules (kinds.assess) and the card (results/cards/k8-kinds.json; numbers
-only).
+only). While the status is not 'read', only the status and why are printed.
 
 Spend: each call returns its seconds and GPU; the laptop charges (seconds + 90 s of start-up) at anatta.spend's rate
 for that GPU with 4 cores and 32 GiB, adds it to the day file (tool k8-kinds) and to the run's spend.json. The pairs
-go in waves, each only as many as the cap less the spend so far allows at the worst case (the timeout plus 90 s at the
-dearer GPU), so config cost.cap_usd and the day's cap hold whatever happens. Modal's usage page is the authority.
+go in waves, each only as many as the cap less the spend so far allows at their worst cases (the timeout plus 90 s on
+each pair's GPU), so config cost.cap_usd and the day's cap hold whatever happens. Modal's usage page is the authority.
 
 Usage, from the repo root, with the Modal CLI's venv (anatta is not installed there):
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_kinds/app.py::smoke
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_kinds/app.py::main
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_kinds/app.py::card
+  PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_kinds/app.py::rerun --donor D --recipient R
+(rerun: once, a pair whose call failed or whose record failed a validity check, after a ledger line.)
 Results (outside git): <results_root>/calib/k8-kinds/.
 """
 
@@ -83,8 +88,7 @@ app = modal.App("anatta-calib-k8-kinds", image=image)
 models_vol = modal.Volume.from_name("anatta-calib-prh-k1")
 runs_vol = modal.Volume.from_name("anatta-runs")
 COST = KC["cost"]
-FITS = ("natural", "balanced", "held_out")
-CONTROLS = ("random", "shuffled")
+MAPPED = KK.MAPPED  # every read through a map (kinds.py)
 
 
 # ------------------------------------------------------------------------------------------------ in the container
@@ -259,8 +263,8 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
     """One pair at K8's graded layers (la on the donor, lb on the recipient), on the recipient. n_limit (the smoke
     only) keeps a seeded sample of that many swaps and the first that many anchor swaps. Returns one row per swap (the
     two fact ids, the fold, the kind and relation, a hit or miss under every read, and the donor key's span shares),
-    the anchor's hits, the fits' sizes by kind, scales and distances from semi-orthogonal, the span ranks, counts, the
-    sha256 of the facts and keys files read, versions, the GPU and the seconds."""
+    the anchor's hits and its self-swap's, the fits' sizes by kind, scales and distances from semi-orthogonal, the
+    span ranks, counts, the sha256 of the facts and keys files read, versions, the GPU and the seconds."""
     import torch
 
     t0 = time.time()
@@ -275,14 +279,13 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
     row_r = {i: n for n, i in enumerate(kr["ids"])}
     sel = _select(facts, row_d, row_r, tok, _tokenizer(donor), CFG["design"]["chosen"])  # K8's own selection
     split = {i: K.split_of(facts[i]["subject"], fc["split"]) for i in sel["kept"]}
-    nonval = [i for i in sel["kept"] if split[i] != "val"]
     nf = kf["folds"]["n"]
-    fold = {i: KK.fold_of(facts[i]["subject"], nf, kf["folds"]["salt"]) for i in nonval}
-    kind = {i: KK.kind_of(facts[i]["relation"], KC["kinds"]) for i in nonval}
-    swaps = []  # (recipient fact, donor fact, fold): both facts in the fold, so outside its maps' fit
-    for f in range(nf):
-        ids = [i for i in nonval if fold[i] == f]
-        swaps += [(r, d, f) for r, d in K.make_swaps(facts, ids, seed=kf["swap_seed"] + f, n_max=None)]
+    sets = KK.build_sets(facts, sel["kept"], split, KC["kinds"], n_folds=nf, salt=kf["folds"]["salt"],
+                         swap_seed=kf["swap_seed"])
+    faults = KK.out_of_sample_faults(facts, sets)
+    if faults:
+        raise RuntimeError(f"{len(faults)} out-of-sample faults, the first: {faults[:3]}")
+    nonval, kind, swaps = sets["nonval"], sets["kind"], sets["swaps"]  # swaps: (recipient, donor, fold)
     anchor_swaps = sel["test_swaps"]
     if n_limit:
         swaps = sorted(random.Random(0).sample(swaps, min(n_limit, len(swaps))), key=lambda s: (s[2], s[0], s[1]))
@@ -297,17 +300,18 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
     donors = [d for _, d, _ in swaps]
     zd = keys(kd, row_d, donors, la)
     width = kr["keys"][lb].shape[1]
-    vec = {x: torch.full((len(swaps), width), float("nan"), device="cuda") for x in FITS + CONTROLS}
+    vec = {x: torch.full((len(swaps), width), float("nan"), device="cuda") for x in MAPPED}
     span = {"natural": [None] * len(swaps), "held_out": [None] * len(swaps)}
     folds_log, held_log = [], []
     for f in range(nf):
-        train = [i for i in nonval if fold[i] != f]
+        train = sets["fold_train"][f]
         at = [j for j, s in enumerate(swaps) if s[2] == f]
         xa, xb = keys(kd, row_d, train, la), keys(kr, row_r, train, lb)
         maps = {"natural": K.fit_map(xa, xb),
                 "balanced": KK.fit_map_weighted(xa, xb, KK.kind_weights([kind[i] for i in train]))}
         maps["random"] = K.random_map(maps["natural"], seed)
         maps["shuffled"] = K.shuffled_map(xa, xb, seed)
+        maps["random_balanced"] = K.random_map(maps["balanced"], seed)
         rank = None
         if at:
             for x, m in maps.items():
@@ -320,32 +324,48 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
                           "scale": {x: maps[x]["s"] for x in ("natural", "balanced")},
                           "orth_error": {x: K.orth_error(maps[x]["R"]) for x in ("natural", "balanced")}})
     for kn in sorted({kind[d] for d in donors}):
-        # also left out: any fact of another kind whose subject is a subject of this kind (after the smoke, before any
-        # read: a subject under two templates with nothing before the slot has one key, so it would enter the fit)
-        held_subjects = {facts[i]["subject"] for i in nonval if kind[i] == kn}
-        shared = [i for i in nonval if kind[i] != kn and facts[i]["subject"] in held_subjects]
-        train = [i for i in nonval if kind[i] != kn and facts[i]["subject"] not in held_subjects]
+        # every fact not of this kind, less any whose subject is a subject of this kind (a subject under two templates
+        # with nothing before the slot has one key): kinds.build_sets
+        train = sets["held_train"][kn]
         at = [j for j, d in enumerate(donors) if kind[d] == kn]
         xa = keys(kd, row_d, train, la)
         m = K.fit_map(xa, keys(kr, row_r, train, lb))
         vec["held_out"][at] = K.apply_map(m, zd[at])
+        vec["random_held"][at] = K.apply_map(K.random_map(m, seed), zd[at])
         shares, rank = KK.span_share(xa, zd[at])
         for j, v in zip(at, shares.tolist()):
             span["held_out"][j] = v
+        # described (after the cold read): the held-out fit's rotation and scale, centred on the kind's own facts in
+        # the other folds, which tells a held-out failure of the rotation from one of the means; a fold whose kind
+        # has no facts elsewhere keeps the held-out fit's own means (counted)
+        centre_sizes, uncentred = [], 0
+        for f in range(nf):
+            atf = [j for j in at if swaps[j][2] == f]
+            cen = sets["centre"][(kn, f)]
+            centre_sizes.append(len(cen))
+            if not atf:
+                continue
+            mc = m if not cen else {**m, "mu_a": keys(kd, row_d, cen, la).mean(0),
+                                    "mu_b": keys(kr, row_r, cen, lb).mean(0)}
+            uncentred += 0 if cen else len(atf)
+            vec["held_centred"][atf] = K.apply_map(mc, zd[atf])
+            vec["random_held_centred"][atf] = K.apply_map(K.random_map(mc, seed), zd[atf])
         held_log.append({"kind": kn, "train": len(train), "train_by_kind": dict(Counter(kind[i] for i in train)),
-                         "shared_subjects_left_out": len(shared), "swaps": len(at), "span_rank": rank, "scale": m["s"],
-                         "orth_error": K.orth_error(m["R"])})
+                         "shared_subjects_left_out": sets["held_shared"][kn], "swaps": len(at), "span_rank": rank,
+                         "scale": m["s"], "orth_error": K.orth_error(m["R"]), "centre_sizes": centre_sizes,
+                         "swaps_left_uncentred": uncentred})
     if any(bool(torch.isnan(v).any()) for v in vec.values()):
         raise RuntimeError("a swap was left without a mapped key")
     pairs = [(r, d) for r, d, _ in swaps]
     idx_r = {i: _subject_index(tok, facts[i])[0] for i in {r for r, _ in pairs} | {r for r, _ in anchor_swaps}}
-    hits = {x: _swap_hits(model, tok, facts, pairs, lb, vec[x], idx_r) for x in FITS + CONTROLS}
+    hits = {x: _swap_hits(model, tok, facts, pairs, lb, vec[x], idx_r) for x in MAPPED}
     hits["self_swap"] = _swap_hits(model, tok, facts, pairs, lb, keys(kr, row_r, donors, lb), idx_r)
     hits["noop"] = _swap_hits(model, tok, facts, pairs, lb, keys(kr, row_r, [r for r, _ in pairs], lb), idx_r,
                               expect_donor=False)
     m8 = K.fit_map(keys(kd, row_d, sel["train"], la), keys(kr, row_r, sel["train"], lb))  # K8's graded map
-    anchor = _swap_hits(model, tok, facts, anchor_swaps, lb,
-                        K.apply_map(m8, keys(kd, row_d, [d for _, d in anchor_swaps], la)), idx_r)
+    anchor_d = [d for _, d in anchor_swaps]
+    anchor = _swap_hits(model, tok, facts, anchor_swaps, lb, K.apply_map(m8, keys(kd, row_d, anchor_d, la)), idx_r)
+    anchor_self = _swap_hits(model, tok, facts, anchor_swaps, lb, keys(kr, row_r, anchor_d, lb), idx_r)
     rows = [{"r": r, "d": d, "fold": f, "kind": kind[d], "relation": facts[d]["relation"],
              "hits": {x: bool(h[j]) for x, h in hits.items()},
              "span": {"natural": span["natural"][j], "held_out": span["held_out"][j]}}
@@ -359,7 +379,8 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
                        "val_set_aside": len(sel["kept"]) - len(nonval), "k8_train": len(sel["train"]),
                        "nonval_by_kind": dict(Counter(kind.values())), "swaps": len(swaps),
                        "swaps_by_kind": dict(Counter(kind[d] for d in donors))},
-            "anchor": {"k": sum(anchor), "n": len(anchor), "orth_error": K.orth_error(m8["R"]), "scale": m8["s"]},
+            "anchor": {"k": sum(anchor), "self_k": sum(anchor_self), "n": len(anchor),
+                       "orth_error": K.orth_error(m8["R"]), "scale": m8["s"]},
             "folds": folds_log, "held_out": held_log, "rows": rows, "layers": [kd["n_layers"], kr["n_layers"]],
             "versions": _versions(), "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
 
@@ -367,7 +388,7 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
 # ------------------------------------------------------------------------------------------------ on the laptop
 
 
-GPUS = COST["gpu"] if isinstance(COST["gpu"], list) else [COST["gpu"]]
+GPUS = sorted({KK.gpu_type(t["gpu"]) for t in KC["pairs"]} | {KK.gpu_type(KC["smoke"]["gpu"])})
 
 
 def _results() -> Path:
@@ -379,12 +400,12 @@ def _results() -> Path:
 def _rate(gpu: str) -> float:
     from anatta import spend
 
-    return spend.rate_per_hour(gpu, cores=COST["cores"], mem_gib=COST["mem_gib"])["total"]
+    return spend.rate_per_hour(KK.gpu_type(gpu), cores=COST["cores"], mem_gib=COST["mem_gib"])["total"]
 
 
-def _worst_one() -> float:
-    """One call's worst case: its timeout plus 90 s of start-up, at the dearer GPU."""
-    return (COST["timeout_s"] + 90.0) / 3600.0 * max(_rate(g) for g in GPUS)
+def _worst(gpu: str) -> float:
+    """One call's worst case on a GPU type: its timeout plus 90 s of start-up."""
+    return (COST["timeout_s"] + 90.0) / 3600.0 * _rate(gpu)
 
 
 def _gpu_key(device: str) -> str:
@@ -399,13 +420,20 @@ def _spent() -> float:
     return json.loads(f.read_text())["total_usd"] if f.exists() else 0.0
 
 
-def _room() -> int:
-    """How many calls may go now: the check's cap and the day's cap, less the spend so far, over one call's worst
-    case."""
+def _left() -> float:
+    """What may still be spent: the check's cap and the day's cap, less the spend so far."""
     from anatta import spend
 
-    left = min(COST["cap_usd"] - _spent(), spend.daily_cap() - spend.spent_today())
-    return max(0, int(left // _worst_one()))
+    return min(COST["cap_usd"] - _spent(), spend.daily_cap() - spend.spent_today())
+
+
+def _pair_file(t: dict, rerun: bool = False) -> str:
+    return f"pair-{t['donor']}-{t['recipient']}{'-rerun' if rerun else ''}.json"
+
+
+def _call(t: dict, n_limit: int | None = None):
+    """A call of kinds_pair on the GPU type given for it (config pairs.gpu, or smoke.gpu)."""
+    return kinds_pair.with_options(gpu=t["gpu"]).spawn(t["donor"], t["recipient"], t["la"], t["lb"], n_limit)
 
 
 def _charge(seconds: float, gpu: str, label: str) -> float:
@@ -438,55 +466,92 @@ def _stamp() -> str:
     return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
 
 
+def _get(t: dict, call, t0: float, label: str) -> dict | None:
+    """Wait for one call; charge it (a failure at the time since its wave began, at most the timeout, on its GPU type)
+    and save its record or its error. Returns the record, or None on a failure."""
+    try:
+        p = call.get()
+    except Exception as e:  # noqa: BLE001  any failure of the call is recorded, charged and shown
+        usd = _charge(min(time.time() - t0, COST["timeout_s"]), KK.gpu_type(t["gpu"]), f"{label}-failed")
+        _save(f"pair-{t['donor']}-{t['recipient']}-error-{_stamp()}.json",
+              {"donor": t["donor"], "recipient": t["recipient"], "gpu": t["gpu"], "error": repr(e)[:2000]})
+        print(f"{t['donor']} -> {t['recipient']}: FAILED ({repr(e)[:300]}); charged ${usd:.2f}")
+        return None
+    _charge(p["seconds"], _gpu_key(p["gpu"]), label)
+    return p
+
+
 @app.local_entrypoint()
 def smoke():
     """Read as nothing: the stage end to end on Qwen2.5-1.5B mapped to itself (not one of the five pairs), on a seeded
-    sample of swaps, with the first anchor swaps. Prints the structure and the no-op only."""
-    if _room() < 1:
-        raise SystemExit("stop before the smoke: a cap would be passed")
+    sample of swaps, with the first anchor swaps, on config smoke.gpu. Prints the structure and the no-op only."""
     s = KC["smoke"]
-    p = kinds_pair.remote(s["donor"], s["recipient"], s["la"], s["lb"], s["swaps"])
-    usd = _charge(p["seconds"], _gpu_key(p["gpu"]), "smoke")
+    if _worst(s["gpu"]) > _left():
+        raise SystemExit("stop before the smoke: a cap would be passed")
+    p = _get(s, _call(s, s["swaps"]), time.time(), "smoke")
+    if p is None:
+        raise SystemExit("the smoke failed")
     _save(f"smoke-{_stamp()}.json", p)
     rows = p["rows"]
-    fields = sorted(rows[0]["hits"]) if rows else []
     print(json.dumps({"counts": p["counts"], "anchor_n": p["anchor"]["n"], "folds": p["folds"],
-                      "held_out": p["held_out"], "reads_per_swap": fields,
+                      "held_out": p["held_out"], "reads_per_swap": sorted(rows[0]["hits"]) if rows else [],
                       "span_written": all(r["span"]["natural"] is not None and r["span"]["held_out"] is not None
                                           for r in rows),
                       "noop": sum(r["hits"]["noop"] for r in rows) / max(1, len(rows)), "inputs": p["inputs"],
                       "gpu": p["gpu"], "seconds": p["seconds"]}, indent=1))
-    print(f"smoke: ${usd:.3f}; K8-kinds so far ${_spent():.2f}")
+    print(f"smoke: K8-kinds so far ${_spent():.2f}")
 
 
 @app.local_entrypoint()
 def main():
-    """The five pairs, in waves under the caps, each saved and charged as it arrives; then the card. Only pairs with no
-    saved result run (a rerun of a failed pair gets a ledger line)."""
+    """The five pairs, each on its GPU type, in waves under the caps, each saved and charged as it arrives; then the
+    card. Only pairs with no saved record and no failed call run: a failed pair goes through rerun, once."""
     res = _results()
-    todo = [t for t in KC["pairs"] if not (res / f"pair-{t['donor']}-{t['recipient']}.json").exists()]
+    todo = [t for t in KC["pairs"] if not (res / _pair_file(t)).exists()
+            and not list(res.glob(f"pair-{t['donor']}-{t['recipient']}-error-*.json"))]
     if len(todo) < len(KC["pairs"]):
-        print(f"only the pairs with no saved result run: {[(t['donor'], t['recipient']) for t in todo]}")
+        print(f"only the pairs not yet run go: {[(t['donor'], t['recipient']) for t in todo]}")
     while todo:
-        k = min(_room(), len(todo))
-        if k < 1:
-            raise SystemExit(f"stop: K8-kinds has spent ${_spent():.2f}; one more call's worst case "
-                             f"(${_worst_one():.2f}) would pass a cap")
-        wave, todo = todo[:k], todo[k:]
+        left, wave = _left(), []
+        for t in todo:  # the longest run of pairs, in order, whose worst cases fit what is left
+            if sum(_worst(x["gpu"]) for x in wave) + _worst(t["gpu"]) > left:
+                break
+            wave.append(t)
+        if not wave:
+            raise SystemExit(f"stop: K8-kinds has spent ${_spent():.2f}; the next call's worst case "
+                             f"(${_worst(todo[0]['gpu']):.2f}) would pass a cap")
+        todo = todo[len(wave):]
         t0 = time.time()
-        args = [(t["donor"], t["recipient"], t["la"], t["lb"]) for t in wave]
-        for i, p in enumerate(kinds_pair.starmap(args, return_exceptions=True)):  # outputs arrive in order
-            d, r = wave[i]["donor"], wave[i]["recipient"]
-            if isinstance(p, BaseException):
-                usd = _charge(min(time.time() - t0, COST["timeout_s"]), max(GPUS, key=_rate), f"pair-{d}-{r}-failed")
-                _save(f"pair-{d}-{r}-error-{_stamp()}.json", {"donor": d, "recipient": r, "error": repr(p)[:2000]})
-                print(f"{d} -> {r}: FAILED ({repr(p)[:300]}); charged ${usd:.2f}")
-                continue
-            _charge(p["seconds"], _gpu_key(p["gpu"]), f"pair-{d}-{r}")
-            _save(f"pair-{d}-{r}.json", p)
-            print(f"{d} -> {r}: done ({p['seconds']:.0f} s, {p['gpu']})")
+        calls = [(t, _call(t)) for t in wave]
+        for t, c in calls:
+            p = _get(t, c, t0, f"pair-{t['donor']}-{t['recipient']}")
+            if p is not None:
+                _save(_pair_file(t), p)
+                print(f"{t['donor']} -> {t['recipient']}: done ({p['seconds']:.0f} s, {p['gpu']})")
     _card()
     print(f"K8-kinds spent ${_spent():.2f}")
+
+
+@app.local_entrypoint()
+def rerun(donor: str, recipient: str):
+    """Once, after a ledger line: a pair whose call failed or whose record failed a validity check, on its GPU type.
+    Saved beside the first as pair-<d>-<r>-rerun.json, which the reading then uses; the first stays, and the card
+    lists why it failed. A second failure stops the check (README, the rules)."""
+    t = next(x for x in KC["pairs"] if x["donor"] == donor and x["recipient"] == recipient)
+    res = _results()
+    first = res / _pair_file(t)
+    if (res / _pair_file(t, rerun=True)).exists():
+        raise SystemExit("a pair is run again at most once")
+    if first.exists() and not KK.pair_validity(KC, t, json.loads(first.read_text())):
+        raise SystemExit("this pair's record is valid: only a failed pair is run again")
+    if not first.exists() and not list(res.glob(f"pair-{donor}-{recipient}-error-*.json")):
+        raise SystemExit("this pair has not been run yet: main runs it")
+    if _worst(t["gpu"]) > _left():
+        raise SystemExit("stop: the call's worst case would pass a cap")
+    p = _get(t, _call(t), time.time(), f"pair-{donor}-{recipient}-rerun")
+    if p is not None:
+        _save(_pair_file(t, rerun=True), p)
+    _card()
 
 
 @app.local_entrypoint()
@@ -497,18 +562,22 @@ def card():
 
 def _card() -> None:
     res = _results()
-    records = {}
+    records, first = {}, {}
     for t in KC["pairs"]:
-        f = res / f"pair-{t['donor']}-{t['recipient']}.json"
-        records[f"{t['donor']}->{t['recipient']}"] = json.loads(f.read_text()) if f.exists() else None
+        name = f"{t['donor']}->{t['recipient']}"
+        f, fr = res / _pair_file(t), res / _pair_file(t, rerun=True)
+        records[name] = json.loads((fr if fr.exists() else f).read_text()) if (fr.exists() or f.exists()) else None
+        if fr.exists():  # the first record of a pair run again, and why it failed
+            first[name] = KK.pair_validity(KC, t, json.loads(f.read_text())) if f.exists() else ["the call failed"]
     verdict = KK.assess(KC, records)
     # the question goes in as "description": the card scrub (tests/test_cards_scrub.py) reads "question" as an item field
     out = {"check": KC["check"], "name": KC["name"], "description": KC["question"], "base": KC["base"],
            "kinds": KC["kinds"], "rules": KC["rules"], "decision": KC["decision"], **verdict,
-           "spend_usd": round(_spent(), 4),
+           "run_again": first, "spend_usd": round(_spent(), 4),
            "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
            "code_sha256": {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("kinds.py", "app.py")}}
     path = HERE.parent.parent / "results" / "cards" / "k8-kinds.json"
     path.write_text(json.dumps(out, indent=1, default=str))
-    print(json.dumps({k: verdict[k] for k in ("status", "why", "missing", "outcomes", "line", "meaning", "chance",
-                                               "comparisons", "span")}, indent=1, default=str))
+    shown = ("status", "why", "missing", "meaning") if verdict["status"] != "read" else (
+        "status", "outcomes", "line", "meaning", "chance", "comparisons", "span")
+    print(json.dumps({k: verdict[k] for k in shown} | {"run_again": first}, indent=1, default=str))

@@ -1,7 +1,9 @@
 # K8-kinds: does K8's map carry people and works when the kinds of fact are weighted alike in its fit, or when the kind
 # was never in its fit? A registered check of K8's instrument, before step 0b of ideas 128 (Eugene's yes, 1 Dec 2026).
 # Every setting, line and rule here is fixed before any read of the check; README.md explains each; kinds.py and
-# app.py read them. Claude (Opus 5.5), 1 Dec 2026.
+# app.py read them. Claude (Opus 5.5), 1 Dec 2026. Amended twice after the smoke and once after the Opus cold read
+# (lab/ledger/checks/2026-12-01-k8-kinds-registration-opus-check.md), each before any pair was read; the ledger says
+# what changed and why.
 
 check: K8-kinds
 name: "Does the shared map carry people and works?"
@@ -25,12 +27,16 @@ base:  # K8, graded and frozen: read, never edited; app.py checks the facts and 
     qwen7b: 6cdc2fe26202d0f694bdc1ef7d38fea940cba0e1ee1ca4f352a4ca4a55e7c355
     qwen14b: b6f5a5856decdd1ee9e3c3a7c3af31be84cb7772e59792593386b77661ba71e4
 
-pairs:  # K8's five pairs at K8's graded layers (its card: best.la, best.lb), and K8's graded rotated hits (the anchor)
-  - {donor: qwen7b, recipient: qwen1.5b, la: 11, lb: 9, k8_rotated: [42, 153]}
-  - {donor: qwen1.5b, recipient: qwen7b, la: 9, lb: 11, k8_rotated: [54, 153]}
-  - {donor: qwen14b, recipient: qwen7b, la: 33, lb: 9, k8_rotated: [56, 228]}
-  - {donor: qwen7b, recipient: qwen14b, la: 13, lb: 15, k8_rotated: [69, 228]}
-  - {donor: qwen14b, recipient: qwen1.5b, la: 21, lb: 13, k8_rotated: [50, 156]}
+pairs:
+  # K8's five pairs at K8's graded layers (its card: best.la, best.lb); K8's graded rotated hits and self-swap hits on
+  # its test swaps (the anchor); and the GPU type K8 graded each pair on (its pair files), on which each pair runs here
+  # (after the cold read: with fewer facts than dimensions, R off the facts' span is set by rounding, which differs
+  # between GPU types; 'H100!' asks Modal for an H100 and never an H200 in its place)
+  - {donor: qwen7b, recipient: qwen1.5b, la: 11, lb: 9, k8_rotated: [42, 153], k8_self_swap: [88, 153], gpu: L40S}
+  - {donor: qwen1.5b, recipient: qwen7b, la: 9, lb: 11, k8_rotated: [54, 153], k8_self_swap: [99, 153], gpu: L40S}
+  - {donor: qwen14b, recipient: qwen7b, la: 33, lb: 9, k8_rotated: [56, 228], k8_self_swap: [128, 228], gpu: L40S}
+  - {donor: qwen7b, recipient: qwen14b, la: 13, lb: 15, k8_rotated: [69, 228], k8_self_swap: [150, 228], gpu: L40S}
+  - {donor: qwen14b, recipient: qwen1.5b, la: 21, lb: 13, k8_rotated: [50, 156], k8_self_swap: [98, 156], gpu: "H100!"}
 
 kinds:  # every PopQA relation K8 has a template for, by what the subject is; fixed before any read by kind
   places: [capital, capital of, country]                                   # the subject is a place
@@ -38,13 +44,17 @@ kinds:  # every PopQA relation K8 has a template for, by what the subject is; fi
   people: [occupation, place of birth, father, mother, religion, sport]    # a person (sport: also teams)
   other: [color]                                                          # a thing
 # The primary group, read for the decision: every kind but places (people and works, and 'other' if any is recalled).
+# A kind is a set of relations, not a type of subject: genre's subjects include artists (persons), sport's include
+# teams, and a fit that holds one kind out still holds the other non-place kinds.
 
 facts:
   # K8's facts as K8 graded them: PopQA, facts both models recall, none with its answer inside its subject (K8's
   # app._select, copied unchanged into app.py), less K8's validation split (K8 chose its layers on it). The test and
   # training splits are pooled and cut into folds; each fold's maps are fit on the other four folds' facts, and its
   # swaps are made among its own facts (k8.make_swaps: same relation, distinct answers, the donor's answer not in the
-  # recipient's subject), so that neither fact of a swap is in the map it is read under.
+  # recipient's subject), so that neither fact of a swap is in the map it is read under. kinds.build_sets makes every
+  # set, and kinds.out_of_sample_faults must find no swap whose subject is in a set it is read under (a run stops if it
+  # finds one).
   folds: {n: 5, salt: k8-kinds}
   swap_seed: 800   # make_swaps in fold f uses swap_seed + f
 
@@ -55,75 +65,113 @@ fits:  # all at K8's graded layers for the pair, from K8's stored keys
     k8.fit_map on every non-validation fact not of the swap's kind (all folds), less any fact whose subject is also a
     subject of that kind (after the smoke, before any read: a subject under two templates with nothing before the
     slot has one key); read on that kind's swaps
-reads: [natural, balanced, held_out, self_swap, random, shuffled, noop]
-# self_swap: the recipient's own key for the donor's subject (the ceiling retention divides by); random: the natural
-# fold fit's means and scale with a random rotation (k8.random_map); shuffled: the natural fold fit on shuffled rows
-# (k8.shuffled_map); both with K8's control seed. noop: the recipient's own key written back (validity).
-anchor: "K8's graded map (k8.fit_map on K8's training split) read on K8's graded test swaps: it must give K8's rotated hits"
+described:  # read and shown, never deciding (after the cold read)
+  held_centred: >-
+    the held-out fit's rotation and scale, centred (mu_a, mu_b) on the swap's kind's own facts in the other folds: it
+    tells a held-out failure of the rotation from one of the means; a fold whose kind has no facts elsewhere keeps the
+    held-out fit's own means (counted)
+reads: [natural, balanced, held_out, held_centred, random, shuffled, random_balanced, random_held, random_held_centred,
+        self_swap, noop]
+# self_swap: the recipient's own key for the donor's subject (the ceiling retention divides by). Controls, each with
+# K8's control seed: random (the natural fold fit's means and scale with a random rotation, k8.random_map) and shuffled
+# (the natural fit on shuffled rows, k8.shuffled_map); random_balanced, random_held and random_held_centred (k8.random_map
+# of that fit: after the cold read, each fit's chance in its own frame). noop: the recipient's own key written back.
+anchor: >-
+  K8's graded map (k8.fit_map on K8's training split) read on K8's graded test swaps: it must give K8's rotated hits;
+  and the self-swap on the same swaps (no map: after the cold read) must give K8's self-swap hits
 
-validity:  # a miss makes the run invalid: read as nothing, fixed and run again
+validity:  # a miss makes the run invalid: nothing but the status and why is printed (kinds.assess)
   noop_min: 0.97                 # per pair, on all its swaps (K8's line)
-  anchor_tolerance: {hits: 3, share: 0.02}   # |anchor hits - K8's| at most max(3, floor(0.02 x swaps)), per pair
+  anchor_tolerance: {hits: 3, share: 0.02}   # |hits - K8's| at most max(3, floor(0.02 x swaps)), per pair, for the
+                                             # anchor's rotated hits and for its self-swap hits
   inputs: "the facts file and both keys files equal base's sha256"
+  gpu: "the record's GPU is of the type the pair is given (K8's)"
+  run_again: >-
+    a pair whose call fails, or whose record fails a check above, is run once more, alone, on its GPU type, after a
+    ledger line (app.py::rerun); its first record or error is kept and listed on the card. If it fails again, the check
+    stops with no reading and goes to Eugene.
 
 rules:
   min_self_hits: 30          # a pair's group is readable when its self-swap hits number at least this
   retention: {match: 0.50, near: 0.40}   # K8's retention lines (its match band starts at 0.50, its near band at 0.40)
   min_pairs: 4               # of 5
-  chance_max: 5.0            # pooled over the pairs, the larger control on the primary group, percent (K8's near line)
+  chance_max: 5.0            # per fit and group, pooled over the pairs: the larger of that fit's own controls, percent
+                             # (K8's near line); a fit over it is 'chance limited' on that group (after the cold read;
+                             # it replaces the run-wide line on the natural fit's controls)
   bootstrap: {n: 2000, seed: 8}
-  better: {min_pairs: 4, min_share: 0.10, alpha: 0.05}   # kinds.better, for the two comparisons below
+  better: {min_pairs: 4, min_share: 0.10, alpha: 0.05}   # kinds.better, for the comparisons below
 decision:
   outcome: >-
     For each fit, on the primary group, per pair its retention (its hits over the self-swap's on the same swaps):
-    'carries at match' if at least 4 of 5 readable pairs reach 0.50, 'carries at near' if at least 4 reach 0.40, 'does
-    not carry' if at least 4 fall under 0.40, 'not read' if fewer than 4 pairs are readable, 'split' otherwise.
+    'chance limited' if its own control, pooled over the pairs, passes 5%; 'not read' if fewer than 4 of 5 pairs are
+    readable; 'carries at match' if at least 4 readable pairs reach 0.50; 'carries at near' if at least 4 reach 0.40;
+    'does not carry' if at least 4 fall under 0.40; 'split' otherwise.
   reading: >-
-    held_out if the held-out fit carries; else kind_in_fit if the balanced or the natural fit carries; else none if
-    every fit does not carry; else unsettled (kinds.line_reading). Amended after the smoke, before the cold read and
-    any read of a pair: the first rule (the first fit that carries, in the order held out, balanced, natural) could
-    read "balanced" while the natural fit carried better, and read "none" where a fit was split.
+    held_out if the held-out fit carries and so does the balanced or the natural fit; kind_in_fit if the balanced or
+    the natural fit carries and the held-out fit does not; none if every fit does not carry; unsettled otherwise,
+    including when only the held-out fit carries (kinds.line_reading). Amended after the smoke and before the cold
+    read: the first rule (the first fit that carries, in the order held out, balanced, natural) could read "balanced"
+    while the natural fit carried better, and "none" where a fit was split. Amended after the cold read: a held-out
+    fit carrying while no fit that holds the kind carries is read as unsettled, not as held_out.
   meaning:
     held_out: >-
-      a map fit on other kinds carries people and works it never saw: step 2's design (fit on some kinds, read
-      others) may go ahead with its own floors and a positive control in every band; later steps use the fit named in
-      later_fit
+      a map whose fit held out a kind's relations carries that kind. Its fit still held the other non-place kinds,
+      and a kind's subjects are not all of one type (genre's include artists, sport's teams), so this is a map
+      carrying relations it was not fit on, not a type of subject it never saw: step 2's design (fit on some kinds,
+      read others) may go ahead only with fits that hold non-place kinds, with its own floors and a positive control
+      in every band; later steps use the fit named in later_fit
     kind_in_fit: >-
-      the map carries people and works when their kind is in its fit, and not when the kind is held out: later steps
-      use the fit named in later_fit with every band's kind in it; a band with no facts of its own kind in the fit
-      cannot be read with this map
+      the map carries people and works when their kind is in its fit; the held-out fit did not carry (it failed,
+      split, was not read or was chance limited), so a map is not shown to carry a kind left out of its fit: later
+      steps use the fit named in later_fit with every band's kind in it; a band with no facts of its own kind in the
+      fit cannot be read with this map
     none: >-
-      the map carries places but not people and works in the lab's hands, even with their kind in the fit and weighted
-      alike: step 2 cannot be read with this map; put to Eugene (another instrument, or the line stops after 0b); a
+      the map carries places but not people and works, with PopQA's 100 to 300 facts of those kinds per pair at K8's
+      layers, even with their kind in the fit and weighted alike: step 2 cannot be read with a map of this size at
+      these layers; put to Eugene (another instrument, more facts of those kinds, or the line stops after 0b); a
       finding about the instrument
     unsettled: >-
-      no fit carries people and works in 4 of 5 pairs, and not every fit fails in 4: put to Eugene with the numbers;
-      no band is read through the map until a larger check settles it
-    chance_limited: "the controls on people and works pass 5%: no reading; reported net of chance"
-    invalid: "a no-op, anchor or input check failed: the run is read as nothing and fixed"
+      no fit that holds the kind carries people and works in 4 of 5 pairs, and not every fit fails in 4 (or only the
+      held-out fit carries): put to Eugene with the numbers; no band is read through the map until a larger check
+      settles it
+    chance limited: >-
+      (an outcome, not a reading) that fit's own control on the group, pooled over the pairs, passes 5%: the fit is
+      not read there, and in the line's reading it counts as not read
+    invalid: >-
+      a record failed a check (no-op, anchor, self-swap on the anchor's swaps, inputs, GPU type): nothing but the
+      status and why is shown; the pair is run again once (validity.run_again)
+    incomplete: >-
+      a pair's record is missing (its call failed): nothing but the status is shown; the pair is run again once
+      (validity.run_again)
   later_fit: >-
-    when a fit carries: balanced if its outcome is at least the natural fit's (match > near > split > does not carry >
-    not read), else natural
+    when the balanced or the natural fit carries: balanced if it carries and its outcome is at least the natural
+    fit's (match > near > split > does not carry > not read or chance limited), else natural. Chosen only among those
+    two (after the cold read: never a fit that does not carry, and never the held-out fit)
   comparisons:  # read beside the outcome, by kinds.better on the primary group
     balance_helps: "balanced against natural"
     kind_in_fit_helps: "natural against held_out"
+    centre_helps: "held_centred against held_out (described, after the cold read)"
   span: >-
     Beside the decision: the share of each donor key's energy in the span of the keys its map was fit on. s1: the
-    primary donors' mean share is under places' (natural fits); s2: the held-out fits lower it; s3: among primary swaps
-    whose self-swap hits, the natural fit's hits have a higher mean share than its misses. 'supports' the span account
-    (the data fix R only on their span, and people and works lie outside it) if s1 and s3 each hold in at least 4
-    pairs; 'against' if s1 fails in at least 4; 'unclear' otherwise.
+    primary donors' mean share is under places' (natural fits); s2: the held-out fits lower it (described: expected by
+    construction); s3: among primary swaps whose self-swap hits, the natural fit's hits have a higher mean share than
+    its misses. 'supports' the span account (the data fix R only on their span, and people and works lie outside it)
+    if s1 and s3 each hold in at least 4 pairs; 'against' if s1 or s3 fails in at least 4 (after the cold read: s1 is
+    nearly given by the mix, so s3 must be able to fail it); 'unclear' otherwise. With s1 given, s3 alone reaches 4 of
+    5 by chance about 19% of the time (6 in 32), more since the pairs share facts: 'supports' is a weak reading.
   secondary: >-
     Described, not decided: works and people apart; places under each fit (does balancing cost places?); places held
-    out (its fit is a third of the size); every relation; the controls by kind and by relation.
+    out (its fit is a third of the size); the centred held-out read; every relation; the controls by kind and by
+    relation.
 
-smoke: {donor: qwen1.5b, recipient: qwen1.5b, la: 9, lb: 9, swaps: 64}   # read as nothing: structure and the no-op
+smoke: {donor: qwen1.5b, recipient: qwen1.5b, la: 9, lb: 9, swaps: 64, gpu: "H100!"}   # read as nothing: structure,
+                                                                                      # the no-op, the 'H100!' pin
 
 cost:
-  cap_usd: 5.0   # all of K8-kinds (the smoke and the five pairs); expected about $1 to $1.5
-  gpu: [L40S, H100]
+  cap_usd: 5.0   # all of K8-kinds (the smokes and the five pairs); expected about $1.5 to $2
+  gpu: [L40S, H100]   # the function's default only: every call is given its pair's GPU type (pairs.gpu, smoke.gpu)
   cores: 4
   mem_gib: 32
-  timeout_s: 900
-  # the pairs are launched in waves: each wave only as many pairs as the cap less the spend so far allows at the worst
-  # case (every call to its timeout plus 90 s of start-up, at the dearer GPU), so the cap holds whatever happens
+  timeout_s: 1200   # raised from 900 after the cold read, for the added reads (11 a swap, from 7)
+  # the pairs are launched in waves: each wave only the pairs, in order, whose worst cases (the timeout plus 90 s of
+  # start-up, on each pair's GPU type) fit the cap less the spend so far, so the cap holds whatever happens
