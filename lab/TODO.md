@@ -5,13 +5,14 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (1 Dec): THE SHARED-MAP LINE HAS EUGENE'S GO; ITS FIRST STEP, CALIBRATION K8, IS BEING MENDED AT ITS FLOOR (MEND 3, POPQA)
+## Now (1 Dec): THE SHARED-MAP LINE HAS EUGENE'S GO; ITS FIRST STEP, CALIBRATION K8, IS GRADED NEAR; THE NEXT STEP WAITS FOR EUGENE'S WORD
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 
 1. **The site (Eugene's word of 1 Dec, ideas 129): done.** No paper links; the site carries the paper's content,
    gist first; a fifth main room, Shared Map. Eugene approved the preview (about 15:54 UTC); live and pushed
-   (2b14dff), its pages and CI runs passed. When K8 is graded, fill its placeholders in `content/shared_map.html`.
+   (2b14dff), its pages and CI runs passed. K8's result filled in on 1 Dec, evening (Shared Map, the calibration
+   table, the start page's state line, What the lab is doing now).
 2. **K8, Plato's Key with the lab's own code** (`calibration/k8_platos_key/`; step 0 of ideas 128). Bands fixed in
    a9fc8d8 and never moved. Floors read on 1 Dec: self-swap peaks at 31% (1.5B), 35% (7B) and 49% (14B), against
    the post's 56 to 65%; random and no-op fine. The breakdown: the share falls with the subject's length in tokens,
@@ -19,10 +20,19 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    subject; grade only on subjects of at most 3 tokens) leaves 52 to 75 graded swaps per pair: CounterFact as built
    is too small (ledger, 15:21 UTC). Eugene approved PopQA (about 15:54 UTC). Mend 3 written and pushed before the
    fetch (ledger, 16:07 UTC; README "Mend 3"): PopQA pooled after CounterFact, a fixed rule choosing the graded
-   design. **Next:** `fetch_data`, `floors3`, `counts`, `decide`; write design.chosen; the registration (ledger,
-   pushed), an Opus cold read, a smoke, the graded run (`main`; cap $25; $1.82 spent), the card, the report.
-3. **Then** 0b (Llama-3.1-8B into Qwen2.5-7B; the model is on the volume), the 2 Nov months gate with the new map,
-   step 1 (chat models) and step 2 (the spectrum). Each is priced and put to Eugene before it is paid for.
+   design. **Done (1 Dec):** the rule chose PopQA at every length; registered (16:31 UTC), read cold twice and
+   amended (16:58, 17:19 UTC); graded **near**: 2 pairs match, 3 near, 0 fail (ledger, 18:01 UTC; card
+   `results/cards/k8.json`; the grade stands on a fresh Opus check). The look at why is recorded (same time): the
+   ceilings match the post's, the rotation keeps 0.44 to 0.55 against 0.60 to 0.69, places carry and people and works
+   hardly do. The map may be used within its scope (these layers, PopQA, base Qwen2.5) with the offsets carried; each
+   new scope needs its own floors. K8 cost $7.65.
+3. **Proposed to Eugene, not paid:** a registered check of whether a fit balanced across relations (or holding one
+   out) carries people and works, with controls read by relation and the span test beside it (about $2 to $3; keys
+   already on the volume). Steps 1 and 2 ask about the self and goodness, not places.
+4. **Then** 0b (Llama-3.1-8B into Qwen2.5-7B; the model is on the volume; its own floors), the 2 Nov months gate with
+   the new map, step 1 (chat models) and step 2 (the spectrum). Each is priced and put to Eugene before it is paid
+   for. For the next calibration's code (from K8's grade check): label each result by its own record, and no silent
+   pass when a record is missing.
 
 ## Before it: THE DOCUMENTS LINE IS PAUSED AT EUGENE'S WORD (25 Nov, 13:06 UTC); EUGENE IS THINKING; NOTHING IS RUNNING OR APPROVED
 

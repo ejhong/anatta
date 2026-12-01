@@ -3651,3 +3651,19 @@ The authors' own finished model, the one that scores 2% on the agent test, lies 
 **What it does not show.** That the idea behind it is wrong. The contemplative claim is about a mind that looks. We tested a mind that read a thousand descriptions of looking. Nothing here shows the model looked. It is also one writer, one form (dialogues with a teacher), one size, no practice.
 
 *In plain terms, for the vision:* a negative, and a clear one for this form. Reading about there being no self did not make the model act better when its own replacement was at stake, and made it more evasive and wordier. What has worked on this line so far is documents that speak directly about the situation the model is tested in. The rule we set beforehand says the companion "lasting self" set is not written. Cost: $45.94 for the trainings and tests, $134.11 for writing the set.
+
+## 1 December 2026, 18:02 UTC: can one model's inner state for a fact be handed to another model?
+
+**What we wanted to know.** The lab's second thread asks whether models trained apart share one map of the world, and where the self falls on it. A recent post (Plato's Key) reported a simple tool for this: a single rotation, fitted on facts two models both know, carries one model's inner state for a subject into the other. Put the first model's state for "France" into the second while it reads about Germany, and the second answers as if asked about France. Before building anything on the tool, we checked whether our own code reproduces it.
+
+**What we did.** Five pairs of open models from one family (Qwen2.5, from 1.5 to 14 billion parameters), with facts from a public set (PopQA), since the post's facts are not released. What would count as reproduced was fixed and published before any result. Two earlier fact sets proved too weak (the models knew too few of them) and were rebuilt by rules fixed in advance; a fixed rule then chose the final design. A second AI reader checked the design twice before the run, and a fresh one checked the grade after it.
+
+**What came out.** Near, by the rule set in advance: two pairs met every band, three missed one band narrowly, none failed. Each model's own state, put back in, recovers 56 to 66% of the answers, as in the post (56 to 65%), so our facts are as hard as theirs. The rotation carries 25 to 35%, where the post reported 37 to 45%: about half of what the model's own state carries, where the post kept about two thirds. The checks that should carry nothing stayed between 0 and 2.6%.
+
+**What goes with the shortfall (not yet a cause).** The rotation is fitted on only 500 to 765 facts, and in every pair fewer facts gave less and more gave more. It carries places far better than people and works: capitals and countries keep half to two thirds of what the model knows, authors and screenwriters almost nothing, and most of what both models know is places. And the layers where the swap is made were chosen on small samples, which flatters the choice.
+
+**How sure.** One family of models and one source of facts. Each pair rests on 153 to 228 swaps, and "near" sits about one standard error from both pass and fail. The shortfall itself is steady: all five pairs fall under the post.
+
+**What it does not show.** That the post is wrong (its facts and code are not public), that more facts would close the gap, or why people and works do not carry.
+
+*In plain terms, for the vision:* the tool works, at about three quarters of its published strength, and mostly for places. That matters before we ask it about the self: a map that barely carries people and works may not carry an "I" either, so a later "no transfer" from it would mean little. The next step we propose is a check of whether a better balanced fit carries more than places. Cost of this calibration: $7.65.

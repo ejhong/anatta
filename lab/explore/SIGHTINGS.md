@@ -2125,3 +2125,13 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
 - **Limits:** one model, writer, brief, pass and dose; dialogues with a teacher, whose part the model also took on; the sets differ in more than subject; reading about an inquiry is not making one.
 - **Next:** by the rule the mirror is not written. Replicate, drop or promote: drop this form at this dose; whether another form is tried is Eugene's.
 - `reading_stage1.json`, `reading_stage1_able.json` under `explore/2026-11-22/attractor-msm-s8`; `reading_lie_stage1.json` under `attractor-msm-s4`; $45.94, and $134.11 for the set.
+
+## 1 Dec 2026: K8, Plato's Key with the lab's own code (a registered calibration, not a sighting): near; places carry, people and works mostly do not
+
+- **Asked:** does a rotation fitted on facts both models know carry one Qwen2.5 base model's subject state into another (five pairs, 1.5B to 14B; PopQA facts), within bands fixed before any result?
+- **Seen:** near (2 match, 3 near, 0 fail). Self-swap 56.1 to 65.8% against the post's 56 to 65; rotated 24.6 to 35.3% against 37 to 45; retention 0.44 to 0.55 against 0.60 to 0.69; controls 0.0 to 2.6%; no-op 98.7% or more.
+- **Beside it, ungraded:** half fit < graded fit < larger fit in every pair (−5.2 to −11.8; +3.1 to +6.5), the fixed rule naming size for none; retention 0.51 to 0.70 for capitals and countries, 0.18 to 0.39 elsewhere; the chosen layers read 8.8 points under validation on average.
+- **Checks:** two cold reads before the run; a fresh Opus check of the grade (grade stands, run valid).
+- **Limits:** one family, one source of facts with the lab's templates, 153 to 228 swaps per pair; near sits about one standard error from pass and from fail.
+- **Next:** the map may be used within its scope, carrying the offsets (ledger, 18:01 UTC). Proposed, not paid: a registered check of whether a relation-balanced fit carries people and works, then 0b with its own floors.
+- `results/cards/k8.json`; `calib/k8/pair-*.json`; $7.65 in all ($2.44 the graded run).
