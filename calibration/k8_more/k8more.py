@@ -163,15 +163,25 @@ def span_of_pair(rows: list[dict]) -> dict:
             "miss_more": KK.mean([r["span"]["more"] for r in carried if not r["hits"]["more"]])}
 
 
-def cross_rank(xa: "torch.Tensor", xb: "torch.Tensor", rel_tol: float = 1e-4) -> int:
-    """Described: the numerical rank of a fit's cross-covariance (centred xb)^T (centred xa), singular values above
-    rel_tol times the largest. R = U V^T is fixed by the data everywhere when this equals the smaller of the two widths;
-    below it, R off the span is whatever completion the SVD returns."""
+CROSS_TOLS = (1e-2, 1e-4, 1e-6)
+FIXED_TOL = "1e-06"  # the rank 'fixed everywhere' is judged at (amended after the smoke, before any read)
+
+
+def cross_rank(xa: "torch.Tensor", xb: "torch.Tensor") -> dict:
+    """Described: the numerical rank of a fit's cross-covariance (centred xb)^T (centred xa), counting singular values
+    above each relative tolerance in CROSS_TOLS times the largest, and the smallest of its min(dA, dB) singular values
+    over the largest. R = U V^T is fixed by the data everywhere when the rank equals the smaller of the two widths;
+    below it, R off the span is whatever completion the SVD returns. Amended after the smoke, before any read: the
+    cross-covariance's singular values are on the square of the keys' scale (for one model into itself they are the
+    squares of the keys'), so one tolerance of 1e-4 counted 1,445 of 1,536 directions where the keys span all 1,536;
+    the rank is given at three tolerances, and 'fixed everywhere' is judged at 1e-6 (float32 rounding is near 1e-7)."""
     import torch
 
     xa, xb = xa.float(), xb.float()
     sv = torch.linalg.svdvals((xb - xb.mean(0)).T @ (xa - xa.mean(0)))
-    return int((sv > sv[0] * rel_tol).sum())
+    out = {f"{t:.0e}": int((sv > sv[0] * t).sum()) for t in CROSS_TOLS}
+    out["min_ratio"] = float(sv[-1] / sv[0]) if float(sv[0]) > 0 else 0.0
+    return out
 
 
 def span_prediction(rows: list[dict], groups: dict, small_model: bool) -> dict:
@@ -287,7 +297,7 @@ def assess(kc: dict, records: dict[str, dict | None]) -> dict:
         groups = pairs[name]["groups"]
         widths = p.get("widths") or {}
         pairs[name]["span_prediction"] = span_prediction(rows, groups, "qwen1.5b" in (p["donor"], p["recipient"]))
-        ranks = [(f.get("cross_rank") or {}).get("more") for f in (p.get("folds") or [])]
+        ranks = [((f.get("cross_rank") or {}).get("more") or {}).get(FIXED_TOL) for f in (p.get("folds") or [])]
         pairs[name]["fixed_everywhere"] = (bool(ranks) and None not in ranks and bool(widths)
                                            and all(r >= min(widths.values()) for r in ranks))
     names = list(pairs)

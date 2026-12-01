@@ -101,8 +101,12 @@ only along the facts' span, which K8-kinds' fits could not. In the two 14B-7B pa
   `kinds.better`. It holds if the bigger fit is ahead in at least 4 pairs, its extra hits are at least 0.10 of the
   self-swap hits, and the exact McNemar p is under 0.05.
 - **Described, never deciding.** Works and people apart; places under each fit; every relation; the controls by kind;
-  what each fold's fit adds; each donor key's share in each fit's span; each fit's cross-covariance rank against the
-  smaller width; and the natural fit's agreement with K8-kinds' record, swap by swap. Also the span account's
+  what each fold's fit adds; each donor key's share in each fit's span; and the natural fit's agreement with K8-kinds'
+  record, swap by swap. Also each fit's cross-covariance rank against the smaller width, at relative tolerances 1e-2,
+  1e-4 and 1e-6, with its smallest singular value over its largest. A pair's bigger fit is "fixed everywhere" if its
+  rank at 1e-6 equals the smaller width in every fold. This was amended after the smoke, before any read. A single
+  tolerance of 1e-4 counted 1,445 of 1,536 directions for Qwen2.5-1.5B into itself, where its keys span all 1,536:
+  the cross-covariance's singular values are on the square of the keys' scale. Also the span account's
   prediction, written after the count and before any read:
   - **p1**: the bigger fit raises people's retention more than works' (asked where people are readable: the two 14B-7B
     pairs in K8-kinds);

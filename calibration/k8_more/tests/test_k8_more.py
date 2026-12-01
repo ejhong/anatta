@@ -233,7 +233,9 @@ def _record(t, *, prim_more=50, prim_nat=25, places=60, self_k=80, random_more=0
                          random_more=i < random_more, self_swap=i < self_k, noop=noop))
     return {"donor": t["donor"], "recipient": t["recipient"], "la": la or t["la"], "lb": t["lb"], "n_limit": n_limit,
             "widths": {"donor": 1536, "recipient": 3584},
-            "folds": [{"fold": f, "cross_rank": {"natural": 500, "more": 1536 if f else 1535}} for f in range(5)],
+            "folds": [{"fold": f, "cross_rank": {"natural": {"1e-06": 500},
+                                                  "more": {"1e-02": 1200, "1e-04": 1445,
+                                                           "1e-06": 1536 if f else 1535}}} for f in range(5)],
             "rows": rows, "swaps_sha256": KM.swaps_sha256([(r["r"], r["d"], r["fold"]) for r in rows]),
             "faults": faults or [], "gpu": gpu or GPU_NAME[KK.gpu_type(t["gpu"])],
             "inputs": {"facts_sha256": KC["base"]["facts_sha256"], "keys_sha256": KC["base"]["keys_sha256"]}}
@@ -291,8 +293,16 @@ def test_cross_rank():
 
     g = torch.Generator().manual_seed(0)
     xa, xb = torch.randn(50, 20, generator=g), torch.randn(50, 30, generator=g)
-    assert KM.cross_rank(xa, xb) == 20  # more rows than the smaller width: fixed everywhere
-    assert KM.cross_rank(xa[:11], xb[:11]) == 10  # 11 rows, centred: rank 10, under both widths
+    full = KM.cross_rank(xa, xb)
+    assert full[KM.FIXED_TOL] == 20 and 0 < full["min_ratio"] < 1  # more rows than the smaller width
+    assert KM.cross_rank(xa[:11], xb[:11])[KM.FIXED_TOL] == 10  # 11 rows, centred: rank 10, under both widths
+    # one set of keys into itself: the cross-covariance's singular values are the squares of the keys', so a
+    # direction weak in the keys is far weaker in it, and the stricter tolerances count fewer directions
+    scale = torch.logspace(0, -2.5, 20)
+    x = torch.randn(200, 20, generator=g) * scale
+    r = KM.cross_rank(x, x)
+    assert r["1e-02"] < r["1e-04"] <= r[KM.FIXED_TOL] == 20
+    assert set(r) == {"1e-02", "1e-04", "1e-06", "min_ratio"}
 
 
 def test_span_prediction():
@@ -321,7 +331,7 @@ def test_assess_described_parts():
     assert v["span_prediction"]["fixed_everywhere"] == []  # one fold's rank 1535 is under the width 1536
     r = _records(kc)
     for p in r.values():
-        p["folds"][0]["cross_rank"]["more"] = 1536
+        p["folds"][0]["cross_rank"]["more"][KM.FIXED_TOL] = 1536
     assert len(KM.assess(kc, r)["span_prediction"]["fixed_everywhere"]) == 5
 
 

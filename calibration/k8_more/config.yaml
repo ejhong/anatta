@@ -143,8 +143,12 @@ decision:
     relation; the controls by kind; what the bigger fit adds by kind and source, fold by fold; the share of each donor
     key's energy in the span of each fit's keys (natural and bigger), with each span's rank against the two models'
     widths (in the three pairs with Qwen2.5-1.5B the bigger fit is expected to hold more facts than that model has
-    dimensions, 1,536, which fixes the rotation everywhere and not only on the facts' span); the natural fit's
-    agreement with K8-kinds' record, swap by swap.
+    dimensions, 1,536, which fixes the rotation everywhere and not only on the facts' span); each fit's
+    cross-covariance rank at relative tolerances 1e-2, 1e-4 and 1e-6, with its smallest singular value over its
+    largest, and the pairs whose bigger fit is 'fixed everywhere' (rank at 1e-6 equal to the smaller width in every
+    fold; amended after the smoke, before any read: one tolerance of 1e-4 on the cross-covariance, whose singular
+    values are on the square of the keys' scale, counted 1,445 of 1,536 directions for Qwen2.5-1.5B into itself where
+    its keys span all 1,536); the natural fit's agreement with K8-kinds' record, swap by swap.
   span_prediction: >-
     Described, never deciding; written after the count and before any swap is read. If the facts fix the rotation only
     on their span and that is why people and works fail, then (p1) the bigger fit raises people's retention more than
