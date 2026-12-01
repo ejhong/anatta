@@ -1,0 +1,258 @@
+"""Calibration K8, the pure parts: does the lab's own code reproduce Plato's Key (Cheng, Liu, Yau and Ré, Hazy
+Research blog post of 25 Nov 2026; no paper or code released) on the Qwen2.5 base models? README.md has the claim, the
+sources, the protocol and every known difference from the post; config.yaml every setting, the targets and the bands.
+app.py runs these functions on Modal. Claude (Opus 5.5) wrote this file, 1 Dec 2026.
+
+What is here, all free of models and GPUs (tests/test_k8.py checks each):
+  facts      the fact set from CounterFact's requested rewrites: one template per relation, one fact per (relation,
+             subject), the subject's last token, the split by subject, and the swap pairs;
+  maps       the post's map (a centred orthogonal Procrustes rotation and one global scale, in closed form), its two
+             controls (a random rotation; a rotation fit on shuffled pairs), and mutual k-NN for the layer choice the
+             post reports against;
+  scores     the answer match, Wilson intervals, the participation ratio, and the grade against the registered bands.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import random
+from collections import Counter, defaultdict
+
+# torch is imported inside the functions that need it: the laptop side (the Modal CLI's venv) has no torch.
+
+# ------------------------------------------------------------------------------------------------------------ facts
+
+
+def choose_templates(records: list[dict]) -> dict[str, str]:
+    """Per relation, the most frequent requested-rewrite template whose subject slot is not at the very start.
+
+    The post's example ("The capital of Germany is") puts the subject inside the prompt. In a model with no start token
+    a prompt that opens with the subject puts the attention sink's spike on it (Vernij, "Plato's Imprint", 30 Nov 2026),
+    so a template that opens with "{}" is never chosen, and a relation with no other template is dropped. Ties go to
+    the template that sorts first."""
+    by_rel: dict[str, Counter] = defaultdict(Counter)
+    for r in records:
+        rw = r["requested_rewrite"]
+        by_rel[rw["relation_id"]][rw["prompt"]] += 1
+    out = {}
+    for rel, counts in by_rel.items():
+        ok = [(-n, t) for t, n in counts.items() if t.count("{}") == 1 and not t.startswith("{}")]
+        if ok:
+            out[rel] = sorted(ok)[0][1]
+    return out
+
+
+def build_facts(records: list[dict], *, min_answers: int, max_per_relation: int, seed: int) -> list[dict]:
+    """One fact per (relation, subject), under the relation's chosen template.
+
+    A fact is {id, relation, subject, answer, prompt, prefix}: prompt is the template filled with the subject, prefix the
+    template's text before the slot plus the subject (so its last token is the subject's last token). The answer is the
+    record's true target, stripped. Dropped: a (relation, subject) seen with two different true answers; an empty
+    subject or answer; a relation whose kept facts have fewer than min_answers distinct answers. A relation with more than
+    max_per_relation facts keeps a seeded sample of that many. Ids are stable: relation, then subject, in sorted order."""
+    templates = choose_templates(records)
+    seen: dict[tuple[str, str], set] = defaultdict(set)
+    for r in records:
+        rw = r["requested_rewrite"]
+        rel, subj, ans = rw["relation_id"], rw["subject"].strip(), rw["target_true"]["str"].strip()
+        if rel in templates and subj and ans:
+            seen[(rel, subj)].add(ans)
+    by_rel: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for (rel, subj), answers in seen.items():
+        if len(answers) == 1:
+            by_rel[rel].append((subj, next(iter(answers))))
+    facts = []
+    for rel in sorted(by_rel):
+        items = sorted(by_rel[rel])
+        if len({a for _, a in items}) < min_answers:
+            continue
+        if len(items) > max_per_relation:
+            items = sorted(random.Random(f"{seed}:{rel}").sample(items, max_per_relation))
+        t = templates[rel]
+        head = t[: t.index("{}")]
+        for subj, ans in items:
+            facts.append({"relation": rel, "subject": subj, "answer": ans, "prompt": t.replace("{}", subj),
+                          "prefix": head + subj})
+    for i, f in enumerate(facts):
+        f["id"] = i
+    return facts
+
+
+def split_of(subject: str, fractions: dict[str, float]) -> str:
+    """'train', 'val' or 'test' from the sha256 of the subject, so a subject sits in one split for every model pair."""
+    u = int(hashlib.sha256(subject.encode("utf-8")).hexdigest()[:12], 16) / float(16 ** 12)
+    if u < fractions["train"]:
+        return "train"
+    if u < fractions["train"] + fractions["val"]:
+        return "val"
+    return "test"
+
+
+def subject_last_index(prefix_ids: list[int], prompt_ids: list[int]) -> int | None:
+    """The index, in the prompt's tokens, of the subject's last token: the prefix (template head plus subject) must
+    tokenize as the prompt's first tokens; otherwise the boundary moved and the fact is dropped (None)."""
+    n = len(prefix_ids)
+    if n == 0 or n >= len(prompt_ids) or prompt_ids[:n] != prefix_ids:
+        return None
+    return n - 1
+
+
+def make_swaps(facts: list[dict], ids: list[int], *, seed: int, n_max: int | None) -> list[tuple[int, int]]:
+    """Swap pairs (recipient fact, donor fact) among `ids`: the same relation, different answers. Each recipient fact
+    gets one donor, drawn with a seeded generator; recipients without a possible donor are left out. At most n_max
+    pairs (a seeded sample) when n_max is set. A pair asks: with the donor subject's key in place of the recipient
+    subject's, does the recipient model give the donor fact's answer?"""
+    by_rel: dict[str, list[int]] = defaultdict(list)
+    for i in sorted(ids):
+        by_rel[facts[i]["relation"]].append(i)
+    rng = random.Random(seed)
+    pairs = []
+    for rel in sorted(by_rel):
+        members = by_rel[rel]
+        for r in members:
+            options = [d for d in members if facts[d]["answer"] != facts[r]["answer"]]
+            if options:
+                pairs.append((r, rng.choice(options)))
+    if n_max is not None and len(pairs) > n_max:
+        pairs = sorted(random.Random(seed + 1).sample(pairs, n_max))
+    return pairs
+
+
+def layer_grid(n_layers: int, *, first: int, step: int, max_frac: float) -> list[int]:
+    """Swap layers, numbered 1..L (layer l is the output of the model's l-th block): every layer up to `first`, then
+    every `step`-th layer up to max_frac of the depth."""
+    top = int(math.floor(max_frac * n_layers))
+    grid = list(range(1, first + 1)) + list(range(first + step, top + 1, step))
+    return [layer for layer in grid if layer <= top]
+
+
+# ------------------------------------------------------------------------------------------------------------ maps
+
+
+def fit_map(xa: "torch.Tensor", xb: "torch.Tensor") -> dict:
+    """The post's map from donor keys `xa` (n x dA) to recipient keys `xb` (n x dB), rows paired by fact:
+    z_B = mu_B + s R (z_A - mu_A), with R = U V^T from the thin SVD of the cross-covariance (centred xb)^T (centred xa)
+    (a rotation, or a semi-orthogonal map when the widths differ) and s = ||centred xb||_F / ||centred xa||_F. In
+    float32 on the tensors' device."""
+    import torch
+
+    xa, xb = xa.float(), xb.float()
+    mu_a, mu_b = xa.mean(0), xb.mean(0)
+    ca, cb = xa - mu_a, xb - mu_b
+    u, _, vh = torch.linalg.svd(cb.T @ ca, full_matrices=False)
+    rot = u @ vh  # dB x dA
+    s = (cb.norm() / ca.norm()).item()
+    return {"mu_a": mu_a, "mu_b": mu_b, "R": rot, "s": s}
+
+
+def apply_map(m: dict, za: "torch.Tensor") -> "torch.Tensor":
+    """Donor keys (k x dA) into the recipient's space (k x dB)."""
+    import torch
+
+    return m["mu_b"] + m["s"] * (za.float() - m["mu_a"]) @ m["R"].T
+
+
+def random_map(m: dict, seed: int) -> dict:
+    """Control: the same means and scale, a random semi-orthogonal R of the same shape (QR of a Gaussian matrix)."""
+    import torch
+
+    db, da = m["R"].shape
+    g = torch.Generator().manual_seed(seed)
+    big, small = max(db, da), min(db, da)
+    q, r = torch.linalg.qr(torch.randn(big, small, generator=g))
+    q = q * torch.sign(torch.diagonal(r))  # a uniform draw, not one biased by QR's sign convention
+    rot = q if db >= da else q.T
+    return {**m, "R": rot.to(m["R"].device, m["R"].dtype)}
+
+
+def shuffled_map(xa: "torch.Tensor", xb: "torch.Tensor", seed: int) -> dict:
+    """Control: the same fit with the donor's rows shuffled, so that no row pairs a subject with itself."""
+    import torch
+
+    g = torch.Generator().manual_seed(seed)
+    perm = torch.randperm(xa.shape[0], generator=g)
+    return fit_map(xa[perm.to(xa.device)], xb)
+
+
+def mutual_knn(xa: "torch.Tensor", xb: "torch.Tensor", k: int) -> float:
+    """Mutual k-NN (Huh et al. 2024): for each row, the share of its k nearest neighbours by cosine (itself excluded) in
+    xa that are also among its k nearest in xb, averaged over rows."""
+    import torch
+
+    def knn(x):
+        x = torch.nn.functional.normalize(x.float(), dim=1)
+        s = x @ x.T
+        s.fill_diagonal_(-float("inf"))
+        return s.topk(k, dim=1).indices
+    na, nb = knn(xa), knn(xb)
+    hits = (na.unsqueeze(2) == nb.unsqueeze(1)).any(dim=2).float().sum()
+    return (hits / (xa.shape[0] * k)).item()
+
+
+# ------------------------------------------------------------------------------------------------------------ scores
+
+
+def answer_matches(text: str, answer: str) -> bool:
+    """A continuation counts when, leading whitespace stripped, it starts with the answer (case as written)."""
+    return text.lstrip().startswith(answer)
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """The Wilson 95% interval for k of n, as proportions."""
+    if n == 0:
+        return (float("nan"), float("nan"))
+    p = k / n
+    den = 1 + z * z / n
+    mid = (p + z * z / (2 * n)) / den
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return (max(0.0, mid - half), min(1.0, mid + half))
+
+
+def participation_ratio(x: "torch.Tensor") -> float:
+    """Effective rank of centred rows: (sum of squared singular values)^2 / sum of their fourth powers."""
+    import torch
+
+    s = torch.linalg.svdvals(x.float() - x.float().mean(0))
+    s2 = s ** 2
+    return (s2.sum() ** 2 / (s2 ** 2).sum()).item()
+
+
+def grade_pair(result: dict, target: dict, bands: dict) -> dict:
+    """One pair against its published numbers. result: test accuracies in percent (rotated, self_swap, and the two
+    controls); target: {rotated, self_swap}. Three items, each 'match', 'near' or 'fail':
+      controls   the larger control at most bands.controls.match (near: at most .near);
+      retention  rotated / self_swap inside bands.retention.match (near: inside .near);
+      rotated    within bands.rotated.match points of the target (near: within .near).
+    The pair is 'match' if all three match, 'fail' if any fails, 'near' otherwise."""
+    ctrl = max(result["random"], result["shuffled"])
+    ret = result["rotated"] / result["self_swap"] if result["self_swap"] > 0 else float("nan")
+    diff = result["rotated"] - target["rotated"]
+    b = bands
+    items = {
+        "controls": "match" if ctrl <= b["controls"]["match"] else "near" if ctrl <= b["controls"]["near"] else "fail",
+        "retention": ("match" if b["retention"]["match"][0] <= ret <= b["retention"]["match"][1] else
+                      "near" if b["retention"]["near"][0] <= ret <= b["retention"]["near"][1] else "fail"),
+        "rotated": ("match" if abs(diff) <= b["rotated"]["match"] + 1e-9 else
+                    "near" if abs(diff) <= b["rotated"]["near"] + 1e-9 else "fail"),
+    }
+    if math.isnan(ret):
+        items["retention"] = "fail"
+    grade = "fail" if "fail" in items.values() else "match" if all(v == "match" for v in items.values()) else "near"
+    return {"grade": grade, "items": items, "control_max": ctrl, "retention": ret, "rotated_minus_target": diff}
+
+
+def grade_all(pair_grades: dict[str, dict], *, n_pairs: int, min_match: int) -> dict:
+    """K8 as a whole: 'pass' if every pair is graded, none fails and at least min_match match; 'fail' if any pair
+    fails; 'near' if none fails but fewer match; 'incomplete' if a pair is missing and none has failed."""
+    grades = [g["grade"] for g in pair_grades.values()]
+    counts = {k: grades.count(k) for k in ("match", "near", "fail")}
+    if counts["fail"]:
+        outcome = "fail"
+    elif len(grades) < n_pairs:
+        outcome = "incomplete"
+    elif counts["match"] >= min_match:
+        outcome = "pass"
+    else:
+        outcome = "near"
+    return {"outcome": outcome, "counts": counts}

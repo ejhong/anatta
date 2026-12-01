@@ -1,0 +1,74 @@
+# Calibration K8: Plato's Key with the lab's own code (step 0 of ideas 128). Every setting, the targets and the bands,
+# fixed before any swap is run. README.md explains each; k8.py and app.py read them. Claude (Opus 5.5), 1 Dec 2026.
+
+check: K8
+name: "Plato's Key with the lab's own code"
+claim: >-
+  The lab's own code reproduces Plato's Key (Cheng, Liu, Yau and Ré, Hazy Research blog post of 25 Nov 2026, Fig. 2a)
+  on five pairs of Qwen2.5 base models: a closed-form rotation and one scale carry a donor's key for a fact's subject
+  into the recipient well enough that the recipient gives the donor's answer, at about the published rate, against a
+  self-swap reference and two controls.
+source:
+  post: "https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"
+  read: "1 Dec 2026; per-pair values from the text of Fig. 2a (rotated key; own key, self-swap)"
+  released: "no paper, no code, no fact set"
+
+models:  # base models on the volume anatta-calib-prh-k1 (K1's), pinned as K1 pinned them
+  qwen1.5b: {repo: Qwen/Qwen2.5-1.5B, rev: 8faed761d45a263340a0528343f099c05c9a4323}
+  qwen7b: {repo: Qwen/Qwen2.5-7B, rev: d149729398750b98c0af14eb82c78cfe92750796}
+  qwen14b: {repo: Qwen/Qwen2.5-14B, rev: 97e1e76335b7017d8f67c08a19d103c0504298c9}
+
+pairs:  # donor -> recipient, with the post's test accuracies in percent
+  - {donor: qwen7b, recipient: qwen1.5b, rotated: 39, self_swap: 63}
+  - {donor: qwen1.5b, recipient: qwen7b, rotated: 43, self_swap: 65}
+  - {donor: qwen14b, recipient: qwen7b, rotated: 37, self_swap: 56}
+  - {donor: qwen7b, recipient: qwen14b, rotated: 45, self_swap: 65}
+  - {donor: qwen14b, recipient: qwen1.5b, rotated: 38, self_swap: 63}
+
+data:
+  url: "https://rome.baulab.info/data/dsets/counterfact.json"
+  bytes: 45108470  # Content-Length read on 1 Dec 2026 (Last-Modified 21 May 2022); approved by Eugene, 1 Dec
+  # sha256: taken by the fetch stage and recorded in the ledger before the smoke
+
+facts:
+  min_answers: 10        # a relation keeps its facts only if they have at least this many distinct answers
+  max_per_relation: 600  # a seeded sample beyond this
+  seed: 8
+  split: {train: 0.7, val: 0.1, test: 0.2}  # by sha256 of the subject
+  n_train_max: 4000      # the post: "fewer than 5,000 training facts"
+  n_val_swaps: 256
+  n_test_swaps_max: 1500
+
+generation:
+  dtype: bfloat16
+  batch: 64
+  max_new_tokens_extra: 2   # beyond the longest answer in the batch (in tokens)
+  max_new_tokens_cap: 12
+
+grid:  # swap layers 1..L, layer l the output of block l; the post's transfer peaks at 22-38% of depth
+  first: 3
+  step: 2
+  max_frac: 0.7
+mknn_k: 10
+control_seed: 8
+noop_min: 0.97   # validity: writing a recipient's own key back must leave at least this share of answers right
+
+bands:
+  controls: {match: 3.0, near: 5.0}        # the larger control, percent (the post: at most 2.2%)
+  retention: {match: [0.50, 0.90], near: [0.40, 0.95]}  # rotated / self-swap (the post: median 0.73, range 0.60-0.93)
+  rotated: {match: 12.0, near: 20.0}       # points from the post's number for the pair
+decision:
+  n_pairs: 5
+  min_match: 4
+  meaning:
+    pass: "the recipe works in the lab's hands; steps 0b, 1 and 2 may use the map"
+    near: "usable with the offsets recorded, after a recorded look at why"
+    fail: "stop; find the cause before any experiment uses the map"
+    invalid: "the no-op check failed (a hook or position fault): the run is read as nothing and fixed"
+
+cost:
+  cap_usd: 20.0   # all of K8: fetch, smoke and the full run
+  gpu: L40S
+  cores: 4
+  mem_gib: 32
+  timeout_s: {fetch: 900, smoke: 1500, extract: 1800, pair: 2400}
