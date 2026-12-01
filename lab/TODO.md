@@ -26,9 +26,11 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    ceilings match the post's, the rotation keeps 0.44 to 0.55 against 0.60 to 0.69, places carry and people and works
    hardly do. The map may be used within its scope (these layers, PopQA, base Qwen2.5) with the offsets carried; each
    new scope needs its own floors. K8 cost $7.65.
-3. **Proposed to Eugene, not paid:** a registered check of whether a fit balanced across relations (or holding one
-   out) carries people and works, with controls read by relation and the span test beside it (about $2 to $3; keys
-   already on the volume). Steps 1 and 2 ask about the self and goodness, not places.
+3. **K8-kinds (Eugene's yes, 1 Dec evening: "yes go ahead"): registered** (ledger, 19:27 UTC;
+   `calibration/k8_kinds/`). Does K8's map carry people and works when the kinds are weighted alike in its fit, or
+   when a kind was never in its fit? Read on K8's keys at K8's layers, with controls by kind and the span share beside.
+   Next: the smoke, one Opus cold read, the run (expected about $1 to $1.5, cap $5). Steps 1 and 2 ask about the self
+   and goodness, not places.
 4. **Then** 0b (Llama-3.1-8B into Qwen2.5-7B; the model is on the volume; its own floors), the 2 Nov months gate with
    the new map, step 1 (chat models) and step 2 (the spectrum). Each is priced and put to Eugene before it is paid
    for. For the next calibration's code (from K8's grade check): label each result by its own record, and no silent
