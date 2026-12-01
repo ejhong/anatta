@@ -6,16 +6,20 @@ app.py runs these functions on Modal. Claude (Opus 5.5) wrote this file, 1 Dec 2
 What is here, all free of models and GPUs (tests/test_k8.py checks each):
   facts      the fact set from CounterFact's requested rewrites: one template per relation behind a fixed lead, one fact
              per (relation, subject), a cap per answer, the subject's last token, the split by subject, the swap pairs,
-             and mend 2's two rules (an answer inside its subject; the subject's length in tokens);
+             mend 2's two rules (an answer inside its subject; the subject's length in tokens), and mend 3's PopQA facts
+             (Mallen et al. 2023; every accepted form of an answer);
   maps       the post's map (a centred orthogonal Procrustes rotation and one global scale, in closed form), its two
              controls (a random rotation; a rotation fit on shuffled pairs), and mutual k-NN for the layer choice the
              post reports against;
-  scores     the answer match, Wilson intervals, the participation ratio, and the grade against the registered bands.
+  scores     the answer match (mend 3: any accepted form, case ignored, ending at a word's end), Wilson intervals, the
+             participation ratio, and the grade against the registered bands;
+  design     mend 3's rule, fixed before the floors it reads: which facts and which subject lengths the grade uses.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import random
 import re
@@ -89,6 +93,87 @@ def build_facts(records: list[dict], *, min_answers: int, max_per_answer: int, m
     return facts
 
 
+def _answers(f: dict) -> list[str]:
+    return f.get("answers") or [f["answer"]]
+
+
+def _answer_id(f: dict) -> str:
+    return f.get("answer_id") or f["answer"]
+
+
+def build_popqa_facts(rows: list[dict], *, templates: dict[str, str], min_answers: int, max_per_answer: int,
+                      max_per_relation: int, seed: int, lead: str, min_alias: int) -> list[dict]:
+    """Mend 3: PopQA rows (Mallen et al. 2023; columns subj, prop, obj, obj_id, possible_answers) as facts, one per
+    (relation, subject) under the relation's cloze template (config facts.popqa.templates, one "{}" for the subject;
+    PopQA's own questions are not used, as base models complete statements). A fact is {relation 'pq:<prop>', subject,
+    answer (the object's name), answer_id (its Wikidata id), answers (the object's name, then PopQA's possible answers,
+    each stripped, at least min_alias characters, without repeats), prompt, prefix, source 'popqa'}; prompt and prefix
+    as in build_facts. Dropped: a relation with no template; a row with no subject, no id or no answer; a (relation,
+    subject) seen with two answer ids. Then build_facts' caps, by answer id: at least min_answers ids in a relation, at
+    most max_per_answer facts per id and max_per_relation per relation (seeded samples). Sorted by relation, then
+    subject; ids are left to the caller, which numbers the pooled set."""
+    seen: dict[tuple[str, str], dict] = {}
+    clash: set[tuple[str, str]] = set()
+    for r in rows:
+        prop, subj = (r.get("prop") or "").strip(), (r.get("subj") or "").strip()
+        obj, oid = (r.get("obj") or "").strip(), (r.get("obj_id") or "").strip()
+        if prop not in templates or not subj or not oid:
+            continue
+        try:
+            extra = json.loads(r.get("possible_answers") or "[]")
+        except ValueError:
+            extra = []
+        answers: list[str] = []
+        for a in [obj] + [x for x in (extra if isinstance(extra, list) else []) if isinstance(x, str)]:
+            a = a.strip()
+            if len(a) >= min_alias and a not in answers:
+                answers.append(a)
+        if not answers:
+            continue
+        key = (prop, subj)
+        if key in seen and seen[key]["answer_id"] != oid:
+            clash.add(key)
+            continue
+        seen.setdefault(key, {"subject": subj, "answer": answers[0], "answer_id": oid, "answers": answers})
+    by_rel: dict[str, list[dict]] = defaultdict(list)
+    for (prop, subj), f in seen.items():
+        if (prop, subj) not in clash:
+            by_rel[prop].append(f)
+    facts = []
+    for prop in sorted(by_rel):
+        items = sorted(by_rel[prop], key=lambda f: f["subject"])
+        per: dict[str, list[dict]] = defaultdict(list)
+        for f in items:
+            per[f["answer_id"]].append(f)
+        if len(per) < min_answers:
+            continue
+        rng = random.Random(f"{seed}:pq:{prop}")
+        kept = []
+        for aid in sorted(per):
+            v = per[aid]
+            kept += v if len(v) <= max_per_answer else rng.sample(v, max_per_answer)
+        if len(kept) > max_per_relation:
+            kept = random.Random(f"{seed}:pq:{prop}:rel").sample(kept, max_per_relation)
+        t = templates[prop]
+        head = t[: t.index("{}")]
+        for f in sorted(kept, key=lambda f: f["subject"]):
+            facts.append({"relation": f"pq:{prop}", "subject": f["subject"], "answer": f["answer"],
+                          "answer_id": f["answer_id"], "answers": f["answers"], "source": "popqa",
+                          "prompt": lead + t.replace("{}", f["subject"]), "prefix": lead + head + f["subject"]})
+    return facts
+
+
+def distinct_answers(f: dict, g: dict) -> bool:
+    """Two facts' answers differ: different answer ids (for CounterFact, the answer itself) and no accepted form in
+    common, case and one leading article ignored."""
+    if _answer_id(f) == _answer_id(g):
+        return False
+
+    def norm(xs):
+        return {_strip_article(x).lower() for x in xs}
+    return not (norm(_answers(f)) & norm(_answers(g)))
+
+
 def split_of(subject: str, fractions: dict[str, float]) -> str:
     """'train', 'val' or 'test' from the sha256 of the subject, so a subject sits in one split for every model pair."""
     u = int(hashlib.sha256(subject.encode("utf-8")).hexdigest()[:12], 16) / float(16 ** 12)
@@ -110,8 +195,8 @@ def subject_last_index(prefix_ids: list[int], prompt_ids: list[int]) -> int | No
 
 def make_swaps(facts: list[dict], ids: list[int], *, seed: int, n_max: int | None) -> list[tuple[int, int]]:
     """Swap pairs (recipient fact, donor fact) among `ids`: the same relation, different answers. Each recipient fact
-    gets one donor, drawn with a seeded generator; recipients without a possible donor are left out. At most n_max
-    pairs (a seeded sample) when n_max is set. A pair asks: with the donor subject's key in place of the recipient
+    gets one donor, drawn with a seeded generator, among facts whose answers differ (distinct_answers); recipients
+    without a possible donor are left out. At most n_max pairs (a seeded sample) when n_max is set. A pair asks: with the donor subject's key in place of the recipient
     subject's, does the recipient model give the donor fact's answer?"""
     by_rel: dict[str, list[int]] = defaultdict(list)
     for i in sorted(ids):
@@ -121,7 +206,7 @@ def make_swaps(facts: list[dict], ids: list[int], *, seed: int, n_max: int | Non
     for rel in sorted(by_rel):
         members = by_rel[rel]
         for r in members:
-            options = [d for d in members if facts[d]["answer"] != facts[r]["answer"]]
+            options = [d for d in members if distinct_answers(facts[r], facts[d])]
             if options:
                 pairs.append((r, rng.choice(options)))
     if n_max is not None and len(pairs) > n_max:
@@ -133,9 +218,12 @@ def answer_in_subject(fact: dict) -> bool:
     """True when the fact's answer appears in its subject as whole words, any case (a car model named after its maker). The
     recipient can then read its own answer off the subject's other tokens whatever key is written at the last one, so
     the swap cannot show what the key carries. Mend 2 (1 Dec 2026) leaves such facts out of every fit, validation and
-    test."""
-    a = fact["answer"].strip()
-    return bool(a) and re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", fact["subject"], re.IGNORECASE) is not None
+    test. Since mend 3, any accepted form of the answer counts."""
+    for a in _answers(fact):
+        a = a.strip()
+        if a and re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", fact["subject"], re.IGNORECASE):
+            return True
+    return False
 
 
 def subject_tokens(fact: dict, count) -> int:
@@ -244,6 +332,19 @@ def answer_matches(text: str, answer: str) -> bool:
     return bool(a) and _strip_article(text).startswith(a)
 
 
+def matches_any(text: str, answers: list[str], *, min_len: int = 2) -> bool:
+    """Mend 3's match, for recall and for swaps alike: leading whitespace and one leading article stripped from both and
+    case ignored, the continuation starts with one of the accepted forms (forms shorter than min_len characters are
+    ignored), and the form ends there or is followed by a character that is not a letter or digit ("US" does not
+    match "USSR")."""
+    t = _strip_article(text).lower()
+    for a in answers:
+        a = _strip_article(a).lower()
+        if len(a) >= min_len and t.startswith(a) and (len(t) == len(a) or not t[len(a)].isalnum()):
+            return True
+    return False
+
+
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """The Wilson 95% interval for k of n, as proportions."""
     if n == 0:
@@ -302,3 +403,39 @@ def grade_all(pair_grades: dict[str, dict], *, n_pairs: int, min_match: int) -> 
     else:
         outcome = "near"
     return {"outcome": outcome, "counts": counts}
+
+
+# ------------------------------------------------------------------------------------------------------------ design
+
+
+def usable_ceilings(pairs: list[dict], bands: dict, retention: float) -> dict[str, float]:
+    """Mend 2's usable ceiling per recipient model, in percent: with the post's median retention, a faithful recipe can
+    land inside the rotated band only if the recipient's self-swap ceiling is at least (the post's rotated number less
+    the band) / retention; a model that receives in several pairs takes the largest."""
+    out: dict[str, float] = {}
+    for p in pairs:
+        need = (p["rotated"] - bands["rotated"]["match"]) / retention
+        out[p["recipient"]] = max(out.get(p["recipient"], 0.0), need)
+    return out
+
+
+def design_key(d: dict) -> str:
+    return f"{d['source']}/{d['lengths']}"
+
+
+def choose_design(order: list[dict], swaps: dict[str, dict[str, int]], ceilings: dict[str, dict[str, float]],
+                  need: dict[str, float], min_swaps: int) -> dict:
+    """Mend 3's rule, fixed before the floors it reads: the first design in `order` (each {source, lengths}) whose
+    graded test swaps reach min_swaps for every pair (swaps[key][pair]) and whose floor ceiling reaches the usable
+    ceiling for every recipient (ceilings[key][model] >= need[model]). Returns {design: the first such, or None; why:
+    per design, the pairs short of swaps and the models short of ceiling}."""
+    why = {}
+    chosen = None
+    for d in order:
+        k = design_key(d)
+        few = sorted(p for p, n in swaps[k].items() if n < min_swaps)
+        low = sorted(m for m, c in need.items() if ceilings[k].get(m, 0.0) < c)
+        why[k] = {"pairs_short_of_swaps": few, "models_short_of_ceiling": low}
+        if chosen is None and not few and not low:
+            chosen = d
+    return {"design": chosen, "why": why}

@@ -42,6 +42,33 @@ facts:  # mended on 1 Dec after the first smoke, before any swap result (README,
   # many tokens in both models' tokenizers (the fit and the layer choice still use every length)
   drop_answer_in_subject: true
   max_subject_tokens: 3
+  # mend 3 (1 Dec; Eugene's yes to PopQA about 15:54 UTC; written before any PopQA fact was read; README, "Mend 3"):
+  # the pooled fact set, and the match by any accepted form; which facts and lengths are graded is left to design.rule
+  file: facts3.json      # CounterFact's facts as before (ids 0 to 9,721), then PopQA's
+  tag: mend3             # mend 3's keys on the volume (the first floors' keys stay under "full")
+  min_alias: 2           # accepted forms shorter than this are ignored
+  popqa:
+    url: "https://huggingface.co/datasets/akariasai/PopQA/resolve/098765c79ea10a2cb19c828324e33281b8336ec0/test.tsv"
+    bytes: 5205200       # read from Hugging Face on 1 Dec 2026 (revision 098765c, last changed 22 Dec 2022)
+    rows: 14267          # the dataset server's count; the fetch stops if it reads another number
+    max_per_relation: 2000   # in effect no cap (the largest relation has 1,999 rows); the cap per answer holds
+    templates:           # one cloze template per PopQA relation, written by Claude; PopQA's questions are not used
+      occupation: "The occupation of {} is"
+      place of birth: "{} was born in"
+      genre: "The genre of {} is"
+      father: "The father of {} is"
+      country: "{} is located in the country of"
+      producer: "{} was produced by"
+      director: "{} was directed by"
+      capital of: "{} is the capital of"
+      screenwriter: "The screenplay of {} was written by"
+      composer: "The music of {} was composed by"
+      color: "The color of {} is"
+      religion: "The religion of {} is"
+      sport: "{} plays the sport of"
+      author: "{} was written by"
+      mother: "The mother of {} is"
+      capital: "The capital of {} is"
   n_train_max: 4000      # the post: "fewer than 5,000 training facts"
   n_val_swaps: 256
   n_test_swaps_max: 1500
@@ -60,7 +87,18 @@ mknn_k: 10
 control_seed: 8
 noop_min: 0.97   # validity: writing a recipient's own key back must leave at least this share of answers right
 floor:
-  n_swaps: 384   # per model and layer, among recalled training-split facts
+  n_swaps: 1500  # per model and layer, among recalled training-split facts (384 until mend 3; the cells need more)
+
+design:  # mend 3: chosen by the rule from counts3.json and floor3-*.json, before registration; pair() will not run on null
+  chosen: null
+  rule:
+    order:  # nearest the post first
+      - {source: popqa, lengths: all}
+      - {source: popqa, lengths: short}
+      - {source: pooled, lengths: all}
+      - {source: pooled, lengths: short}
+    min_graded_swaps: 150   # per pair: a 95% interval of about 8 points, well inside the rotated band
+    post_retention: 0.73    # the post's median, for the usable ceiling (README, "Mend 2")
 
 bands:
   controls: {match: 3.0, near: 5.0}        # the larger control, percent (the post: at most 2.2%)

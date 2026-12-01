@@ -21,7 +21,7 @@ and the bands as registered. Claude (Opus 5.5) wrote this check on 1 Dec 2026.
 | The targets | the post's Fig. 2a, per pair (rotated key; own key), read from the page's figure text on 1 Dec 2026 |
 | The method | the post's equations: z_B = mu_B + s R (z_A - mu_A), R = U V^T from the thin SVD of the centred cross-covariance, s the ratio of the centred keys' Frobenius norms; the swap at the last subject token, one layer in each model; layers chosen on validation transfer; controls a random and a shuffled rotation |
 | Released | no paper, no code, no fact set (the post's facts: 8,800 facts under 16 relations; ours differ, so the bands are wide) |
-| The facts | CounterFact (Meng et al. 2022, ROME), `counterfact.json` from rome.baulab.info, 45,108,470 bytes (approved by Eugene on 1 Dec 2026); only its requested rewrites' true facts are used |
+| The facts | CounterFact (Meng et al. 2022, ROME), `counterfact.json` from rome.baulab.info, 45,108,470 bytes (approved by Eugene on 1 Dec 2026); only its requested rewrites' true facts are used. Since mend 3, also PopQA (Mallen et al. 2023, "When Not to Trust Language Models"), `test.tsv` from Hugging Face (akariasai/PopQA, revision 098765c), 5,205,200 bytes (approved by Eugene on 1 Dec 2026) |
 | The models | Qwen2.5-1.5B, -7B and -14B base, on K1's volume at K1's pinned commits |
 | A pitfall named since | Nick Vernij, "Plato's Imprint" (Divergent Labs, 30 Nov 2026): in models with no start token, a prompt that opens with the subject puts the attention sink's spike on it |
 
@@ -34,18 +34,21 @@ and the bands as registered. Claude (Opus 5.5) wrote this check on 1 Dec 2026.
   per relation and each relation at most 600 (seeded samples). That leaves 9,722 facts under 24 relations, in which a
   relation's most common answer holds 3% to 16% of its facts (mean 6.5%), so a key that carries nothing cannot score
   much by landing on a common answer. The split is by the sha256 of the subject: 70% train, 10% validation, 20% test,
-  the same for every pair. Since mend 2 (below), no fact whose answer is inside its subject is used anywhere.
+  the same for every pair. Since mend 2 (below), no fact whose answer is inside its subject is used anywhere. Since
+  mend 3, PopQA's facts are pooled after these, each fact marked by its source, and the split by subject runs across
+  both.
 - **Recall and keys** (`extract`, one model at a time). Each prompt runs greedily (bfloat16, left-padded batches of 64,
   up to the longest answer plus 2 tokens). A fact is recalled when the continuation starts with the answer, once
   leading space and one leading article (a, an, the) are stripped from both ("The occupation of X is" → "a
   politician" counts for "politician"). During the prompt's pass, hooks on the grid's blocks take the hidden state at
   the subject's last token (layer l is the output of block l). The grid: layers 1 to 3, then every second layer up to
-  70% of the depth (the post's transfer peaks at 22 to 38%).
+  70% of the depth (the post's transfer peaks at 22 to 38%). Since mend 3, any accepted form of the answer counts,
+  case is ignored, and the form must end where a word ends.
 - **Floors** (`floor`, each unchanged model alone, before registration). On swaps among the model's own recalled
   training facts, at each grid layer: the self-swap, a key that carries nothing (the model's own keys turned by a
   random rotation about their mean) and the no-op. These check that the facts give a usable ceiling, a low chance
   rate and a working hook before anything is paid for; they use no map, no donor and no validation or test fact.
-  Since mend 2, only facts with subjects of at most 3 tokens, as the graded swaps will be.
+  Since mend 3, swaps of every length, with each read also split into the four cells the design rule reads (below).
 - **A pair** (`pair`, on the recipient). Facts both models recall. Training keys (at most 4,000) fit the map for each
   (donor layer, recipient layer) in the grid; 256 validation swaps score it. A swap takes a recipient fact and a donor
   fact of the same relation with a different answer, writes the mapped donor key into the recipient at the recipient
@@ -54,10 +57,11 @@ and the bands as registered. Claude (Opus 5.5) wrote this check on 1 Dec 2026.
   the donor subject, at the same layer); a random rotation (the same means and scale); a rotation fit on shuffled pairs;
   and a no-op (the recipient's own key for its own subject written back), which must leave at least 97% of answers
   right or the run is read as nothing. Mutual 10-NN between the two models' validation keys picks a second pair of
-  layers, read on the test swaps beside it. Since mend 2, the graded test swaps are among test facts whose subject
-  takes at most 3 tokens in both models' tokenizers, while the fit and the layer choice use every length; read beside
-  the grade, ungraded: the same five reads on test swaps of every length, and a map fit on a seeded half of the
-  training facts.
+  layers, read on the test swaps beside it. Since mend 3, the facts (PopQA's alone, or both sources) and the graded
+  test's length rule (every length, or subjects of at most 3 tokens in both models' tokenizers) are the chosen
+  design's, while the fit and the layer choice use every length of the design's facts; read beside the grade,
+  ungraded: the same five reads under the other length rule, the five reads by source, and a map fit on a seeded half
+  of the training facts.
 
 ## The grade (fixed before any swap)
 
@@ -129,24 +133,62 @@ were not run. Asked of Eugene on 1 Dec: a fact set nearer the post's (PopQA, Mal
 questions from Wikidata under 16 relations, beside the post's 8,800 facts under 16 relations; 5,205,200 bytes). The
 bands are untouched.
 
+## Mend 3 (1 Dec 2026, written before any PopQA fact was read)
+
+Eugene approved PopQA on 1 Dec (about 15:54 UTC). Everything below was committed before the file was fetched.
+
+- **PopQA's facts.** The test file of PopQA (Hugging Face, akariasai/PopQA at revision 098765c, 5,205,200 bytes,
+  14,267 rows) goes to its own folder on the volume, its size checked and its sha256 taken. It is read as data (csv and
+  json), never run, and no item of it enters the repository. One cloze template per relation, written by Claude,
+  since PopQA's own questions are questions and base models complete statements; the 16 are in `config.yaml`. A fact's
+  accepted answers are the object's name and PopQA's possible answers (each at least 2 characters); answers are told
+  apart by their Wikidata id. The rules are CounterFact's: a subject seen with two answers is dropped; a relation
+  needs at least 20 distinct answers; each answer keeps at most 25 facts per relation, with no further cap per
+  relation. The facts are pooled after CounterFact's, whose ids and prompts do not change.
+- **The match**, for recall and for swaps, in both sources: case is ignored, and the continuation must start with an
+  accepted form that ends there or is followed by something other than a letter or a digit ("US" no longer matches
+  "USSR"). A swap pairs two facts only if their answers differ by id and share no accepted form. Mend 2's first rule
+  reads every accepted form.
+- **The floors** are run again on the pooled facts: 1,500 swaps per model and layer, at every length, each read split
+  into four cells: PopQA's facts alone or both sources, at every length or with both subjects at most 3 tokens. The
+  counts (CPU) follow the extraction, since they need to know which facts each model recalls.
+- **The rule that chooses the design**, fixed now (`config.yaml`, design.rule; `k8.choose_design`). Take the first
+  of these four designs:
+  1. PopQA, every length;
+  2. PopQA, short subjects;
+  3. both sources, every length;
+  4. both sources, short subjects.
+
+  A design qualifies when every pair has at least 150 graded test swaps (a 95% interval of about ±8 points, inside the
+  rotated band) and every recipient's floor ceiling in that cell (the best grid layer) reaches mend 2's usable
+  ceiling: 37% for Qwen2.5-1.5B, 42.5% for 7B and 45% for 14B. PopQA alone comes first because it is nearer the
+  post's facts: its examples, a capital and a film's director, are PopQA's kind of fact. If no design qualifies, K8 is
+  not run. That is reported as a finding about the instrument (the post's ceilings are out of reach with the lab's
+  facts), and the next step is put to Eugene.
+- The chosen design is written into `config.yaml` (design.chosen) and registered before any map is fit. The bands are
+  untouched.
+
 ## Known differences from the post
 
-- Our facts are CounterFact's, one template per relation, not the post's 8,800 facts under 16 relations. Self-swap and
-  rotated rates both depend on the facts; retention is expected to depend on them less, which is why it is graded.
+- Our facts are PopQA's, or PopQA's and CounterFact's, as the design rule chooses (mend 3), under one template per
+  relation; they are not the post's 8,800 facts under 16 relations. Self-swap and rotated rates both depend on the
+  facts; retention is expected to depend on them less, which is why it is graded.
 - Every prompt starts with a newline (the attention-sink pitfall); the post's handling is unstated.
 - The grid is every layer to 3, then every second layer to 70% of depth, not every layer; the post's search range is
   unstated.
 - One donor per recipient fact, drawn with a seed; the post's pairing is unstated.
-- The answer match is a prefix match on the greedy continuation; the post's rule is unstated.
+- The answer match is a prefix match on the greedy continuation, by any accepted form, ending where a word ends; the
+  post's rule is unstated.
 - Both fit the map only on facts both models recall (the post: "fewer than 5,000 training facts that both LLMs
-  recall"); here that is 549 to 773 facts per pair under mend 2. The post's exact number, its recall rule, its subjects'
-  lengths and any answers inside subjects are unstated. The half-size fit beside the grade shows how much the number
-  matters.
+  recall"); under mend 2 that was 549 to 773 facts per pair, and mend 3's counts are in `counts3.json`. The post's
+  exact number, its recall rule, its subjects' lengths and any answers inside subjects are unstated. The half-size fit
+  beside the grade shows how much the number matters.
 
 ## Cost
 
 A cap of $25 for all of K8 (fetch, smoke, floors and the graded run; $20 until 1 Dec, when an H100 fallback was added
 because no L40S came in 15 minutes), and every launch is checked against it at its worst case (its timeout, at the
 dearer GPU). Spent by 1 Dec, 15:20 UTC: $1.82 (two fetches, a smoke, three extracts, the floors, their breakdown and
-the counts). Expected for the rest: about $3 to $6. Spend goes to the day file (tool k8) and `spend.json` in the results
+the counts). Expected for mend 3 and the graded run: about $5 to $9 (the fetch and counts a few cents, the extracts
+about $1, the floors $2 to $3, the five pairs $2 to $4, a smoke under $0.50). Spend goes to the day file (tool k8) and `spend.json` in the results
 folder.

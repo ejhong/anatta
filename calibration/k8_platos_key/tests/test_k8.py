@@ -215,3 +215,94 @@ def test_grade_pair_and_all():
                        min_match=4)["outcome"] == "near"
     assert K.grade_all({**five, "p0": {"grade": "fail"}}, n_pairs=5, min_match=4)["outcome"] == "fail"
     assert K.grade_all({"p0": {"grade": "match"}}, n_pairs=5, min_match=4)["outcome"] == "incomplete"
+
+
+# ---------------------------------------------------------------------------------------------- mend 3 (invented data)
+
+
+def test_matches_any_aliases_case_and_word_end():
+    assert K.matches_any(" Zorvia, a city", ["Zorvia"])
+    assert K.matches_any(" the Zorvian Union", ["Zorvian Union", "ZU"])  # one leading article stripped
+    assert K.matches_any(" zorvian union", ["Zorvian Union"])  # case ignored
+    assert not K.matches_any(" ZUSSR", ["ZU"])  # the form must end at a word's end
+    assert K.matches_any(" ZU.", ["ZU"])
+    assert not K.matches_any(" A", ["A"])  # forms under two characters are ignored
+    assert not K.matches_any("", ["Zorvia"])
+    assert not K.matches_any(" Ostravia", ["Zorvia", "Kelmar"])
+
+
+def test_distinct_answers_by_id_and_by_any_shared_form():
+    f = {"answer": "Zorvia", "answer_id": "Q1", "answers": ["Zorvia", "ZV"]}
+    assert K.distinct_answers(f, {"answer": "Kelmar", "answer_id": "Q2", "answers": ["Kelmar"]})
+    assert not K.distinct_answers(f, {"answer": "Zorvia", "answer_id": "Q1", "answers": ["Zorvia"]})  # same id
+    assert not K.distinct_answers(f, {"answer": "The Zorvia", "answer_id": "Q3", "answers": ["the zorvia"]})  # a form
+    assert K.distinct_answers({"answer": "A1"}, {"answer": "A2"})  # CounterFact facts: the answer is the id
+    assert not K.distinct_answers({"answer": "Kelmar"}, {"answer": "kelmar"})
+
+
+def test_answer_in_subject_reads_every_form():
+    f = {"subject": "Zorvia Grand Hotel", "answer": "Republic of Zorvia", "answers": ["Republic of Zorvia", "Zorvia"]}
+    assert K.answer_in_subject(f)
+    assert not K.answer_in_subject({"subject": "Grand Hotel", "answer": "Zorvia", "answers": ["Zorvia", "ZV"]})
+
+
+def _row(prop, subj, obj, oid, extra='[]'):
+    return {"prop": prop, "subj": subj, "obj": obj, "obj_id": oid, "possible_answers": extra}
+
+
+def test_build_popqa_facts_templates_clashes_caps_and_forms():
+    rows = [_row("capital", f"Land{i}", f"City{i % 3}", f"Q{i % 3}", f'["City{i % 3}", "C"]') for i in range(9)]
+    rows += [_row("capital", "Land0", "City0", "Q0")]  # a repeat of the same fact: kept once
+    rows += [_row("capital", "Twinland", "City1", "Q1"), _row("capital", "Twinland", "City2", "Q2")]  # a clash
+    rows += [_row("capital", "Oddland", "City1", "Q1", "not json")]  # malformed forms: the object's name alone
+    rows += [_row("director", f"Film{i}", "Maker", "Q9") for i in range(3)]  # one answer: under min_answers
+    rows += [_row("color", "Thing", "Blue", "Q5")]  # no template
+    t = {"capital": "The capital of {} is", "director": "{} was directed by"}
+    facts = K.build_popqa_facts(rows, templates=t, min_answers=3, max_per_answer=3, max_per_relation=100, seed=8,
+                                lead="\n", min_alias=2)
+    subjects = [f["subject"] for f in facts]
+    assert all(f["relation"] == "pq:capital" and f["source"] == "popqa" for f in facts)
+    assert "Twinland" not in subjects and subjects.count("Land0") == 1
+    per = {}
+    for f in facts:
+        per[f["answer_id"]] = per.get(f["answer_id"], 0) + 1
+    assert max(per.values()) <= 3 and set(per) == {"Q0", "Q1", "Q2"}  # the cap of 3 per answer (Q1 had 4 facts)
+    odd = [f for f in facts if f["subject"] == "Oddland"]
+    assert not odd or odd[0]["answers"] == ["City1"]
+    f = next(f for f in facts if f["subject"] == "Land0")
+    assert f["answers"] == ["City0"]  # "C" is under two characters
+    assert f["prompt"] == "\nThe capital of Land0 is" and f["prefix"] == "\nThe capital of Land0"
+    again = K.build_popqa_facts(rows, templates=t, min_answers=3, max_per_answer=3, max_per_relation=100, seed=8,
+                                lead="\n", min_alias=2)
+    assert again == facts
+
+
+def test_swaps_never_pair_facts_that_share_an_accepted_form():
+    facts = [{"id": 0, "relation": "pq:capital", "answer": "Zorvia", "answer_id": "Q1", "answers": ["Zorvia"]},
+             {"id": 1, "relation": "pq:capital", "answer": "Zorvia City", "answer_id": "Q2",
+              "answers": ["Zorvia City", "Zorvia"]},
+             {"id": 2, "relation": "pq:capital", "answer": "Kelmar", "answer_id": "Q3", "answers": ["Kelmar"]}]
+    for r, d in K.make_swaps(facts, [0, 1, 2], seed=1, n_max=None):
+        assert {r, d} != {0, 1}
+
+
+def test_usable_ceilings_and_the_design_rule():
+    import yaml
+    from pathlib import Path
+    cfg = yaml.safe_load((Path(K.__file__).parent / "config.yaml").read_text())
+    need = K.usable_ceilings(cfg["pairs"], cfg["bands"], 0.73)
+    assert need == pytest.approx({"qwen1.5b": 27 / 0.73, "qwen7b": 31 / 0.73, "qwen14b": 33 / 0.73})
+    order = [{"source": "popqa", "lengths": "all"}, {"source": "popqa", "lengths": "short"},
+             {"source": "pooled", "lengths": "all"}, {"source": "pooled", "lengths": "short"}]
+
+    swaps = {"popqa/all": {"a": 400, "b": 90}, "popqa/short": {"a": 160, "b": 150},
+             "pooled/all": {"a": 900, "b": 800}, "pooled/short": {"a": 300, "b": 280}}
+    need = {"m1": 40.0, "m2": 45.0}
+    ceil = {"popqa/all": {"m1": 50.0, "m2": 50.0}, "popqa/short": {"m1": 39.9, "m2": 60.0},
+            "pooled/all": {"m1": 41.0, "m2": 45.0}, "pooled/short": {"m1": 60.0, "m2": 60.0}}
+    got = K.choose_design(order, swaps, ceil, need, 150)
+    assert got["design"] == {"source": "pooled", "lengths": "all"}
+    assert got["why"]["popqa/all"] == {"pairs_short_of_swaps": ["b"], "models_short_of_ceiling": []}
+    assert got["why"]["popqa/short"] == {"pairs_short_of_swaps": [], "models_short_of_ceiling": ["m1"]}
+    assert K.choose_design(order, swaps, ceil, {"m1": 99.0, "m2": 0.0}, 150)["design"] is None
+

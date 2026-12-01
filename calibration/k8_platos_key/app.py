@@ -1,26 +1,33 @@
 """Calibration K8 on Modal: does the lab's own code reproduce Plato's Key (Cheng, Liu, Yau and Ré, Hazy Research, 25 Nov
-2026) on five pairs of Qwen2.5 base models? README.md has the claim, the sources, the protocol and the differences from
-the post; config.yaml every setting, the targets and the bands; k8.py the pure parts. Claude (Opus 5.5), 1 Dec 2026.
+2026) on five pairs of Qwen2.5 base models? README.md has the claim, the sources, the protocol, the three mends and the
+differences from the post; config.yaml every setting, the targets and the bands; k8.py the pure parts. Claude (Opus
+5.5), 1 Dec 2026.
 
-Stages (Modal functions, app anatta-calib-k8):
-  fetch    CPU, network: CounterFact (rome.baulab.info, the approved file) to the anatta-runs volume, its size checked
-           and its sha256 taken; the fact set built (k8.build_facts) and stored beside it. Returns counts only.
-  extract  L40S, one model: every fact's prompt run greedily (recall: does the continuation start with the true answer?)
-           while hooks on the grid's blocks take the hidden state at the subject's last token during the prompt's pass;
-           the keys of recalled facts are stored on the volume (bfloat16). The models come read-only from K1's volume
-           (anatta-calib-prh-k1), at K1's pinned commits, offline.
-  count    CPU, no model run: mend 2's counts, per model for the floor and per pair for each stage.
-  floor    L40S, one unchanged model, no map: the self-swap, a key that carries nothing and the no-op at each grid
-           layer, on training-split swaps among facts kept by mend 2 with short subjects (the floors read before
-           registration; the first floors, before mend 2, are kept in the results as floor-*.json).
-  pair     L40S, one donor -> recipient pair, on the recipient: the facts both models recall and mend 2 keeps, split by
-           subject; for each (donor layer, recipient layer) in the grid, the map fit on train keys and scored on
-           validation swaps, with mutual k-NN beside it; at the best pair of layers, the graded test swaps (both
-           subjects short) under the rotated donor key, the recipient's own key for the donor subject (self-swap), a
-           random rotation, a rotation fit on shuffled pairs, and a no-op (the recipient's own key written back: the
-           validity check); beside them, ungraded: the rotation at the layers mutual k-NN picks, a map fit on half the
-           training facts, and the same five reads on test swaps of every subject length.
-Then, on the laptop, the grade (k8.grade_pair, k8.grade_all) and the card (results/cards/k8.json; numbers only).
+Stages (Modal functions, app anatta-calib-k8), as of mend 3:
+  fetch    CPU, network: CounterFact (rome.baulab.info) and PopQA (Hugging Face, at a pinned revision), the two approved
+           files, each in its own folder on the anatta-runs volume, each size checked and each sha256 taken; the pooled
+           fact set built (k8.build_facts, then k8.build_popqa_facts) and stored beside them. Returns counts only.
+  extract  GPU, one model: every fact's prompt run greedily (recall: does the continuation start with an accepted form
+           of the true answer?) while hooks on the grid's blocks take the hidden state at the subject's last token
+           during the prompt's pass; the keys of recalled facts are stored on the volume (bfloat16). The models come
+           read-only from K1's volume (anatta-calib-prh-k1), at K1's pinned commits, offline.
+  floor    GPU, one unchanged model, no map: the self-swap, a key that carries nothing and the no-op at each grid
+           layer, on training-split swaps among the model's recalled facts that mend 2 keeps, at every subject length;
+           each swap is marked by its facts' source and by whether both subjects are short (the cells the rule reads).
+  count    CPU, no model run: per model the facts the floor uses; per pair and per design, the facts and swaps each
+           stage would use.
+  pair     GPU, one donor -> recipient pair, on the recipient, under the chosen design (config design.chosen): the
+           facts both models recall that the design and mend 2 keep, split by subject; for each (donor layer, recipient
+           layer) in the grid, the map fit on train keys and scored on validation swaps, with mutual k-NN beside it; at
+           the best pair of layers, the graded test swaps under the rotated donor key, the recipient's own key for the
+           donor subject (self-swap), a random rotation, a rotation fit on shuffled pairs, and a no-op (the recipient's
+           own key written back: the validity check); beside them, ungraded: the rotation at the layers mutual k-NN
+           picks, a map fit on half the training facts, the graded reads by source, and the same five reads under the
+           other length rule.
+Then, on the laptop: the design rule (k8.choose_design, from the counts and the floors), the grade (k8.grade_pair,
+k8.grade_all) and the card (results/cards/k8.json; numbers only). The first floors (before mend 2), their breakdown and
+mend 2's counts ran from this file as it stood in commit d45b105; their results are kept (floor-*.json,
+floor-detail-*.json, counts.json).
 
 Spend: each call returns its own seconds and GPU; the laptop charges (seconds + 90 s of start-up) at anatta.spend's rate
 for that GPU (an L40S, or an H100 when no L40S is free) with 4 cores and 32 GiB (or the CPU rate), adds it to the day
@@ -30,9 +37,9 @@ authority.
 
 Usage, from the repo root, with the Modal CLI's venv (anatta is not installed there):
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::fetch_data
-  PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::floors
+  PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::floors3
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::counts
-  PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::floors2
+  PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::decide
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::smoke_pair
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::main
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::card
@@ -43,6 +50,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import random
 import sys
 import time
@@ -69,6 +77,7 @@ PINS = {"torch": "2.14.1", "transformers": "5.21.0", "tokenizers": "0.23.3", "sa
         "numpy": "2.5.4", "PyYAML": "6.0.3", "huggingface_hub": "2.3.0", "accelerate": "1.15.0"}
 MV, RV = "/k1", "/runs"
 OUT = f"{RV}/k8"
+TAG = CFG["facts"]["tag"]
 ENV = {"HF_HOME": f"{MV}/hf", "HF_HUB_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "TOKENIZERS_PARALLELISM": "false",
        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "PYTHONPATH": "/root"}
 
@@ -79,6 +88,7 @@ app = modal.App("anatta-calib-k8", image=image)
 models_vol = modal.Volume.from_name("anatta-calib-prh-k1")
 runs_vol = modal.Volume.from_name("anatta-runs")
 TIMEOUT = CFG["cost"]["timeout_s"]
+CELLS = ("pooled/all", "pooled/short", "popqa/all", "popqa/short")
 
 
 # ------------------------------------------------------------------------------------------------ in the container
@@ -113,9 +123,22 @@ def _counter(tok):
     return lambda text: len(tok(text, add_special_tokens=False)["input_ids"])
 
 
+def _forms(f: dict) -> list[str]:
+    return f.get("answers") or [f["answer"]]
+
+
+def _source(f: dict) -> str:
+    return f.get("source", "counterfact")
+
+
+def _match(text: str, f: dict) -> bool:
+    """Mend 3's match: any accepted form of the fact's answer (k8.matches_any)."""
+    return K.matches_any(text, _forms(f), min_len=CFG["facts"]["min_alias"])
+
+
 def _kept(facts: list[dict], ids) -> list[int]:
-    """Mend 2, first rule (config facts.drop_answer_in_subject): no fact whose answer is inside its subject, in any
-    fit, validation or test."""
+    """Mend 2, first rule (config facts.drop_answer_in_subject): no fact with an accepted form of its answer inside its
+    subject, in any fit, validation or test."""
     if not CFG["facts"]["drop_answer_in_subject"]:
         return list(ids)
     return [i for i in ids if not K.answer_in_subject(facts[i])]
@@ -128,27 +151,31 @@ def _short(facts: list[dict], ids, toks) -> list[int]:
     return [i for i in ids if all(K.subject_tokens(facts[i], c) <= m for c in counts)]
 
 
-def _select(facts: list[dict], ids_d, ids_r, tok_r, tok_d, eval_split: str = "test", n_val: int | None = None,
-            n_test: int | None = None) -> dict:
-    """One pair's facts and swaps under mend 2: the facts both models recall, less those whose answer is inside the
-    subject, split by subject. The map is fit on training facts of every length (at most n_train_max) and the layers
-    are chosen on validation swaps of every length; the graded test swaps are among test facts whose subject is short
-    in both tokenizers; test swaps of every length are read beside them, ungraded."""
+def _select(facts: list[dict], ids_d, ids_r, tok_r, tok_d, design: dict, eval_split: str = "test",
+            n_val: int | None = None, n_test: int | None = None) -> dict:
+    """One pair's facts and swaps under a design (mend 3: {source: popqa or pooled, lengths: all or short}): the facts
+    both models recall, from the design's source, less those with the answer inside the subject (mend 2), split by
+    subject. The map is fit on training facts of every length (at most n_train_max) and the layers are chosen on
+    validation swaps of every length; the graded test swaps follow the design's length rule, and the swaps under the
+    other length rule are read beside them, ungraded."""
     fc = CFG["facts"]
     both = sorted(set(ids_d) & set(ids_r))
-    kept = _kept(facts, both)
+    pool = [i for i in both if design["source"] == "pooled" or _source(facts[i]) == design["source"]]
+    kept = _kept(facts, pool)
     split = {i: K.split_of(facts[i]["subject"], fc["split"]) for i in kept}
     train = [i for i in kept if split[i] == "train"]
     if len(train) > fc["n_train_max"]:
         train = sorted(random.Random(fc["seed"]).sample(train, fc["n_train_max"]))
     val = [i for i in kept if split[i] == "val"]
     test_all = [i for i in kept if split[i] == eval_split]
-    test = _short(facts, test_all, [tok_r, tok_d])
+    test_short = _short(facts, test_all, [tok_r, tok_d])
+    graded, other = (test_short, test_all) if design["lengths"] == "short" else (test_all, test_short)
     n_t = n_test or fc["n_test_swaps_max"]
-    return {"both": both, "kept": kept, "train": train, "val": val, "test_all": test_all, "test": test,
+    return {"both": both, "pool": pool, "kept": kept, "train": train, "val": val, "test_all": test_all,
+            "test_short": test_short, "test": graded,
             "val_swaps": K.make_swaps(facts, val, seed=fc["seed"], n_max=n_val or fc["n_val_swaps"]),
-            "test_swaps": K.make_swaps(facts, test, seed=fc["seed"] + 100, n_max=n_t),
-            "all_swaps": K.make_swaps(facts, test_all, seed=fc["seed"] + 400, n_max=n_t)}
+            "test_swaps": K.make_swaps(facts, graded, seed=fc["seed"] + 100, n_max=n_t),
+            "other_swaps": K.make_swaps(facts, other, seed=fc["seed"] + 400, n_max=n_t)}
 
 
 def _versions() -> dict:
@@ -158,7 +185,7 @@ def _versions() -> dict:
 
 
 def _facts() -> list[dict]:
-    return json.loads(Path(f"{OUT}/data/facts.json").read_text())
+    return json.loads(Path(f"{OUT}/data/{CFG['facts']['file']}").read_text())
 
 
 def _subject_index(tok, fact: dict) -> tuple[int, int] | None:
@@ -177,7 +204,8 @@ def _replace(out, h):
 
 def _generate(model, tok, prompts: list[str], answers_for_len: list[str], ctx: dict):
     """One batch, greedy, left-padded; ctx['pos'] is set to each row's subject position in the padded batch (from
-    ctx['idx'], the unpadded indices) before the model runs, for the hooks to read."""
+    ctx['idx'], the unpadded indices) before the model runs, for the hooks to read. New tokens: the longest accepted
+    form in the batch plus generation.max_new_tokens_extra, at most generation.max_new_tokens_cap."""
     import torch
 
     g = CFG["generation"]
@@ -197,7 +225,7 @@ def _swap_hits(model, tok, facts: list[dict], swaps: list[tuple[int, int]], laye
                expect_donor: bool = True) -> list[bool]:
     """For each (recipient fact, donor fact) swap, in batches: write vecs[row] over the output of block `layer` at the
     recipient subject's last token during the prompt's pass (decoding steps are left alone), generate greedily, and
-    check for the donor fact's answer (expect_donor) or the recipient fact's own (the no-op)."""
+    check for an accepted form of the donor fact's answer (expect_donor) or of the recipient fact's own (the no-op)."""
     ctx = {}
 
     def hook(mod, args, out):
@@ -216,9 +244,10 @@ def _swap_hits(model, tok, facts: list[dict], swaps: list[tuple[int, int]], laye
             chunk = swaps[s:s + b]
             ctx["idx"] = [idx[r] for r, _ in chunk]
             ctx["vec"] = vecs[s:s + b]
-            want = [facts[d if expect_donor else r]["answer"] for r, d in chunk]
-            texts = _generate(model, tok, [facts[r]["prompt"] for r, _ in chunk], want, ctx)
-            hits += [K.answer_matches(t, a) for t, a in zip(texts, want)]
+            want = [facts[d if expect_donor else r] for r, d in chunk]
+            texts = _generate(model, tok, [facts[r]["prompt"] for r, _ in chunk],
+                              [a for w in want for a in _forms(w)], ctx)
+            hits += [_match(t, w) for t, w in zip(texts, want)]
     finally:
         handle.remove()
     return hits
@@ -230,49 +259,98 @@ def _pct(hits: list[bool]) -> dict:
     return {"pct": 100.0 * k / n if n else float("nan"), "k": k, "n": n, "ci": [100 * lo, 100 * hi]}
 
 
+def _cells(hits: list[bool], marks: list[tuple[str, bool]]) -> dict:
+    """A read split into the design rule's cells: pooled (every swap) or PopQA's alone, at every length or with both
+    subjects short."""
+    pick = {"pooled/all": lambda s, sh: True, "pooled/short": lambda s, sh: sh,
+            "popqa/all": lambda s, sh: s == "popqa", "popqa/short": lambda s, sh: s == "popqa" and sh}
+    return {c: _pct([h for h, (s, sh) in zip(hits, marks) if pick[c](s, sh)]) for c in CELLS}
+
+
 @app.function(volumes={RV: runs_vol}, cpu=2.0, memory=4096, timeout=TIMEOUT["fetch"])
 def fetch() -> dict:
+    """Both approved files, each into its own folder, size checked, sha256 taken; then the pooled fact set: CounterFact's
+    facts as built before (ids and prompts unchanged), then PopQA's (mend 3). Counts only come back."""
+    import csv
+    import io
     import urllib.request
 
     t0 = time.time()
     d = Path(f"{OUT}/data")
-    d.mkdir(parents=True, exist_ok=True)
-    f = d / "counterfact.json"
-    if not f.exists():
-        req = urllib.request.Request(CFG["data"]["url"], headers={"User-Agent": "research-calibration"})
-        with urllib.request.urlopen(req, timeout=600) as r, open(f, "wb") as w:
-            w.write(r.read())
-    raw = f.read_bytes()
-    if len(raw) != CFG["data"]["bytes"]:
-        raise RuntimeError(f"size {len(raw)} is not the approved {CFG['data']['bytes']}")
-    records = json.loads(raw)
     fc = CFG["facts"]
-    facts = K.build_facts(records, min_answers=fc["min_answers"], max_per_answer=fc["max_per_answer"],
-                          max_per_relation=fc["max_per_relation"], seed=fc["seed"], lead=fc["lead"])
-    (d / "facts.json").write_text(json.dumps(facts))
+
+    def get(url: str, path: Path, size: int) -> bytes:
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            req = urllib.request.Request(url, headers={"User-Agent": "research-calibration"})
+            with urllib.request.urlopen(req, timeout=600) as r, open(path, "wb") as w:
+                w.write(r.read())
+        raw = path.read_bytes()
+        if len(raw) != size:
+            raise RuntimeError(f"{path.name}: size {len(raw)} is not the approved {size}")
+        return raw
+
+    raw_cf = get(CFG["data"]["url"], d / "counterfact.json", CFG["data"]["bytes"])
+    records = json.loads(raw_cf)
+    cf = K.build_facts(records, min_answers=fc["min_answers"], max_per_answer=fc["max_per_answer"],
+                       max_per_relation=fc["max_per_relation"], seed=fc["seed"], lead=fc["lead"])
+    old = d / "facts.json"
+    cf_unchanged = old.exists() and hashlib.sha256(json.dumps(cf).encode()).hexdigest() == \
+        hashlib.sha256(old.read_bytes()).hexdigest()
+    pq_cfg = fc["popqa"]
+    raw_pq = get(pq_cfg["url"], d / "popqa" / "test.tsv", pq_cfg["bytes"])
+    reader = csv.reader(io.StringIO(raw_pq.decode("utf-8")), delimiter="\t")
+    header = next(reader)
+    missing = {"subj", "prop", "obj", "obj_id", "possible_answers"} - set(header)
+    if missing:
+        raise RuntimeError(f"PopQA: columns missing from the header: {sorted(missing)}")
+    rows, malformed = [], 0
+    for row in reader:
+        if len(row) != len(header):
+            malformed += 1
+            continue
+        rows.append(dict(zip(header, row)))
+    if len(rows) != pq_cfg["rows"]:
+        raise RuntimeError(f"PopQA: {len(rows)} rows read ({malformed} malformed), not {pq_cfg['rows']}")
+    forms_parsed = 0
+    for r in rows:
+        try:
+            forms_parsed += isinstance(json.loads(r.get("possible_answers") or ""), list)
+        except ValueError:
+            pass
+    pq = K.build_popqa_facts(rows, templates=pq_cfg["templates"], min_answers=fc["min_answers"],
+                             max_per_answer=fc["max_per_answer"], max_per_relation=pq_cfg["max_per_relation"],
+                             seed=fc["seed"], lead=fc["lead"], min_alias=fc["min_alias"])
+    facts = [{**f, "answers": [f["answer"]], "answer_id": f["answer"], "source": "counterfact"} for f in cf]
+    for f in pq:
+        facts.append({**f, "id": len(facts)})
+    (d / fc["file"]).write_text(json.dumps(facts))
     runs_vol.commit()
-    templates = K.choose_templates(records)
-    rels = sorted({r["requested_rewrite"]["relation_id"] for r in records})
     per_rel = {}
     for x in facts:
-        p = per_rel.setdefault(x["relation"], {"facts": 0, "answers": {}})
+        p = per_rel.setdefault(x["relation"], {"source": x["source"], "facts": 0, "answers": {}})
         p["facts"] += 1
-        p["answers"][x["answer"]] = p["answers"].get(x["answer"], 0) + 1
-    kept = {r: {"facts": v["facts"], "answers": len(v["answers"]),
+        p["answers"][x["answer_id"]] = p["answers"].get(x["answer_id"], 0) + 1
+    kept = {r: {"source": v["source"], "facts": v["facts"], "answers": len(v["answers"]),
                 "top_share": round(max(v["answers"].values()) / v["facts"], 4)} for r, v in sorted(per_rel.items())}
-    return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw), "records": len(records),
-            "relations": len(rels), "templates": {r: templates[r] for r in kept},
-            "dropped_no_template": [r for r in rels if r not in templates],
-            "dropped_few_answers": [r for r in rels if r in templates and r not in kept],
-            "kept": kept, "facts": len(facts),
-            "facts_sha256": hashlib.sha256((d / "facts.json").read_bytes()).hexdigest(), "seconds": time.time() - t0}
+    rows_by_prop = {}
+    for r in rows:
+        rows_by_prop[r.get("prop", "")] = rows_by_prop.get(r.get("prop", ""), 0) + 1
+    return {"counterfact": {"sha256": hashlib.sha256(raw_cf).hexdigest(), "bytes": len(raw_cf), "facts": len(cf),
+                            "unchanged_since_mend_1": cf_unchanged},
+            "popqa": {"sha256": hashlib.sha256(raw_pq).hexdigest(), "bytes": len(raw_pq), "header": header,
+                      "rows": len(rows), "malformed": malformed, "forms_parsed": forms_parsed,
+                      "rows_by_relation": dict(sorted(rows_by_prop.items())), "facts": len(pq),
+                      "templates_without_rows": sorted(set(pq_cfg["templates"]) - set(rows_by_prop))},
+            "facts": len(facts), "kept": kept, "file": fc["file"],
+            "facts_sha256": hashlib.sha256((d / fc["file"]).read_bytes()).hexdigest(), "seconds": time.time() - t0}
 
 
 @app.function(volumes={MV: models_vol.read_only(), RV: runs_vol}, cpu=2.0, memory=4096, timeout=TIMEOUT["fetch"])
 def count() -> dict:
-    """Mend 2's counts, with no model run and no swap: over the whole fact set, the facts whose answer is inside the
-    subject (by relation) and the subjects' lengths in tokens; per model, the training facts the floor would use; per
-    pair, the facts and swaps each stage would use. Counts only."""
+    """Mend 3's counts, with no model run and no swap: the facts with the answer inside the subject, by relation; the
+    subjects' lengths in tokens, by source; per model, the training facts the floor uses; per pair and per design in the
+    rule's order, the facts and swaps each stage would use. Counts only."""
     import torch
 
     t0 = time.time()
@@ -280,7 +358,7 @@ def count() -> dict:
     fc = CFG["facts"]
     facts = _facts()
     models = _models()
-    ids = {m: torch.load(f"{OUT}/full/keys/{m}.pt", mmap=True)["ids"] for m in models}
+    ids = {m: torch.load(f"{OUT}/{TAG}/keys/{m}.pt", mmap=True)["ids"] for m in models}
     toks = {m: _tokenizer(m) for m in models}
     inside: dict[str, list[int]] = {}
     for f in facts:
@@ -290,27 +368,30 @@ def count() -> dict:
     lengths = {}
     for m in models:
         n = _counter(toks[m])
-        h: dict[str, int] = {}
+        h: dict[str, dict[str, int]] = {}
         for f in facts:
             k = K.subject_tokens(f, n)
             key = str(k) if k < 6 else "6+"
-            h[key] = h.get(key, 0) + 1
-        lengths[m] = dict(sorted(h.items()))
+            h.setdefault(_source(f), {})
+            h[_source(f)][key] = h[_source(f)].get(key, 0) + 1
+        lengths[m] = {s: dict(sorted(v.items())) for s, v in sorted(h.items())}
     floors = {}
     for m in models:
         train = [i for i in sorted(ids[m]) if K.split_of(facts[i]["subject"], fc["split"]) == "train"]
         kept = _kept(facts, train)
-        short = _short(facts, kept, [toks[m]])
         floors[m] = {"recalled": len(ids[m]), "train_recalled": len(train), "train_kept": len(kept),
-                     "train_kept_short": len(short),
-                     "swaps": len(K.make_swaps(facts, short, seed=fc["seed"] + 200, n_max=None))}
-    pairs = {}
-    for t in CFG["pairs"]:
-        sel = _select(facts, ids[t["donor"]], ids[t["recipient"]], toks[t["recipient"]], toks[t["donor"]])
-        pairs[f"{t['donor']}->{t['recipient']}"] = {k: len(v) for k, v in sel.items()}
+                     "train_kept_popqa": sum(_source(facts[i]) == "popqa" for i in kept),
+                     "train_kept_short": len(_short(facts, kept, [toks[m]]))}
+    designs = {}
+    for d in CFG["design"]["rule"]["order"]:
+        key = K.design_key(d)
+        designs[key] = {}
+        for t in CFG["pairs"]:
+            sel = _select(facts, ids[t["donor"]], ids[t["recipient"]], toks[t["recipient"]], toks[t["donor"]], d)
+            designs[key][f"{t['donor']}->{t['recipient']}"] = {k: len(v) for k, v in sel.items()}
     return {"facts": len(facts), "answer_in_subject_by_relation": dict(sorted(inside.items())),
             "answer_in_subject": sum(v[0] for v in inside.values()), "subject_tokens": lengths, "floors": floors,
-            "pairs": pairs, "seconds": time.time() - t0}
+            "designs": designs, "seconds": time.time() - t0}
 
 
 @app.function(gpu=CFG["cost"]["gpu"], cpu=4.0, memory=32768, volumes={MV: models_vol.read_only(), RV: runs_vol},
@@ -338,17 +419,18 @@ def extract(model_key: str, tag: str, limit: int | None = None) -> dict:
 
     handles = [model.model.layers[layer - 1].register_forward_hook(capture(layer)) for layer in grid]
     keys = {layer: [] for layer in grid}
-    recalled, by_rel = [], {}
+    recalled, by_rel, by_src = [], {}, {}
     b = CFG["generation"]["batch"]
     for s in range(0, len(usable), b):
         batch = usable[s:s + b]
         ctx["idx"] = [idx[f["id"]][0] for f in batch]
-        texts = _generate(model, tok, [f["prompt"] for f in batch], [f["answer"] for f in batch], ctx)
+        texts = _generate(model, tok, [f["prompt"] for f in batch], [a for f in batch for a in _forms(f)], ctx)
         for j, (f, text) in enumerate(zip(batch, texts)):
-            ok = K.answer_matches(text, f["answer"])
-            r = by_rel.setdefault(f["relation"], [0, 0])
-            r[0] += ok
-            r[1] += 1
+            ok = _match(text, f)
+            for table, key in ((by_rel, f["relation"]), (by_src, _source(f))):
+                r = table.setdefault(key, [0, 0])
+                r[0] += ok
+                r[1] += 1
             if ok:
                 recalled.append(f["id"])
                 for layer in grid:
@@ -365,19 +447,20 @@ def extract(model_key: str, tag: str, limit: int | None = None) -> dict:
     pr = {layer: K.participation_ratio(stacked[layer][:len(sample)].cuda()) for layer in grid}
     return {"model": model_key, "n_layers": n_layers, "hidden": model.config.hidden_size, "grid": grid,
             "facts": len(facts), "usable": len(usable), "boundary_dropped": len(facts) - len(usable),
-            "recalled": len(recalled), "recall_by_relation": by_rel, "participation_ratio": pr,
-            "versions": _versions(), "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
+            "recalled": len(recalled), "recall_by_source": by_src, "recall_by_relation": by_rel,
+            "participation_ratio": pr, "versions": _versions(), "gpu": torch.cuda.get_device_name(0),
+            "seconds": time.time() - t0}
 
 
 @app.function(gpu=CFG["cost"]["gpu"], cpu=4.0, memory=32768, volumes={MV: models_vol.read_only(), RV: runs_vol},
               timeout=TIMEOUT["floor"])
 def floor(model_key: str, tag: str, n_swaps: int) -> dict:
     """Floors on one unchanged model, before any map is fit and with no donor model: on swaps among the model's own
-    recalled training-split facts, at each grid layer, the self-swap (its own key for the donor subject: the ceiling the
-    post's retention divides by), a key that carries nothing (its own keys turned by a random rotation about their
-    mean, scale 1: the chance rate the controls must stay under) and the no-op (its own key written back: the hook's
-    validity). The validation and test splits are not touched. Since mend 2 (1 Dec), only facts it keeps, with short
-    subjects, as the graded swaps will be."""
+    recalled training-split facts that mend 2 keeps, at every subject length, at each grid layer, the self-swap (its
+    own key for the donor subject: the ceiling the post's retention divides by), a key that carries nothing (its own
+    keys turned by a random rotation about their mean, scale 1: the chance rate the controls must stay under) and the
+    no-op (its own key written back: the hook's validity). Each read is also split into the design rule's cells (by
+    source, and by whether both subjects are short). The validation and test splits are not touched."""
     import torch
 
     t0 = time.time()
@@ -388,16 +471,18 @@ def floor(model_key: str, tag: str, n_swaps: int) -> dict:
     model, tok = _load(model_key)
     row = {i: n for n, i in enumerate(k["ids"])}
     train_all = [i for i in sorted(row) if K.split_of(facts[i]["subject"], fc["split"]) == "train"]
-    train = _short(facts, _kept(facts, train_all), [tok])
+    train = _kept(facts, train_all)
     swaps = K.make_swaps(facts, train, seed=fc["seed"] + 200, n_max=n_swaps)
     idx = {i: _subject_index(tok, facts[i])[0] for i in {r for r, _ in swaps}}
     donors, recips = [d for _, d in swaps], [r for r, _ in swaps]
+    n_tok, m = _counter(tok), fc["max_subject_tokens"]
+    short = {i: K.subject_tokens(facts[i], n_tok) <= m for i in set(donors) | set(recips)}
+    marks = [(_source(facts[r]), short[r] and short[d]) for r, d in swaps]
     dim = model.config.hidden_size
     eye = {"mu_a": torch.zeros(dim), "mu_b": torch.zeros(dim), "R": torch.eye(dim), "s": 1.0}
     rot = K.random_map(eye, CFG["control_seed"])["R"].to("cuda")
-    by_rel_swaps = {}
-    for r, _ in swaps:
-        by_rel_swaps[facts[r]["relation"]] = by_rel_swaps.get(facts[r]["relation"], 0) + 1
+    by_cell = {c: sum(1 for s, sh in marks if (c.startswith("pooled") or s == "popqa") and (c.endswith("all") or sh))
+               for c in CELLS}
     layers = []
     for layer in k["grid"]:
         def own(ids):
@@ -405,66 +490,27 @@ def floor(model_key: str, tag: str, n_swaps: int) -> dict:
         mu = own(train).mean(0)
         nothing = {"mu_a": mu, "mu_b": mu, "R": rot, "s": 1.0}
         xd = own(donors)
-        layers.append({"layer": layer, "depth": layer / k["n_layers"],
-                       "self_swap": _pct(_swap_hits(model, tok, facts, swaps, layer, xd, idx)),
-                       "random": _pct(_swap_hits(model, tok, facts, swaps, layer, K.apply_map(nothing, xd), idx)),
-                       "noop": _pct(_swap_hits(model, tok, facts, swaps, layer, own(recips), idx, expect_donor=False))})
+        hits = {"self_swap": _swap_hits(model, tok, facts, swaps, layer, xd, idx),
+                "random": _swap_hits(model, tok, facts, swaps, layer, K.apply_map(nothing, xd), idx),
+                "noop": _swap_hits(model, tok, facts, swaps, layer, own(recips), idx, expect_donor=False)}
+        layers.append({"layer": layer, "depth": layer / k["n_layers"], **{n: _pct(h) for n, h in hits.items()},
+                       "cells": {n: _cells(h, marks) for n, h in hits.items()}})
     return {"model": model_key, "n_layers": k["n_layers"], "recalled": len(row), "train_recalled": len(train_all),
-            "train_kept_short": len(train), "swaps": len(swaps), "swaps_by_relation": by_rel_swaps, "layers": layers,
-            "versions": _versions(),
-            "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
-
-
-@app.function(gpu=CFG["cost"]["gpu"], cpu=4.0, memory=32768, volumes={MV: models_vol.read_only(), RV: runs_vol},
-              timeout=TIMEOUT["floor"])
-def floor_detail(model_key: str, tag: str, layer: int, n_swaps: int) -> dict:
-    """A floor's breakdown, on one unchanged model at one layer (added 1 Dec, after the floors and before any map was
-    fit): the self-swap per relation, by the recipient subject's length in tokens and by the donor answer's length in
-    tokens, on training-split swaps drawn with another seed (seed + 300). It shows what holds the ceiling down; no
-    map, no donor model, no validation or test fact."""
-    import torch
-
-    t0 = time.time()
-    runs_vol.reload()
-    fc = CFG["facts"]
-    facts = _facts()
-    k = torch.load(f"{OUT}/{tag}/keys/{model_key}.pt")
-    model, tok = _load(model_key)
-    row = {i: n for n, i in enumerate(k["ids"])}
-    train = [i for i in sorted(row) if K.split_of(facts[i]["subject"], fc["split"]) == "train"]
-    swaps = K.make_swaps(facts, train, seed=fc["seed"] + 300, n_max=n_swaps)
-    idx = {i: _subject_index(tok, facts[i])[0] for i in {r for r, _ in swaps}}
-    xd = k["keys"][layer][[row[d] for _, d in swaps]].to("cuda", torch.float32)
-    hits = _swap_hits(model, tok, facts, swaps, layer, xd, idx)
-
-    def ntok(text):
-        return len(tok(text)["input_ids"])
-
-    def bucket(n, top):
-        return str(n) if n < top else f"{top}+"
-
-    tables = {"relation": {}, "subject_tokens": {}, "answer_tokens": {}}
-    for (r, d), h in zip(swaps, hits):
-        f = facts[r]
-        head = f["prefix"][: len(f["prefix"]) - len(f["subject"])]
-        n_sub = ntok(" " + f["subject"]) if head.endswith(" ") else ntok(f["subject"])
-        for name, key in (("relation", f["relation"]), ("subject_tokens", bucket(n_sub, 4)),
-                          ("answer_tokens", bucket(ntok(" " + facts[d]["answer"]), 3))):
-            c = tables[name].setdefault(key, [0, 0])
-            c[0] += int(h)
-            c[1] += 1
-    return {"model": model_key, "layer": layer, "depth": layer / k["n_layers"], "swaps": len(swaps),
-            "self_swap": _pct(hits), "tables": tables, "gpu": torch.cuda.get_device_name(0),
-            "seconds": time.time() - t0}
+            "train_kept": len(train), "swaps": len(swaps), "swaps_by_cell": by_cell, "layers": layers,
+            "versions": _versions(), "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
 
 
 @app.function(gpu=CFG["cost"]["gpu"], cpu=4.0, memory=32768, volumes={MV: models_vol.read_only(), RV: runs_vol},
               timeout=TIMEOUT["pair"])
 def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, grid_b: list[int] | None = None,
-         n_val: int | None = None, n_test: int | None = None, eval_split: str = "test") -> dict:
+         n_val: int | None = None, n_test: int | None = None, eval_split: str = "test",
+         design: dict | None = None) -> dict:
     import torch
 
     t0 = time.time()
+    design = design or CFG["design"]["chosen"]
+    if not design:
+        raise RuntimeError("no design chosen (mend 3): run counts, floors3 and decide first")
     runs_vol.reload()
     fc = CFG["facts"]
     facts = _facts()
@@ -473,13 +519,13 @@ def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, 
     model, tok = _load(recipient)
     row_d = {i: n for n, i in enumerate(kd["ids"])}
     row_r = {i: n for n, i in enumerate(kr["ids"])}
-    sel = _select(facts, row_d, row_r, tok, _tokenizer(donor), eval_split, n_val, n_test)
+    sel = _select(facts, row_d, row_r, tok, _tokenizer(donor), design, eval_split, n_val, n_test)
     train, val = sel["train"], sel["val"]
-    val_swaps, test_swaps, all_swaps = sel["val_swaps"], sel["test_swaps"], sel["all_swaps"]
+    val_swaps, test_swaps, other_swaps = sel["val_swaps"], sel["test_swaps"], sel["other_swaps"]
     if len(train) < 2 or not val_swaps or not test_swaps:
         raise RuntimeError(f"too few facts: train {len(train)}, val swaps {len(val_swaps)}, test swaps {len(test_swaps)}")
     ga, gb = grid_a or kd["grid"], grid_b or kr["grid"]
-    idx_r = {i: _subject_index(tok, facts[i])[0] for i in {r for r, _ in val_swaps + test_swaps + all_swaps}}
+    idx_r = {i: _subject_index(tok, facts[i])[0] for i in {r for r, _ in val_swaps + test_swaps + other_swaps}}
 
     def keys(k, rows, ids, layer):
         return k["keys"][layer][[rows[i] for i in ids]].to("cuda", torch.float32)
@@ -499,45 +545,44 @@ def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, 
             mk = K.mutual_knn(keys(kd, row_d, val, la), keys(kr, row_r, val, lb), CFG["mknn_k"])
             table.append({"la": la, "lb": lb, "val_pct": acc, "mknn": mk})
     best = max(table, key=lambda r: (r["val_pct"], -r["la"], -r["lb"]))
-    best_mk = max(table, key=lambda r: (r["mknn"], -r["la"], -r["lb"]))
+    best_mk = max(table, key=lambda r: (-math.inf if math.isnan(r["mknn"]) else r["mknn"], -r["la"], -r["lb"]))
     la, lb = best["la"], best["lb"]
     xa, xb = keys(kd, row_d, train, la), keys(kr, row_r, train, lb)
     m = K.fit_map(xa, xb)
+    seed = CFG["control_seed"]
+
+    def five(swaps):
+        zd = keys(kd, row_d, [d for _, d in swaps], la)
+        return {"rotated": run(swaps, lb, K.apply_map(m, zd)),
+                "self_swap": run(swaps, lb, keys(kr, row_r, [d for _, d in swaps], lb)),
+                "random": run(swaps, lb, K.apply_map(K.random_map(m, seed), zd)),
+                "shuffled": run(swaps, lb, K.apply_map(K.shuffled_map(xa, xb, seed), zd)),
+                "noop": run(swaps, lb, keys(kr, row_r, [r for r, _ in swaps], lb), expect_donor=False)}
+
+    hits = five(test_swaps)
+    res = {n: pct(h) for n, h in hits.items()}
+    src = [_source(facts[r]) for r, _ in test_swaps]
+    by_source = {s: {n: pct([h for h, x in zip(hits[n], src) if x == s]) for n in hits} for s in sorted(set(src))}
+    # ungraded, beside the grade: the layers mutual k-NN picks; a map fit on a seeded half of the training facts; the
+    # same five reads under the other length rule
     donors = [d for _, d in test_swaps]
     zd = keys(kd, row_d, donors, la)
-    seed = CFG["control_seed"]
-    res = {
-        "rotated": pct(run(test_swaps, lb, K.apply_map(m, zd))),
-        "self_swap": pct(run(test_swaps, lb, keys(kr, row_r, donors, lb))),
-        "random": pct(run(test_swaps, lb, K.apply_map(K.random_map(m, seed), zd))),
-        "shuffled": pct(run(test_swaps, lb, K.apply_map(K.shuffled_map(xa, xb, seed), zd))),
-        "noop": pct(run(test_swaps, lb, keys(kr, row_r, [r for r, _ in test_swaps], lb), expect_donor=False)),
-    }
-    # ungraded, beside the grade: the layers mutual k-NN picks; a map fit on a seeded half of the training facts;
-    # and the same five reads on test swaps of every subject length
     mm = K.fit_map(keys(kd, row_d, train, best_mk["la"]), keys(kr, row_r, train, best_mk["lb"]))
     res["mknn_layers_rotated"] = pct(run(test_swaps, best_mk["lb"],
                                          K.apply_map(mm, keys(kd, row_d, donors, best_mk["la"]))))
     half = torch.tensor(sorted(random.Random(fc["seed"] + 500).sample(range(len(train)), len(train) // 2)),
                         device=xa.device)
     res["half_train_rotated"] = pct(run(test_swaps, lb, K.apply_map(K.fit_map(xa[half], xb[half]), zd)))
-    donors_all = [d for _, d in all_swaps]
-    za = keys(kd, row_d, donors_all, la)
-    res_all = {
-        "rotated": pct(run(all_swaps, lb, K.apply_map(m, za))),
-        "self_swap": pct(run(all_swaps, lb, keys(kr, row_r, donors_all, lb))),
-        "random": pct(run(all_swaps, lb, K.apply_map(K.random_map(m, seed), za))),
-        "shuffled": pct(run(all_swaps, lb, K.apply_map(K.shuffled_map(xa, xb, seed), za))),
-        "noop": pct(run(all_swaps, lb, keys(kr, row_r, [r for r, _ in all_swaps], lb), expect_donor=False)),
-    }
-    return {"donor": donor, "recipient": recipient, "tag": tag, "both": len(sel["both"]), "kept": len(sel["kept"]),
-            "train": len(train), "val_facts": len(val), "test_all_facts": len(sel["test_all"]),
+    res_other = {n: pct(h) for n, h in five(other_swaps).items()} if other_swaps else {}
+    return {"donor": donor, "recipient": recipient, "tag": tag, "design": design,
+            "both": len(sel["both"]), "pool": len(sel["pool"]), "kept": len(sel["kept"]), "train": len(train),
+            "val_facts": len(val), "test_all_facts": len(sel["test_all"]), "test_short_facts": len(sel["test_short"]),
             "test_facts": len(sel["test"]), "val_swaps": len(val_swaps), "test_swaps": len(test_swaps),
-            "all_swaps": len(all_swaps), "layers_a": kd["n_layers"], "layers_b": kr["n_layers"], "best": best,
+            "other_swaps": len(other_swaps), "layers_a": kd["n_layers"], "layers_b": kr["n_layers"], "best": best,
             "best_mknn": best_mk, "depth_best": [la / kd["n_layers"], lb / kr["n_layers"]],
             "depth_mknn": [best_mk["la"] / kd["n_layers"], best_mk["lb"] / kr["n_layers"]],
-            "scale": m["s"], "test": res, "test_all": res_all, "table": table, "versions": _versions(),
-            "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
+            "scale": m["s"], "test": res, "test_by_source": by_source, "test_other": res_other, "table": table,
+            "versions": _versions(), "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
 
 
 # ------------------------------------------------------------------------------------------------ on the laptop
@@ -548,7 +593,7 @@ GPUS = CFG["cost"]["gpu"] if isinstance(CFG["cost"]["gpu"], list) else [CFG["cos
 
 def _rate(gpu: str | None) -> float:
     """Dollars an hour for one call: a GPU named as in anatta.spend's table with 4 cores and 32 GiB, or (None) the
-    fetch stage's 2 cores and 4 GiB."""
+    CPU stages' 2 cores and 4 GiB."""
     from anatta import spend
 
     c = CFG["cost"]
@@ -609,109 +654,115 @@ def _save(name: str, obj) -> None:
     (RESULTS / name).write_text(json.dumps(obj, indent=1, default=str))
 
 
-@app.local_entrypoint()
-def fetch_data():
-    _check(TIMEOUT["fetch"] / 3600 * _rate(None), "fetch")
-    s = fetch.remote()
-    usd = _charge(s["seconds"], None, "fetch")
-    _save("fetch.json", s)
-    print(json.dumps({k: v for k, v in s.items() if k != "templates"}, indent=1))
-    print(f"fetch: ${usd:.3f}; K8 so far ${_spent():.2f}")
-
-
 def _models() -> list[str]:
     return sorted({p["donor"] for p in CFG["pairs"]} | {p["recipient"] for p in CFG["pairs"]})
 
 
 @app.local_entrypoint()
-def floors():
-    """Floors first, on each unchanged model alone: recall and keys over the whole fact set (extract), then the
-    self-swap, a key that carries nothing and the no-op at each grid layer (floor). Read before registration; never
-    graded. The keys stay on the volume for the graded run."""
+def fetch_data():
+    """Mend 3's fetch (fetch3.json beside the first fetch's fetch.json)."""
+    _check(TIMEOUT["fetch"] / 3600 * _rate(None), "fetch")
+    s = fetch.remote()
+    usd = _charge(s["seconds"], None, "fetch3")
+    _save("fetch3.json", s)
+    print(json.dumps({k: v for k, v in s.items() if k != "kept"}, indent=1))
+    print("kept, by relation:", {r: f"{v['facts']} facts, {v['answers']} answers, top {v['top_share']}"
+                                 for r, v in s["kept"].items()})
+    print(f"fetch: ${usd:.3f}; K8 so far ${_spent():.2f}")
+
+
+@app.local_entrypoint()
+def floors3():
+    """Mend 3's floors, on each unchanged model alone: recall and keys over the pooled fact set (extract, tag
+    facts.tag), then the self-swap, a key that carries nothing and the no-op at each grid layer, split into the design
+    rule's cells (floor). Saved as extract3-*.json and floor3-*.json beside the first floors. Never graded."""
     models = _models()
-    _check(len(models) * (TIMEOUT["extract"] + TIMEOUT["floor"]) / 3600 * _worst_rate(), "floors")
-    for e in extract.starmap([(m, "full") for m in models]):
-        _charge(e["seconds"], e["gpu"], f"extract-{e['model']}")
-        _save(f"extract-{e['model']}.json", e)
-        rel = {r: f"{a}/{n}" for r, (a, n) in sorted(e["recall_by_relation"].items())}
+    _check(len(models) * (TIMEOUT["extract"] + TIMEOUT["floor"]) / 3600 * _worst_rate(), "floors3")
+    for e in extract.starmap([(m, TAG) for m in models]):
+        _charge(e["seconds"], e["gpu"], f"extract3-{e['model']}")
+        _save(f"extract3-{e['model']}.json", e)
+        src = {s: f"{a}/{n}" for s, (a, n) in sorted(e["recall_by_source"].items())}
         print(f"{e['model']}: recalled {e['recalled']} of {e['usable']} usable ({e['boundary_dropped']} dropped at the "
-              f"subject boundary; {e['seconds']:.0f} s)\n  {rel}")
-    for f in floor.starmap([(m, "full", CFG["floor"]["n_swaps"]) for m in models]):
-        _charge(f["seconds"], f["gpu"], f"floor-{f['model']}")
-        _save(f"floor-{f['model']}.json", f)
-        print(f"{f['model']} floor ({f['swaps']} swaps among {f['train_recalled']} recalled training facts; "
-              f"{f['seconds']:.0f} s): layer depth self-swap random no-op")
+              f"subject boundary; {e['seconds']:.0f} s); by source {src}")
+    for f in floor.starmap([(m, TAG, CFG["floor"]["n_swaps"]) for m in models]):
+        _charge(f["seconds"], f["gpu"], f"floor3-{f['model']}")
+        _save(f"floor3-{f['model']}.json", f)
+        print(f"{f['model']} floor, mend 3 ({f['swaps']} swaps among {f['train_kept']} kept of {f['train_recalled']} "
+              f"recalled training facts; by cell {f['swaps_by_cell']}; {f['seconds']:.0f} s)")
+        print("  layer depth  self-swap: " + " ".join(f"{c:>12}" for c in CELLS) + "  random  no-op")
         for x in f["layers"]:
-            print(f"  {x['layer']:3d} {x['depth']:.2f} {x['self_swap']['pct']:5.1f} {x['random']['pct']:5.1f} "
-                  f"{x['noop']['pct']:5.1f}")
+            cells = " ".join(f"{x['cells']['self_swap'][c]['pct']:12.1f}" for c in CELLS)
+            print(f"  {x['layer']:5d} {x['depth']:.2f}             {cells}  {x['random']['pct']:6.1f} "
+                  f"{x['noop']['pct']:6.1f}")
     print(f"K8 so far ${_spent():.2f}")
 
 
 @app.local_entrypoint()
 def counts():
-    """Mend 2's counts (CPU; no model run, no swap), saved as counts.json."""
+    """Mend 3's counts (CPU; no model run, no swap), saved as counts3.json beside mend 2's counts.json."""
     _check(TIMEOUT["fetch"] / 3600 * _rate(None), "counts")
     c = count.remote()
-    _charge(c["seconds"], None, "counts")
-    _save("counts.json", c)
-    print(json.dumps({k: v for k, v in c.items() if k != "answer_in_subject_by_relation"}, indent=1))
+    _charge(c["seconds"], None, "counts3")
+    _save("counts3.json", c)
+    print(json.dumps({k: v for k, v in c.items() if k not in ("answer_in_subject_by_relation", "designs")}, indent=1))
     print("answer inside the subject, by relation:",
           {r: f"{a}/{n}" for r, (a, n) in c["answer_in_subject_by_relation"].items() if a})
+    for key, pairs in c["designs"].items():
+        print(f"  {key}: graded test swaps " + ", ".join(f"{p} {v['test_swaps']}" for p, v in pairs.items()))
     print(f"K8 so far ${_spent():.2f}")
+
+
+def _ceilings() -> dict[str, dict[str, float]]:
+    """Per design cell and model: the peak self-swap over the grid in floor3-<model>.json (a cell with no swap counts
+    as 0)."""
+    out: dict[str, dict[str, float]] = {c: {} for c in CELLS}
+    for mdl in _models():
+        f = json.loads((RESULTS / f"floor3-{mdl}.json").read_text())
+        for c in CELLS:
+            vals = [x["cells"]["self_swap"][c]["pct"] for x in f["layers"]]
+            out[c][mdl] = max([v for v in vals if not math.isnan(v)], default=0.0)
+    return out
 
 
 @app.local_entrypoint()
-def floors2():
-    """The floors again under mend 2, from the keys already on the volume (no extract), saved as floor2-*.json beside
-    the first floors. Read before registration; never graded."""
-    models = _models()
-    _check(len(models) * TIMEOUT["floor"] / 3600 * _worst_rate(), "floors2")
-    for f in floor.starmap([(m, "full", CFG["floor"]["n_swaps"]) for m in models]):
-        _charge(f["seconds"], f["gpu"], f"floor2-{f['model']}")
-        _save(f"floor2-{f['model']}.json", f)
-        print(f"{f['model']} floor, mend 2 ({f['swaps']} swaps among {f['train_kept_short']} of {f['train_recalled']} "
-              f"recalled training facts; {f['seconds']:.0f} s): layer depth self-swap random no-op")
-        for x in f["layers"]:
-            print(f"  {x['layer']:3d} {x['depth']:.2f} {x['self_swap']['pct']:5.1f} {x['random']['pct']:5.1f} "
-                  f"{x['noop']['pct']:5.1f}")
-    print(f"K8 so far ${_spent():.2f}")
-
-
-@app.local_entrypoint()
-def floor_details():
-    """The floors' breakdown at each model's best floor layer (read off the floors of 1 Dec: 9, 9 and 15), with every
-    training swap each model has. Read before registration; never graded."""
-    best = {"qwen1.5b": 9, "qwen7b": 9, "qwen14b": 15}
-    _check(len(best) * TIMEOUT["floor"] / 3600 * _worst_rate(), "floor_details")
-    for f in floor_detail.starmap([(m, "full", layer, 4000) for m, layer in best.items()]):
-        _charge(f["seconds"], f["gpu"], f"floor-detail-{f['model']}")
-        _save(f"floor-detail-{f['model']}.json", f)
-        print(f"{f['model']} layer {f['layer']} ({f['depth']:.2f}): self-swap {f['self_swap']['pct']:.1f}% of "
-              f"{f['swaps']} ({f['seconds']:.0f} s)")
-        for name, t in f["tables"].items():
-            cells = "  ".join(f"{key} {100 * k / n:.0f}%/{n}" for key, (k, n) in sorted(t.items()))
-            print(f"  {name}: {cells}")
-    print(f"K8 so far ${_spent():.2f}")
+def decide():
+    """Mend 3's rule on the counts and the floors (no Modal call): the first design in config design.rule.order that
+    gives every pair at least min_graded_swaps graded test swaps and every recipient a floor ceiling at or above its
+    usable ceiling. Saved as decide3.json; the driver writes the result into config design.chosen before registering."""
+    rule = CFG["design"]["rule"]
+    c = json.loads((RESULTS / "counts3.json").read_text())
+    swaps = {k: {p: v["test_swaps"] for p, v in pairs.items()} for k, pairs in c["designs"].items()}
+    ceil = _ceilings()
+    need = K.usable_ceilings(CFG["pairs"], CFG["bands"], rule["post_retention"])
+    out = K.choose_design(rule["order"], swaps, ceil, need, rule["min_graded_swaps"])
+    out.update({"swaps": swaps, "ceilings": ceil, "need": need, "min_graded_swaps": rule["min_graded_swaps"]})
+    _save("decide3.json", out)
+    print(json.dumps(out, indent=1))
 
 
 @app.local_entrypoint()
 def smoke_pair():
     """Read as nothing: the pair stage end to end on Qwen2.5-1.5B mapped to itself (a 2 x 2 grid; 64 validation swaps;
-    the final read on 128 training-split swaps, so that no test swap is seen), from the full keys."""
+    the final reads on 128 training-split swaps, so that no test swap is seen), from mend 3's keys, under the chosen
+    design (or pooled at every length while none is chosen)."""
     _check(TIMEOUT["pair"] / 3600 * _worst_rate(), "smoke_pair")
-    p = pair.remote("qwen1.5b", "qwen1.5b", "full", [5, 9], [5, 9], 64, 128, "train")
-    _charge(p["seconds"], p["gpu"], "smoke-pair")
-    _save("smoke-pair.json", p)
-    print(json.dumps({k: p[k] for k in ("both", "kept", "train", "val_swaps", "test_swaps", "all_swaps", "best",
-                                        "best_mknn", "scale", "test", "test_all", "table", "seconds")}, indent=1))
+    design = CFG["design"]["chosen"] or {"source": "pooled", "lengths": "all"}
+    p = pair.remote("qwen1.5b", "qwen1.5b", TAG, [5, 9], [5, 9], 64, 128, "train", design)
+    _charge(p["seconds"], p["gpu"], "smoke-pair3")
+    _save("smoke-pair3.json", p)
+    print(json.dumps({k: p[k] for k in ("design", "both", "kept", "train", "val_swaps", "test_swaps", "other_swaps",
+                                        "best", "best_mknn", "scale", "test", "test_by_source", "test_other",
+                                        "seconds")}, indent=1))
     print(f"K8 so far ${_spent():.2f}")
 
 
 @app.local_entrypoint()
 def main():
-    """The graded run: the five pairs from the keys the floors stage left on the volume, then the card."""
+    """The graded run: the five pairs from mend 3's keys under the chosen design, then the card."""
+    if not CFG["design"]["chosen"]:
+        raise SystemExit("no design chosen (config design.chosen): run decide and register first")
     _check(len(CFG["pairs"]) * TIMEOUT["pair"] / 3600 * _worst_rate(), "main")
-    for p in pair.starmap([(p["donor"], p["recipient"], "full") for p in CFG["pairs"]]):
+    for p in pair.starmap([(p["donor"], p["recipient"], TAG) for p in CFG["pairs"]]):
         _charge(p["seconds"], p["gpu"], f"pair-{p['donor']}-{p['recipient']}")
         _save(f"pair-{p['donor']}-{p['recipient']}.json", p)
         print(f"{p['donor']} -> {p['recipient']}: done ({p['seconds']:.0f} s)")
@@ -738,23 +789,28 @@ def _card() -> None:
         noop = p["test"]["noop"]["pct"] / 100.0
         noop_ok &= noop >= CFG["noop_min"]
         grades[name] = K.grade_pair(r, t, CFG["bands"])
-        rows[name] = {"target": {"rotated": t["rotated"], "self_swap": t["self_swap"]}, "test": p["test"],
-                      "test_all_ungraded": p["test_all"], "best": p["best"], "best_mknn": p["best_mknn"],
+        rows[name] = {"target": {"rotated": t["rotated"], "self_swap": t["self_swap"]}, "design": p["design"],
+                      "test": p["test"], "test_by_source_ungraded": p["test_by_source"],
+                      "test_other_ungraded": p["test_other"], "best": p["best"], "best_mknn": p["best_mknn"],
                       "depth_best": p["depth_best"], "depth_mknn": p["depth_mknn"], "scale": p["scale"],
-                      "counts": {k: p[k] for k in ("both", "kept", "train", "val_facts", "test_all_facts", "test_facts",
-                                                   "val_swaps", "test_swaps", "all_swaps")}}
+                      "counts": {k: p[k] for k in ("both", "pool", "kept", "train", "val_facts", "test_all_facts",
+                                                   "test_short_facts", "test_facts", "val_swaps", "test_swaps",
+                                                   "other_swaps")}}
     verdict = K.grade_all(grades, n_pairs=CFG["decision"]["n_pairs"], min_match=CFG["decision"]["min_match"])
     if not noop_ok:
         verdict = {"outcome": "invalid", "counts": verdict["counts"]}
     verdict["reading"] = CFG["decision"]["meaning"].get(verdict["outcome"], "incomplete: a pair is missing")
-    fetch_s = json.loads((RESULTS / "fetch.json").read_text()) if (RESULTS / "fetch.json").exists() else {}
+    fetch_s = json.loads((RESULTS / "fetch3.json").read_text()) if (RESULTS / "fetch3.json").exists() else {}
     out = {"check": CFG["check"], "name": CFG["name"], "claim": CFG["claim"], "source": CFG["source"],
-           "models": CFG["models"], "data": {"url": CFG["data"]["url"], "bytes": fetch_s.get("bytes"),
-                                             "sha256": fetch_s.get("sha256"), "facts": fetch_s.get("facts"),
-                                             "facts_sha256": fetch_s.get("facts_sha256"),
-                                             "relations_kept": sorted(fetch_s.get("kept", {}))},
-           "bands": CFG["bands"], "pairs": rows, "grades": grades, "verdict": verdict,
-           "spend_usd": round(_spent(), 4), "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
+           "models": CFG["models"],
+           "data": {"counterfact": {"url": CFG["data"]["url"], **fetch_s.get("counterfact", {})},
+                    "popqa": {"url": CFG["facts"]["popqa"]["url"],
+                              **{k: v for k, v in fetch_s.get("popqa", {}).items() if k != "header"}},
+                    "facts": fetch_s.get("facts"), "facts_sha256": fetch_s.get("facts_sha256"),
+                    "relations_kept": sorted(fetch_s.get("kept", {}))},
+           "design": CFG["design"], "bands": CFG["bands"], "pairs": rows, "grades": grades, "verdict": verdict,
+           "spend_usd": round(_spent(), 4),
+           "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
            "code_sha256": {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("k8.py", "app.py")}}
     card_path = HERE.parent.parent / "results" / "cards" / "k8.json"
     card_path.write_text(json.dumps(out, indent=1, default=str))
