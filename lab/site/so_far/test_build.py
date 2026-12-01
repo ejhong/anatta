@@ -43,9 +43,10 @@ sys.dont_write_bytecode = True          # leave no __pycache__ beside the site
 import build  # noqa: E402
 import publish  # noqa: E402
 
-ROOMS = ["aim", "experiments", "possibilities", "more", "investigation", "program", "self", "next", "record",
-         "instruments", "ideas"]
-MAIN = ["aim", "experiments", "possibilities", "more"]   # four main tabs: Story, Findings, Philosophy, Open Lab
+ROOMS = ["aim", "experiments", "possibilities", "shared-map", "more", "investigation", "program", "self", "next",
+         "record", "instruments", "ideas"]
+MAIN = ["aim", "experiments", "possibilities", "shared-map", "more"]   # five main tabs: Story, Findings, Philosophy,
+                                                                        # Shared Map (from 1 Dec 2026), Open Lab
 BEHIND = [r for r in ROOMS if r not in MAIN]               # the seven archive rooms behind Open Lab
 RESERVED = {"settings", "sidebar", "customize", "upgrade", "downloads"}
 
@@ -349,7 +350,7 @@ class SiteTest(unittest.TestCase):
         # goodness, then the caveat (is awakening computational?), then the map with the table of methods, what the
         # methods share, the odds, what is being tried now and the method. The investigation's page is one step
         # behind with the rest.
-        self.assertEqual(ROOMS[:4], MAIN)
+        self.assertEqual(ROOMS[:5], MAIN)
         front = self.sections["aim"]
         order = [front.index(f'id="{x}"') for x in ("idea", "exhibits", "computational", "map", "fig-methods-bar",
                                                      "methods", "shared", "field-survey", "fruit", "angle", "fig-msm", "method")]

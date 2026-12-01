@@ -57,6 +57,7 @@ ROOMS = [
     ("aim", "Story", ["story.html"]),
     ("experiments", "Findings", ["experiments.html", "learned.html"]),
     ("possibilities", "Philosophy", ["possibilities.html"]),
+    ("shared-map", "Shared Map", ["shared_map.html"]),
     ("more", "Open Lab", ["more.html"]),
     ("investigation", "The investigation", ["investigation.html"]),
     ("program", "The recipe", ["program.html"]),
@@ -69,8 +70,10 @@ ROOMS = [
 # From 23 Nov 2026: four clear destinations in the top band — Story (curated front page with charts and four
 # exhibits), Findings (five thematic chapters above all numbered experiments), Philosophy (de Mello, anatta and the
 # computability question), and Open Lab (the audit trail and deeper archive rooms). Every earlier room and anchor
-# stays intact one step behind Open Lab.
-MAIN = ("aim", "experiments", "possibilities", "more")  # the four rooms named in the band
+# stays intact one step behind Open Lab. From 1 Dec 2026 (Eugene: the site carries the two main threads, gist first,
+# with no links to papers) a fifth: Shared Map, the second thread (do different models find one world, and where do
+# the self and goodness fall on it?).
+MAIN = ("aim", "experiments", "possibilities", "shared-map", "more")  # the five rooms named in the band
 BEHIND_GROUPS = [("Deeper into the experiments", ["investigation", "program", "self"]),
                  ("What comes next", ["next"]),
                  ("The audit trail", ["record", "instruments", "ideas"])]

@@ -5,9 +5,10 @@
    filters, and the charts redraw when the theme changes. No storage, no network. */
 (function () {
   'use strict';
-  var ROOMS = ['aim', 'experiments', 'possibilities', 'more', 'investigation', 'program', 'self', 'next', 'record', 'instruments', 'ideas'];
-  // The band names four rooms: Story, Findings, Philosophy, and Open Lab (which stays marked for rooms behind it).
-  var BAND = ['aim', 'experiments', 'possibilities', 'more'];
+  var ROOMS = ['aim', 'experiments', 'possibilities', 'shared-map', 'more', 'investigation', 'program', 'self', 'next', 'record', 'instruments', 'ideas'];
+  // The band names five rooms: Story, Findings, Philosophy, Shared Map (from 1 Dec 2026) and Open Lab (which stays
+  // marked for rooms behind it).
+  var BAND = ['aim', 'experiments', 'possibilities', 'shared-map', 'more'];
   // Anchors from the single-page version and the room they now live in. Most still exist as ids
   // and are found directly; this map is the fallback if one is ever renamed.
   var MOVED = {
