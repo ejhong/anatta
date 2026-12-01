@@ -6,11 +6,12 @@ Modal. Claude (Opus 5.5) wrote this file, 1 Dec 2026.
 
 What is here, all free of models and GPUs (tests/test_k8_more.py checks each):
   sets   the facts the bigger fit adds in each fold (every stored fact both models recall that K8-kinds' sets leave
-         out, less any whose subject, case and spacing aside, is the subject of a fact in the fold being read), the
+         out, less any whose subject, by norm, is the subject of a fact in the fold being read), the
          out-of-sample check on them, the kind of any fact (K8-kinds' table for PopQA's relations; this check's for
          CounterFact's, descriptive only), the dose by kind and source, and the sha256 of a swap list;
   reads  a pair's validity against K8-kinds' record of the same swaps, its reads by group, each fit's outcome against
-         K8's retention lines (kinds.outcome), the reading, the comparison, the span description and the verdict.
+         K8's retention lines (kinds.outcome), the reading and the wording of its combination, the comparison, the
+         span description and the verdict.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import unicodedata
 from collections import Counter
 
 import k8 as K  # calibration/k8_platos_key/k8.py: Wilson intervals, the exact McNemar test
@@ -32,13 +34,22 @@ READS = MAPPED + ("self_swap", "noop")
 CONTROL_OF = {"natural": ("random",), "more": ("random_more",)}  # each fit's chance, in its own means and scale
 COMPARISONS = {"more_helps": ("more", "natural")}
 READING_OF = {"carries at match": "mended", "carries at near": "mended", "does not carry": "not_mended"}
+AGREE = ("natural", "self_swap", "random")  # reads that must agree with K8-kinds' record swap by swap (validity)
+COMBINATIONS = ("mended", "not_mended_helps", "not_mended_flat", "split_by_width", "split_other", "chance_limited",
+                "not_read")
 
 # ------------------------------------------------------------------------------------------------------------ sets
 
 
 def norm(subject: str) -> str:
-    """A subject with case and spacing set aside (config facts.normalise), for the bigger fit's exclusion."""
-    return " ".join(subject.casefold().split())
+    """A subject as the bigger fit's exclusion compares it (config facts.normalise): Unicode compatibility forms and
+    accents set aside (NFKD, combining marks dropped), case folded, every run of characters that are not letters or
+    digits as one space, and a leading 'the' dropped. Amended after the Opus cold read, before any read: case and
+    spacing alone let a subject's NFC/NFD twin, or one differing by an accent, punctuation or 'the', into the bigger
+    fit of the fold that reads it. Stricter is safer here: it can only leave more facts out of the bigger fit."""
+    s = "".join(c for c in unicodedata.normalize("NFKD", subject) if not unicodedata.combining(c)).casefold()
+    s = " ".join("".join(c if c.isalnum() else " " for c in s).split())
+    return s[4:] if s.startswith("the ") else s
 
 
 def swaps_sha256(swaps) -> str:
@@ -164,41 +175,104 @@ def span_of_pair(rows: list[dict]) -> dict:
 
 
 CROSS_TOLS = (1e-2, 1e-4, 1e-6)
-FIXED_TOL = "1e-06"  # the rank 'fixed everywhere' is judged at (amended after the smoke, before any read)
+NOISE_FACTOR = 10.0  # 'numerically fixed': the bigger fit's weakest direction this many times the rounding level
 
 
 def cross_rank(xa: "torch.Tensor", xb: "torch.Tensor") -> dict:
-    """Described: the numerical rank of a fit's cross-covariance (centred xb)^T (centred xa), counting singular values
-    above each relative tolerance in CROSS_TOLS times the largest, and the smallest of its min(dA, dB) singular values
-    over the largest. R = U V^T is fixed by the data everywhere when the rank equals the smaller of the two widths;
-    below it, R off the span is whatever completion the SVD returns. Amended after the smoke, before any read: the
-    cross-covariance's singular values are on the square of the keys' scale (for one model into itself they are the
-    squares of the keys'), so one tolerance of 1e-4 counted 1,445 of 1,536 directions where the keys span all 1,536;
-    the rank is given at three tolerances, and 'fixed everywhere' is judged at 1e-6 (float32 rounding is near 1e-7)."""
+    """Described: a fit's cross-covariance (centred xb)^T (centred xa). Its numerical rank at each relative tolerance
+    in CROSS_TOLS; its smallest singular value over its largest (min_ratio); the fit's distinct rows (keys repeat: a
+    subject under several relations with nothing before it in the prompt has one key); and noise_ratio, its singular
+    value at index distinct - 1 over its largest, when there is one: centred, `distinct` rows span at most distinct - 1
+    directions, so from that index on every singular value is rounding alone, and this is the largest of them.
+    Amended after the smoke and again after the Opus cold read, before any read: on the cross-covariance (whose
+    singular values are on the square of the keys' scale) one tolerance of 1e-4 counted 1,445 of 1,536 directions for
+    Qwen2.5-1.5B into itself where its keys span all 1,536, and 1e-6 sits near float32's rounding, so whether the
+    bigger fit fixes every direction is judged against the natural fit's own rounding (numerically_fixed)."""
     import torch
 
     xa, xb = xa.float(), xb.float()
+    distinct = int(torch.unique(torch.cat([xa, xb], 1), dim=0).shape[0])
     sv = torch.linalg.svdvals((xb - xb.mean(0)).T @ (xa - xa.mean(0)))
+    top = float(sv[0])
     out = {f"{t:.0e}": int((sv > sv[0] * t).sum()) for t in CROSS_TOLS}
-    out["min_ratio"] = float(sv[-1] / sv[0]) if float(sv[0]) > 0 else 0.0
+    out["min_ratio"] = float(sv[-1] / sv[0]) if top > 0 else 0.0
+    out["distinct"] = distinct
+    out["noise_ratio"] = float(sv[distinct - 1] / sv[0]) if top > 0 and 0 < distinct <= len(sv) else None
     return out
 
 
-def span_prediction(rows: list[dict], groups: dict, small_model: bool) -> dict:
+def numerically_fixed(folds: list[dict] | None, widths: dict | None) -> bool | None:
+    """Described, never deciding: whether a pair's bigger fit fixes the rotation in every direction, to the precision
+    of the arithmetic, in every fold: its distinct rows outnumber the smaller width by more than one, and its smallest
+    singular value over its largest is at least NOISE_FACTOR times the natural fit's noise_ratio in the same fold (the
+    natural fit, with fewer distinct rows than the width, shows the rounding level of the same computation). None when a
+    fold lacks what this needs. Numerically fixed is not well estimated: with facts 1.2 to 1.3 times the width, the
+    weakest directions rest on few facts and mostly on noise."""
+    if not folds or not widths:
+        return None
+    w = min(widths.values())
+    for f in folds:
+        c = f.get("cross_rank") or {}
+        m, n = c.get("more") or {}, c.get("natural") or {}
+        if m.get("distinct") is None or m.get("min_ratio") is None or n.get("noise_ratio") is None:
+            return None
+        if not (m["distinct"] - 1 >= w and m["min_ratio"] >= NOISE_FACTOR * n["noise_ratio"]):
+            return False
+    return True
+
+
+def compare_groups(rows: list[dict]) -> dict:
+    """Described: the bigger fit against the natural fit on the same swaps, group by group (kinds.compare: hits under
+    the bigger fit only, under the natural only, the exact McNemar p). On places it shows whether the bigger fit's means
+    and scale, moved by facts mostly of other kinds, cost what the natural fit carries."""
+    out = {}
+    for g in GROUPS:
+        sub = [r for r in rows if KK.in_group(r["kind"], g)]
+        out[g] = KK.compare([bool(r["hits"]["more"]) for r in sub], [bool(r["hits"]["natural"]) for r in sub])
+    return out
+
+
+def span_prediction(groups: dict, cmp_groups: dict, small_model: bool) -> dict:
     """Described, never deciding (config decision.span_prediction), for one pair: p1, people's retention gains more
-    from the bigger fit than works' (asked where people are readable); p2, in a pair with Qwen2.5-1.5B, works' gain
-    holds on the works swaps (more hits under the bigger fit than the natural one, exact McNemar p under 0.05)."""
+    from the bigger fit than works' (asked where people are readable; shown with people's control under the bigger
+    fit, since in K8-kinds people's controls ran 6 to 8% in the two pairs where people are readable, and those two pairs
+    share every swap, so p1 is in effect one comparison); p2, in a pair with Qwen2.5-1.5B, works' gain holds on the
+    works swaps (more hits under the bigger fit than the natural one, exact McNemar p under 0.05)."""
     def gain(g):
         r = groups[g]["retention"]
         return r["more"] - r["natural"]
 
-    works = [r for r in rows if r["kind"] == "works"]
-    cmp = KK.compare([bool(r["hits"]["more"]) for r in works], [bool(r["hits"]["natural"]) for r in works])
+    cmp = cmp_groups["works"]
     out = {"people_gain": gain("people"), "works_gain": gain("works"), "people_readable": groups["people"]["readable"],
-           "works_compare": cmp}
+           "people_control_more": groups["people"]["control"]["more"], "works_compare": cmp}
     out["p1"] = (out["people_gain"] > out["works_gain"]) if out["people_readable"] else None
     out["p2"] = (cmp["a_only"] > cmp["b_only"] and cmp["p"] < 0.05) if small_model else None
     return out
+
+
+def combination(outcome_more: str, helps: bool, reach: dict[str, bool | None]) -> str:
+    """Which wording the reading takes (config decision.combinations), fixed after the Opus cold read and before any
+    read; the reading itself is unchanged. outcome_more: the bigger fit's outcome on the primary group; helps: whether
+    more_helps holds; reach: per pair ('donor->recipient'), whether the bigger fit's retention on the primary group
+    reaches the near line (None when the pair is not readable there).
+      mended            it carries (at match or near);
+      not_mended_helps  it does not carry, and it beats the natural fit (more_helps holds);
+      not_mended_flat   it does not carry, and it does not beat the natural fit;
+      split_by_width    split, with every pair holding Qwen2.5-1.5B (where the bigger fit outnumbers the smaller
+                        width) at the near line or over, and every other pair under it;
+      split_other       any other split;
+      chance_limited, not_read  the outcome of those names."""
+    if outcome_more in KK.CARRIES:
+        return "mended"
+    if outcome_more == "does not carry":
+        return "not_mended_helps" if helps else "not_mended_flat"
+    if outcome_more == "split":
+        small = [v for n, v in reach.items() if "qwen1.5b" in n.split("->")]
+        wide = [v for n, v in reach.items() if "qwen1.5b" not in n.split("->")]
+        if small and wide and all(v is True for v in small) and all(v is False for v in wide):
+            return "split_by_width"
+        return "split_other"
+    return "chance_limited" if outcome_more == "chance limited" else "not_read"
 
 
 def by_relation(rows: list[dict]) -> dict:
@@ -217,22 +291,50 @@ def anchor_tolerance(validity: dict, n: int) -> int:
     return max(validity["anchor_tolerance"]["hits"], math.floor(validity["anchor_tolerance"]["share"] * n))
 
 
-def pair_validity(kc: dict, t: dict, p: dict) -> list[str]:
+def shipped_expected(kc: dict, own: dict | None) -> dict:
+    """The sha256 each file the image ships must have (config validity.shipped): K8's and K8-kinds' modules and configs
+    as base records them, and this check's k8more.py and config.yaml as they are on the laptop when the card is made
+    (own; None leaves those two unchecked, as in the tests of other parts)."""
+    b = kc["base"]
+    exp = {"k8.py": b["k8_code_sha256"]["k8.py"], "kinds.py": b["kinds_code_sha256"]["kinds.py"],
+           "k8_config.yaml": b["k8_config_sha256"], "kinds_config.yaml": b["kinds_config_sha256"]}
+    return exp | dict(own or {})
+
+
+def pair_validity(kc: dict, t: dict, p: dict, own: dict | None = None) -> list[str]:
     """Why one pair's record cannot be read (empty when it can), by config validity: the record of the config's pair
-    and layers, not the smoke's; the no-op at least noop_min on all its swaps; the swap list K8-kinds' (sha256 and
-    length); the natural fit's hits and the self-swap's on all the swaps within the tolerance of K8-kinds' record of
-    the same swaps (the anchor); the facts and keys files K8's; the GPU of the type given; no out-of-sample fault."""
+    and layers, not the smoke's; the no-op at least noop_min on all its swaps; the swap list K8-kinds' (the record's
+    sha256, the sha256 recomputed from its rows, and the length); the natural fit's hits and the self-swap's on all the
+    swaps within the tolerance of K8-kinds' record of the same swaps (the anchor); the natural fit's, the self-swap's
+    and the random control's reads agreeing with K8-kinds' record swap by swap on at least agreement.min of the swaps
+    (record['agreement'], which the card attaches); the files the image shipped as expected (shipped_expected); the
+    facts and keys files K8's; the GPU of the type given; no out-of-sample fault. The recomputed sha256, the agreement
+    and the shipped files were added after the Opus cold read, before any read."""
     name = f"{t['donor']}->{t['recipient']}"
-    own = [p.get("donor"), p.get("recipient"), p.get("la"), p.get("lb")]
-    if own != [t["donor"], t["recipient"], t["la"], t["lb"]] or p.get("n_limit"):
-        return [f"{name}: the record is of {own} (n_limit {p.get('n_limit')})"]
+    which = [p.get("donor"), p.get("recipient"), p.get("la"), p.get("lb")]
+    if which != [t["donor"], t["recipient"], t["la"], t["lb"]] or p.get("n_limit"):
+        return [f"{name}: the record is of {which} (n_limit {p.get('n_limit')})"]
     val, why = kc["validity"], []
     rows = p.get("rows") or []
     noop = sum(bool(r["hits"]["noop"]) for r in rows) / len(rows) if rows else 0.0
     if noop < val["noop_min"]:
         why.append(f"{name}: no-op {noop:.4f} under {val['noop_min']}")
-    if p.get("swaps_sha256") != t["swaps_sha256"] or len(rows) != t["swaps"]:
+    if (p.get("swaps_sha256") != t["swaps_sha256"] or len(rows) != t["swaps"]
+            or swaps_sha256([(r["r"], r["d"], r["fold"]) for r in rows]) != t["swaps_sha256"]):
         why.append(f"{name}: the swaps are not K8-kinds' ({len(rows)} swaps)")
+    ag = p.get("agreement") or {}
+    if not ag.get("same_swaps"):
+        why.append(f"{name}: no record of K8-kinds' on the same swaps to agree with")
+    else:
+        for x in val["agreement"]["reads"]:
+            share = ag[f"{x}_same"] / ag["n"] if ag.get("n") else 0.0
+            if share < val["agreement"]["min"]:
+                why.append(f"{name}: {x} agrees with K8-kinds' record on {share:.3f} of the swaps, under "
+                           f"{val['agreement']['min']}")
+    shipped = p.get("shipped") or {}
+    for f, h in shipped_expected(kc, own).items():
+        if shipped.get(f) != h:
+            why.append(f"{name}: the image shipped a {f} other than the one expected")
     tol = anchor_tolerance(val, t["swaps"])
     for read, key in (("natural", "kinds_natural"), ("self_swap", "kinds_self_swap")):
         k = sum(bool(r["hits"][read]) for r in rows)
@@ -249,9 +351,10 @@ def pair_validity(kc: dict, t: dict, p: dict) -> list[str]:
     return why
 
 
-def assess(kc: dict, records: dict[str, dict | None]) -> dict:
-    """The check's verdict from its pair records (name 'donor->recipient' -> what app.more_pair returned, or None when
-    missing), by config kc's rules.
+def assess(kc: dict, records: dict[str, dict | None], own: dict | None = None) -> dict:
+    """The check's verdict from its pair records (name 'donor->recipient' -> what app.more_pair returned, with the
+    card's 'agreement' attached, or None when missing), by config kc's rules; own: this check's k8more.py and
+    config.yaml sha256 on the laptop, which the shipped files must equal (pair_validity).
       invalid     a record fails pair_validity;
       incomplete  else a record is missing (a call failed), never a silent pass;
       read        else: each fit's outcome on every group, the reading from the bigger fit's outcome on the primary
@@ -268,7 +371,7 @@ def assess(kc: dict, records: dict[str, dict | None]) -> dict:
         if p is None:
             missing.append(name)
             continue
-        w = pair_validity(kc, t, p)
+        w = pair_validity(kc, t, p, own)
         why += w
         recs[name] = p
         rows = p.get("rows") or []
@@ -295,11 +398,10 @@ def assess(kc: dict, records: dict[str, dict | None]) -> dict:
                        "folds": p.get("folds"), "widths": p.get("widths"),
                        "agreement": p.get("agreement")}
         groups = pairs[name]["groups"]
-        widths = p.get("widths") or {}
-        pairs[name]["span_prediction"] = span_prediction(rows, groups, "qwen1.5b" in (p["donor"], p["recipient"]))
-        ranks = [((f.get("cross_rank") or {}).get("more") or {}).get(FIXED_TOL) for f in (p.get("folds") or [])]
-        pairs[name]["fixed_everywhere"] = (bool(ranks) and None not in ranks and bool(widths)
-                                           and all(r >= min(widths.values()) for r in ranks))
+        pairs[name]["compare_groups"] = compare_groups(rows)
+        pairs[name]["span_prediction"] = span_prediction(groups, pairs[name]["compare_groups"],
+                                                         "qwen1.5b" in (p["donor"], p["recipient"]))
+        pairs[name]["numerically_fixed"] = numerically_fixed(p.get("folds"), p.get("widths"))
     names = list(pairs)
     chance = {}
     for g in GROUPS:
@@ -323,7 +425,12 @@ def assess(kc: dict, records: dict[str, dict | None]) -> dict:
     sp = [pairs[n]["span_prediction"] for n in names]
     prediction = {"p1_holds": sum(x["p1"] is True for x in sp), "p1_asked": sum(x["p1"] is not None for x in sp),
                   "p2_holds": sum(x["p2"] is True for x in sp), "p2_asked": sum(x["p2"] is not None for x in sp),
-                  "fixed_everywhere": [n for n in names if pairs[n]["fixed_everywhere"]]}
+                  "numerically_fixed": [n for n in names if pairs[n]["numerically_fixed"]]}
+    near = rules["retention"]["near"]
+    reach = {n: (pairs[n]["groups"]["primary"]["retention"]["more"] >= near
+                 if pairs[n]["groups"]["primary"]["readable"] else None) for n in names}
+    combo = combination(outcomes["primary"]["more"], comparisons["more_helps"]["holds"], reach)
     return {"status": "read", "why": [], "missing": [], "validity": validity, "outcomes": outcomes,
-            "reading": r, "meaning": meanings[r], "chance": chance, "comparisons": comparisons,
-            "span_prediction": prediction, "pairs": pairs}
+            "reading": r, "meaning": meanings[r], "combination": combo,
+            "wording": kc["decision"]["combinations"][combo], "reach": reach, "chance": chance,
+            "comparisons": comparisons, "span_prediction": prediction, "pairs": pairs}

@@ -18,9 +18,9 @@ read-only:
               in each one's means and scale (k8.random_map); every swap read under each map, the recipient's own key
               for the donor subject (self-swap) and the no-op; the share of each donor key's energy in the span of
               each fit's keys.
-Then, on the laptop: the natural fit's agreement with K8-kinds' record swap by swap, the reading by the rules
-(k8more.assess) and the card (results/cards/k8-more.json; numbers only). While the status is not 'read', only the
-status and why are printed.
+Then, on the laptop: each record's agreement with K8-kinds' record swap by swap (a validity check from the Opus cold read
+on), the reading and its wording by the rules (k8more.assess) and the card (results/cards/k8-more.json; numbers only).
+While the status is not 'read', only the status and why are printed.
 
 Spend: each call returns its seconds (and GPU); the laptop charges (seconds + 90 s of start-up) at anatta.spend's
 rate for that GPU (or none) with 4 cores and 32 GiB, adds it to the day file (tool k8-more) and to the run's
@@ -286,6 +286,14 @@ def _sets(facts: list[dict], row_d: dict, row_r: dict, tok_r, tok_d) -> tuple[di
     return sel, sets, more
 
 
+def _shipped() -> dict:
+    """The sha256 of each file the image shipped beside this one (added after the Opus cold read, before any read): the
+    card checks K8's and K8-kinds' against base and this check's two against the laptop's (k8more.pair_validity)."""
+    files = {"k8.py": K8DIR / "k8.py", "kinds.py": KINDSDIR / "kinds.py", "k8_config.yaml": K8_CONFIG,
+             "kinds_config.yaml": KINDS_CONFIG, "k8more.py": HERE / "k8more.py", "config.yaml": HERE / "config.yaml"}
+    return {n: hashlib.sha256(Path(p).read_bytes()).hexdigest() for n, p in files.items()}
+
+
 def _inputs(models: list[str], kd: dict) -> dict:
     return {"facts_sha256": hashlib.sha256(Path(f"{OUT}/data/{CFG['facts']['file']}").read_bytes()).hexdigest(),
             "keys_sha256": {k: hashlib.sha256(Path(f"{OUT}/{TAG}/keys/{k}.pt").read_bytes()).hexdigest()
@@ -327,7 +335,7 @@ def more_count() -> dict:
                       for f in range(nf)],
             "widths": {"donor": int(keys[d]["keys"][t["la"]].shape[1]),
                        "recipient": int(keys[r]["keys"][t["lb"]].shape[1])}}
-    return {"pairs": out, "inputs": _inputs(list(CFG["models"]), {m: keys[m] for m in keys}),
+    return {"pairs": out, "inputs": _inputs(list(CFG["models"]), {m: keys[m] for m in keys}), "shipped": _shipped(),
             "versions": _versions(), "gpu": None, "seconds": time.time() - t0}
 
 
@@ -409,7 +417,7 @@ def more_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None 
              "hits": {x: bool(h[j]) for x, h in hits.items()},
              "span": {"natural": span["natural"][j], "more": span["more"][j]}}
             for j, (r, d, f) in enumerate(swaps)]
-    return {"donor": donor, "recipient": recipient, "la": la, "lb": lb, "n_limit": n_limit,
+    return {"donor": donor, "recipient": recipient, "la": la, "lb": lb, "n_limit": n_limit, "shipped": _shipped(),
             "inputs": _inputs([donor, recipient], {donor: kd, recipient: kr}), "swaps_sha256": sha, "faults": [],
             "counts": {"both": len(sel["both"]), "kept": len(sel["kept"]), "nonval": len(sets["nonval"]),
                        "pool": KM.dose(facts, more["pool"], KINDS, CF_KINDS), "swaps": len(swaps),
@@ -595,14 +603,19 @@ def rerun(donor: str, recipient: str):
     t = next(x for x in KC["pairs"] if x["donor"] == donor and x["recipient"] == recipient)
     res = _results()
     first = res / _pair_file(t)
-    if (res / _pair_file(t, rerun=True)).exists():
+    started = f"pair-{donor}-{recipient}-rerun-started.json"  # after the Opus cold read: a failed rerun counts too
+    if (res / _pair_file(t, rerun=True)).exists() or (res / started).exists():
         raise SystemExit("a pair is run again at most once")
-    if first.exists() and not KM.pair_validity(KC, t, json.loads(first.read_text())):
-        raise SystemExit("this pair's record is valid: only a failed pair is run again")
+    if first.exists():
+        p0 = json.loads(first.read_text())
+        p0["agreement"] = _agreement(p0)
+        if not KM.pair_validity(KC, t, p0, _own()):
+            raise SystemExit("this pair's record is valid: only a failed pair is run again")
     if not first.exists() and not list(res.glob(f"pair-{donor}-{recipient}-error-*.json")):
         raise SystemExit("this pair has not been run yet: main runs it")
     if _worst(t["gpu"]) > _left():
         raise SystemExit("stop: the call's worst case would pass a cap")
+    _save(started, {"donor": donor, "recipient": recipient, "at": _stamp()})
     p = _get(t, _call(t), time.time(), f"pair-{donor}-{recipient}-rerun")
     if p is not None:
         _save(_pair_file(t, rerun=True), p)
@@ -615,9 +628,15 @@ def card():
     _card()
 
 
+def _own() -> dict:
+    """This check's k8more.py and config.yaml on the laptop, which the files the image shipped must equal."""
+    return {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("k8more.py", "config.yaml")}
+
+
 def _agreement(p: dict) -> dict | None:
-    """Described: the natural fit's and the self-swap's reads swap by swap against K8-kinds' record of the same pair
-    (its pair file, beside this check's results), when the swap lists are the same."""
+    """The natural fit's, the self-swap's, the random control's and the no-op's reads swap by swap against K8-kinds'
+    record of the same pair (its pair file, beside this check's results), when the swap lists are the same. A validity
+    check from the Opus cold read on (config validity.agreement: natural, self-swap and random)."""
     from anatta import config
 
     f = config.load().results_root / "calib" / "k8-kinds" / f"pair-{p['donor']}-{p['recipient']}.json"
@@ -629,21 +648,27 @@ def _agreement(p: dict) -> dict | None:
         return {"same_swaps": False}
     return {"same_swaps": True, "n": len(mine),
             **{f"{x}_same": sum(bool(a["hits"][x]) == bool(b["hits"][x]) for a, b in zip(theirs, mine))
-               for x in ("natural", "self_swap", "noop")}}
+               for x in ("natural", "self_swap", "random", "noop")}}
 
 
 def _card() -> None:
     res = _results()
+    own = _own()
     records, first = {}, {}
     for t in KC["pairs"]:
         name = f"{t['donor']}->{t['recipient']}"
         f, fr = res / _pair_file(t), res / _pair_file(t, rerun=True)
         records[name] = json.loads((fr if fr.exists() else f).read_text()) if (fr.exists() or f.exists()) else None
         if fr.exists():  # the first record of a pair run again, and why it failed
-            first[name] = KM.pair_validity(KC, t, json.loads(f.read_text())) if f.exists() else ["the call failed"]
+            if f.exists():
+                p0 = json.loads(f.read_text())
+                p0["agreement"] = _agreement(p0)
+                first[name] = KM.pair_validity(KC, t, p0, own)
+            else:
+                first[name] = ["the call failed"]
         if records[name] is not None:
             records[name]["agreement"] = _agreement(records[name])
-    verdict = KM.assess(KC, records)
+    verdict = KM.assess(KC, records, own)
     # the question goes in as "description": the card scrub (tests/test_cards_scrub.py) reads "question" as an item field
     out = {"check": KC["check"], "name": KC["name"], "description": KC["question"], "base": KC["base"],
            "cf_kinds": KC["cf_kinds"], "rules": KC["rules"], "decision": KC["decision"], **verdict,
@@ -653,5 +678,5 @@ def _card() -> None:
     path = HERE.parent.parent / "results" / "cards" / "k8-more.json"
     path.write_text(json.dumps(out, indent=1, default=str))
     shown = ("status", "why", "missing", "meaning") if verdict["status"] != "read" else (
-        "status", "outcomes", "reading", "meaning", "chance", "comparisons")
+        "status", "outcomes", "reading", "meaning", "combination", "wording", "reach", "chance", "comparisons")
     print(json.dumps({k: verdict[k] for k in shown} | {"run_again": first}, indent=1, default=str))

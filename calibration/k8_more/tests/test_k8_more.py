@@ -167,6 +167,17 @@ def test_build_more_out_of_sample():
     assert KM.norm("  Book1 \t x ") == "book1 x"
 
 
+def test_norm_is_stricter_than_case_and_spacing():
+    assert KM.norm("Café") == KM.norm("Café") == KM.norm("CAFE")  # NFC, NFD and no accent alike
+    assert KM.norm("The Beatles") == KM.norm("beatles") == KM.norm("the  beatles")
+    assert KM.norm("Theodore") == "theodore" and KM.norm("Other") == "other"  # only a leading word 'the'
+    assert KM.norm("A.B. Smith") == KM.norm("a b smith") and KM.norm("Spider-Man") == KM.norm("spider man")
+    assert KM.norm("ｆｕｌｌ") == "full"  # compatibility forms
+    assert KM.norm("東京") == "東京" and KM.norm("Team1") != KM.norm("TEAM 1")
+    facts = [{"subject": "Café Noir"}, {"subject": "cafe noir!"}]
+    assert KM.norm(facts[0]["subject"]) == KM.norm(facts[1]["subject"])
+
+
 def test_more_faults_finds_planted_leaks():
     facts, split, n_pq = _made_up_facts()
     s, m = _sets_of(facts, split, n_pq)
@@ -231,13 +242,20 @@ def _record(t, *, prim_more=50, prim_nat=25, places=60, self_k=80, random_more=0
     for i in range(100):
         rows.append(_row(100 + i, "works", "pq:author", natural=i < prim_nat, more=i < prim_more, random=i < random,
                          random_more=i < random_more, self_swap=i < self_k, noop=noop))
+    b = KC["base"]
     return {"donor": t["donor"], "recipient": t["recipient"], "la": la or t["la"], "lb": t["lb"], "n_limit": n_limit,
             "widths": {"donor": 1536, "recipient": 3584},
-            "folds": [{"fold": f, "cross_rank": {"natural": {"1e-06": 500},
-                                                  "more": {"1e-02": 1200, "1e-04": 1445,
-                                                           "1e-06": 1536 if f else 1535}}} for f in range(5)],
+            "folds": [{"fold": f, "cross_rank": {
+                "natural": {"1e-06": 500, "min_ratio": 1e-9, "distinct": 520, "noise_ratio": 2e-7},
+                "more": {"1e-02": 1200, "1e-04": 1445, "1e-06": 1536, "min_ratio": 5e-6 if f else 1e-6,
+                         "distinct": 1800, "noise_ratio": None}}} for f in range(5)],
             "rows": rows, "swaps_sha256": KM.swaps_sha256([(r["r"], r["d"], r["fold"]) for r in rows]),
             "faults": faults or [], "gpu": gpu or GPU_NAME[KK.gpu_type(t["gpu"])],
+            "agreement": {"same_swaps": True, "n": len(rows), "natural_same": len(rows), "self_swap_same": len(rows),
+                          "random_same": len(rows), "noop_same": len(rows)},
+            "shipped": {"k8.py": b["k8_code_sha256"]["k8.py"], "kinds.py": b["kinds_code_sha256"]["kinds.py"],
+                        "k8_config.yaml": b["k8_config_sha256"], "kinds_config.yaml": b["kinds_config_sha256"],
+                        "k8more.py": "a" * 64, "config.yaml": "b" * 64},
             "inputs": {"facts_sha256": KC["base"]["facts_sha256"], "keys_sha256": KC["base"]["keys_sha256"]}}
 
 
@@ -274,6 +292,7 @@ def test_assess_reads():
     assert v["status"] == "read" and not v["why"] and not v["missing"]
     assert v["outcomes"]["primary"] == {"more": "carries at match", "natural": "does not carry"}
     assert v["reading"] == "mended" and v["meaning"] == kc["decision"]["meaning"]["mended"]
+    assert v["combination"] == "mended" and v["wording"] == kc["decision"]["combinations"]["mended"]
     assert v["comparisons"]["more_helps"]["holds"]
     assert v["outcomes"]["places"]["more"] == "carries at match"
     near = KM.assess(kc, _records(kc, prim_more=33))  # 33 / 80 = 0.41
@@ -281,11 +300,40 @@ def test_assess_reads():
     low = KM.assess(kc, _records(kc, prim_more=28))  # 0.35
     assert low["reading"] == "not_mended" and low["meaning"] == kc["decision"]["meaning"]["not_mended"]
     assert not low["comparisons"]["more_helps"]["holds"]  # 3 extra hits of 80 a pair: under a share of 0.10
+    assert low["combination"] == "not_mended_flat"
+    # 0.39 against 0.19, a gain short of the line (the natural fit's total kept at the anchor's 85 by 10 more places)
+    helps = KM.assess(kc, _records(kc, prim_more=31, prim_nat=15, nat_shift=10))
+    assert helps["reading"] == "not_mended" and helps["combination"] == "not_mended_helps"
+    assert helps["wording"] == kc["decision"]["combinations"]["not_mended_helps"]
     mixed = _records(kc, prim_more=28)
     for name in list(mixed)[:2]:
         mixed[name] = _record(next(t for t in kc["pairs"] if f"{t['donor']}->{t['recipient']}" == name),
                               prim_more=50)
-    assert KM.assess(kc, mixed)["reading"] == "unsettled"  # 2 pairs carry, 3 fail: split
+    m = KM.assess(kc, mixed)  # 2 pairs carry (7B-1.5B both ways), 3 fail: split, not by width
+    assert m["reading"] == "unsettled" and m["combination"] == "split_other"
+    width = _records(kc, prim_more=28)
+    for name in width:
+        if "qwen1.5b" in name.split("->"):
+            width[name] = _record(next(t for t in kc["pairs"] if f"{t['donor']}->{t['recipient']}" == name),
+                                  prim_more=40)
+    w = KM.assess(kc, width)  # the three pairs with 1.5B at 0.50, the two 14B-7B pairs at 0.35
+    assert w["reading"] == "unsettled" and w["combination"] == "split_by_width"
+    assert w["reach"] == {n: "qwen1.5b" in n.split("->") for n in width}
+
+
+def test_combination():
+    small = {"qwen7b->qwen1.5b": True, "qwen1.5b->qwen7b": True, "qwen14b->qwen1.5b": True}
+    wide = {"qwen14b->qwen7b": False, "qwen7b->qwen14b": False}
+    assert KM.combination("split", False, small | wide) == "split_by_width"
+    assert KM.combination("split", True, small | wide | {"qwen14b->qwen1.5b": None}) == "split_other"
+    assert KM.combination("split", False, small | wide | {"qwen14b->qwen7b": True}) == "split_other"
+    assert KM.combination("split", False, {k: not v for k, v in (small | wide).items()}) == "split_other"
+    assert KM.combination("carries at near", False, {}) == KM.combination("carries at match", True, {}) == "mended"
+    assert KM.combination("does not carry", True, {}) == "not_mended_helps"
+    assert KM.combination("does not carry", False, {}) == "not_mended_flat"
+    assert KM.combination("chance limited", False, {}) == "chance_limited"
+    assert KM.combination("not read", False, {}) == "not_read"
+    assert set(KC["decision"]["combinations"]) == set(KM.COMBINATIONS)
 
 
 def test_cross_rank():
@@ -294,15 +342,34 @@ def test_cross_rank():
     g = torch.Generator().manual_seed(0)
     xa, xb = torch.randn(50, 20, generator=g), torch.randn(50, 30, generator=g)
     full = KM.cross_rank(xa, xb)
-    assert full[KM.FIXED_TOL] == 20 and 0 < full["min_ratio"] < 1  # more rows than the smaller width
-    assert KM.cross_rank(xa[:11], xb[:11])[KM.FIXED_TOL] == 10  # 11 rows, centred: rank 10, under both widths
+    assert full["1e-06"] == 20 and 0 < full["min_ratio"] < 1  # more rows than the smaller width
+    assert full["distinct"] == 50 and full["noise_ratio"] is None  # no singular value at index 49 of 20
+    few = KM.cross_rank(xa[:11], xb[:11])  # 11 rows, centred: rank 10, under both widths
+    assert few["1e-06"] == 10 and few["distinct"] == 11
+    assert few["noise_ratio"] < 1e-5 and few["min_ratio"] <= few["noise_ratio"]  # index 10 on is rounding alone
+    rep = KM.cross_rank(torch.cat([xa[:11], xa[:5]]), torch.cat([xb[:11], xb[:5]]))  # five keys twice
+    assert rep["distinct"] == 11 and rep["1e-06"] == 10 and rep["noise_ratio"] < 1e-5
     # one set of keys into itself: the cross-covariance's singular values are the squares of the keys', so a
     # direction weak in the keys is far weaker in it, and the stricter tolerances count fewer directions
     scale = torch.logspace(0, -2.5, 20)
     x = torch.randn(200, 20, generator=g) * scale
     r = KM.cross_rank(x, x)
-    assert r["1e-02"] < r["1e-04"] <= r[KM.FIXED_TOL] == 20
-    assert set(r) == {"1e-02", "1e-04", "1e-06", "min_ratio"}
+    assert r["1e-02"] < r["1e-04"] <= r["1e-06"] == 20
+    assert set(r) == {"1e-02", "1e-04", "1e-06", "min_ratio", "distinct", "noise_ratio"}
+
+
+def test_numerically_fixed():
+    def folds(more_ratio, more_distinct=1800, nat_noise=2e-7):
+        return [{"cross_rank": {"natural": {"noise_ratio": nat_noise},
+                                "more": {"min_ratio": more_ratio, "distinct": more_distinct}}} for _ in range(5)]
+
+    w = {"donor": 3584, "recipient": 1536}
+    assert KM.numerically_fixed(folds(5e-6), w) is True  # 25 times the rounding level, past the width
+    assert KM.numerically_fixed(folds(1e-6), w) is False  # 5 times: within reach of rounding
+    assert KM.numerically_fixed(folds(5e-6, more_distinct=1536), w) is False  # 1,535 directions at most
+    assert KM.numerically_fixed(folds(5e-6, more_distinct=1537), w) is True
+    assert KM.numerically_fixed(folds(5e-6, nat_noise=None), w) is None
+    assert KM.numerically_fixed([], w) is None and KM.numerically_fixed(folds(5e-6), None) is None
 
 
 def test_span_prediction():
@@ -311,28 +378,39 @@ def test_span_prediction():
         rows.append(_row(i, "people", "pq:father", natural=i < 20, more=i < 50, self_swap=i < 80))
     for i in range(100):
         rows.append(_row(100 + i, "works", "pq:author", natural=i < 25, more=i < 30, self_swap=i < 80))
-    g = KM.read_pair(rows, min_self=30, n_boot=50, seed=8)
-    sp = KM.span_prediction(rows, g, small_model=True)
+    def sp_of(rs, small_model=True):
+        return KM.span_prediction(KM.read_pair(rs, min_self=30, n_boot=50, seed=8), KM.compare_groups(rs), small_model)
+
+    sp = sp_of(rows)
     assert sp["people_gain"] == pytest.approx(30 / 80) and sp["works_gain"] == pytest.approx(5 / 80)
     assert sp["p1"] is True and sp["p2"] is False  # works: 5 against 0, p = 0.0625
+    assert sp["people_control_more"] == pytest.approx(0.0)
     rows2 = [dict(r, hits=dict(r["hits"], more=r["hits"]["more"] or (r["kind"] == "works" and r["r"] < 280)))
              for r in rows]
-    g2 = KM.read_pair(rows2, min_self=30, n_boot=50, seed=8)
-    assert KM.span_prediction(rows2, g2, small_model=True)["p2"] is True  # works: 15 against 0
-    assert KM.span_prediction(rows2, g2, small_model=False)["p2"] is None
+    assert sp_of(rows2)["p2"] is True  # works: 15 against 0
+    assert sp_of(rows2, small_model=False)["p2"] is None
     few = [r for r in rows if r["kind"] == "works" or r["r"] < 40]  # 20 people swaps, 20 self-swap hits: unreadable
-    assert KM.span_prediction(few, KM.read_pair(few, min_self=30, n_boot=50, seed=8), small_model=True)["p1"] is None
+    assert sp_of(few)["p1"] is None
+
+
+def test_compare_groups():
+    rows = _record(KC["pairs"][0], prim_more=48, places=60, nat_shift=5)["rows"]  # natural carries 5 more places
+    c = KM.compare_groups(rows)
+    assert c["places"] == {"a_only": 0, "b_only": 5, "p": pytest.approx(0.0625)}
+    assert c["works"]["a_only"] == 23 and c["works"]["b_only"] == 0 and c["primary"] == c["works"]
+    assert c["people"] == {"a_only": 0, "b_only": 0, "p": 1.0}
 
 
 def test_assess_described_parts():
     kc = _kc()
     v = KM.assess(kc, _records(kc))
     assert v["span_prediction"]["p2_asked"] == 3 and v["span_prediction"]["p1_asked"] == 0  # no people swaps here
-    assert v["span_prediction"]["fixed_everywhere"] == []  # one fold's rank 1535 is under the width 1536
+    assert v["span_prediction"]["numerically_fixed"] == []  # fold 0's weakest direction is 5 times the rounding
+    assert set(next(iter(v["pairs"].values()))["compare_groups"]) == set(KM.GROUPS)
     r = _records(kc)
     for p in r.values():
-        p["folds"][0]["cross_rank"]["more"][KM.FIXED_TOL] = 1536
-    assert len(KM.assess(kc, r)["span_prediction"]["fixed_everywhere"]) == 5
+        p["folds"][0]["cross_rank"]["more"]["min_ratio"] = 5e-6
+    assert len(KM.assess(kc, r)["span_prediction"]["numerically_fixed"]) == 5
 
 
 def test_assess_chance_per_fit():
@@ -365,6 +443,33 @@ def test_assess_invalid_and_incomplete_show_nothing_else():
     bad = _records(kc)
     bad[first]["inputs"] = {"facts_sha256": "0" * 64, "keys_sha256": KC["base"]["keys_sha256"]}
     assert KM.assess(kc, bad)["status"] == "invalid"
+    # after the Opus cold read: the sha256 recomputed from the rows, the agreement with K8-kinds, the shipped files
+    bad = _records(kc)
+    bad[first]["rows"] = bad[first]["rows"][1:] + bad[first]["rows"][:1]  # rows out of order, the record's sha kept
+    v = KM.assess(kc, bad)
+    assert v["status"] == "invalid" and any("not K8-kinds'" in w for w in v["why"])
+    for read in ("natural", "self_swap", "random"):
+        bad = _records(kc)
+        bad[first]["agreement"][f"{read}_same"] = 189  # 0.945 of 200
+        v = KM.assess(kc, bad)
+        assert v["status"] == "invalid" and set(v) == {"status", "why", "missing", "validity", "meaning"}, read
+        ok = _records(kc)
+        ok[first]["agreement"][f"{read}_same"] = 190  # 0.95 is in
+        assert KM.assess(kc, ok)["status"] == "read", read
+    bad = _records(kc)
+    bad[first]["agreement"]["noop_same"] = 0  # the no-op's agreement is shown, not checked
+    assert KM.assess(kc, bad)["status"] == "read"
+    for ag in (None, {"same_swaps": False}):
+        bad = _records(kc)
+        bad[first]["agreement"] = ag
+        assert KM.assess(kc, bad)["status"] == "invalid"
+    bad = _records(kc)
+    bad[first]["shipped"]["kinds.py"] = "0" * 64
+    assert KM.assess(kc, bad)["status"] == "invalid"
+    own = {"k8more.py": "a" * 64, "config.yaml": "b" * 64}
+    assert KM.assess(kc, _records(kc), own)["status"] == "read"
+    v = KM.assess(kc, _records(kc), own | {"config.yaml": "c" * 64})
+    assert v["status"] == "invalid" and len(v["why"]) == 5 and all("config.yaml" in w for w in v["why"])
     r = _records(kc)
     r[first] = None
     v = KM.assess(kc, r)

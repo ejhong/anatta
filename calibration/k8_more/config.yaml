@@ -1,7 +1,9 @@
 # K8-more: does K8's map carry people and works when its fit holds every fact both models recall in K8's stored keys,
 # not PopQA's alone? The last registered check of K8's instrument (Eugene's "Go ahead", 1 Dec 2026, to the check
 # recommended after K8-kinds read none). Every setting, line and rule here is fixed before any read of the check;
-# README.md explains each; k8more.py and app.py read them. Claude (Opus 5.5), 1 Dec 2026.
+# README.md explains each; k8more.py and app.py read them. Claude (Opus 5.5), 1 Dec 2026. Amended twice before any
+# read: after the smoke (the cross-covariance rank, described) and after the Opus cold read (the meanings' wording,
+# the combinations, the power note, stricter subject matching, three validity checks, described parts, numbers).
 
 check: K8-more
 name: "Does the shared map carry people and works with every stored fact in its fit?"
@@ -63,17 +65,24 @@ cf_kinds:  # CounterFact's relations in K8's facts, by what the subject is; desc
   works: [P364, P407]                                                  # original language of a film or show, of a work
   other: [P176, P159, P127, P138, P740, P495]                          # manufacturer, headquarters, owner, named after,
                                                                        # formed in; country of origin (works, products,
-                                                                       # brands and foods alike: not split)
+                                                                       # brands and foods alike: not split; many of its
+                                                                       # subjects are films and shows, so the works the
+                                                                       # bigger fit adds are counted low)
 
 facts:
   # The swaps are K8-kinds' (kinds.build_sets on K8's selection, unchanged: five folds by subject, swaps within each
-  # fold, K8's validation split set aside), checked by their sha256 against K8-kinds' record before any read.
+  # fold, K8's validation split and facts with an answer inside the subject set aside), checked by their sha256
+  # against K8-kinds' record before any read.
   # The bigger fit (k8more.build_more), per fold f: the natural fit's facts (the other folds' facts), plus every other
-  # fact both models recall in K8's stored keys (CounterFact's, and PopQA's that K8-kinds set aside: K8's validation
-  # split and those with an answer inside the subject), less any whose subject, case and spacing aside, is the subject
-  # of a fact in fold f (every swap read in fold f is made among those). k8more.more_faults must find no swap whose
-  # subject is in the fit it is read under (a run stops if it finds one).
-  normalise: "casefold, and runs of spacing as one space"
+  # fact both models recall in K8's stored keys (CounterFact's, those with an answer inside the subject among them, and
+  # PopQA's that K8-kinds set aside: K8's validation split and those with an answer inside the subject; a fit reads
+  # keys, not answers, so these do no harm there, though K8's own pooled fit left them out), less any whose subject,
+  # by the rule below, is the subject of a fact in fold f (every swap read in fold f is made among those).
+  # k8more.more_faults must find no swap whose subject is in the fit it is read under (a run stops if it finds one).
+  normalise: >-
+    NFKD with accents dropped, casefold, every run of characters that are not letters or digits as one space, and a
+    leading 'the' dropped (k8more.norm; after the Opus cold read, before any read: it was case and spacing alone,
+    which let a subject's Unicode or punctuation twin through; stricter can only leave more facts out of the bigger fit)
 
 fits:  # at K8's graded layers for the pair, from K8's stored keys, by k8.fit_map
   more: "k8.fit_map on the bigger fit's facts (the natural fit's and every other stored fact both models recall)"
@@ -86,15 +95,26 @@ reads: [natural, more, random, random_more, self_swap, noop]
 
 validity:  # a miss makes the run invalid: nothing but the status and why is printed (k8more.assess)
   noop_min: 0.97                 # per pair, on all its swaps (K8's line)
-  swaps: "the pair's swap list has K8-kinds' sha256 and length"
+  swaps: >-
+    the pair's swap list has K8-kinds' sha256 and length, by the record's own sha256 and by one recomputed from its rows
+    (the second after the Opus cold read, before any read)
   anchor_tolerance: {hits: 3, share: 0.01}   # |hits - K8-kinds'| at most max(3, floor(0.01 x swaps)), per pair, for
                                              # the natural fit's hits and the self-swap's, on all the pair's swaps
+  agreement: {min: 0.95, reads: [natural, self_swap, random]}
+    # after the Opus cold read, before any read: each of these reads agrees with K8-kinds' record of the same pair,
+    # swap by swap, on at least 95% of the swaps (same GPU type, keys, code and seeds: the expectation is exact). On
+    # the natural fit and the self-swap a row out of place would agree on about 50 to 62%; the random control's hits
+    # are too few for this to catch much there, and it is checked for its seed and frame
+  shipped: >-
+    the files the image ships (k8.py, kinds.py, K8's and K8-kinds' configs, k8more.py, config.yaml) have base's sha256,
+    or for the last two the laptop's when the card is made (after the Opus cold read, before any read)
   inputs: "the facts file and both keys files equal base's sha256"
   gpu: "the record's GPU is of the type the pair is given (K8's)"
   run_again: >-
     a pair whose call fails, or whose record fails a check above, is run once more, alone, on its GPU type, after a
-    ledger line (app.py::rerun); its first record or error is kept and listed on the card. If it fails again, the check
-    stops with no reading and goes to Eugene.
+    ledger line (app.py::rerun, which marks the attempt before it calls, so a rerun that fails cannot be tried again);
+    its first record or error is kept and listed on the card. If it fails again, the check stops with no reading and
+    goes to Eugene.
 
 rules:  # K8-kinds' rules, unchanged
   min_self_hits: 30          # a pair's group is readable when its self-swap hits number at least this
@@ -113,17 +133,21 @@ decision:
   reading: >-
     mended if the bigger fit carries (at match or near) on the primary group; not_mended if it does not carry;
     unsettled otherwise (split, not read or chance limited).
-  meaning:
+  meaning:  # mended and not_mended reworded after the Opus cold read, before any read (the reading rule is unchanged)
     mended: >-
-      with every fact both models recall in K8's stored keys in its fit, the map carries people and works: the
-      instrument can be mended with data. The self is one subject, not a kind with hundreds of facts in the fit, so
-      step 2 as designed still cannot read it: the thread's design is rethought and put to Eugene before anything is
-      read through the map
+      with every fact both models recall in K8's stored keys in its fit, the map carries the pooled group of people
+      and works (about three quarters works by self-swap hits): the instrument can be mended with data. The self is
+      one subject, not a kind with hundreds of facts in the fit, so step 2 as designed still cannot read it: the
+      thread's design is rethought and put to Eugene before anything is read through the map
     not_mended: >-
       even with every fact both models recall in K8's stored keys in its fit (3.0 to 3.8 times PopQA's alone; people's
-      facts 6 to 8 times, works' about 1.3 times), the map does not carry people and works at K8's layers: the stored data cannot mend it, and step 1's twin and
-      step 2 cannot be read with this instrument. As put to Eugene on 1 Dec, the map line closes, with the finding on
-      the site. Not tried: a fit with many more facts than are stored, other layers, another kind of map
+      facts 5.5 to 8.9 times, works' 1.3 to 1.4 times), the map does not bring the pooled group of people and works
+      (about three quarters works by self-swap hits) to 0.40 at K8's layers: the stored data does not mend it. This
+      does not show that people were tested at an eightfold dose: people alone are readable in two pairs, which share
+      every swap. That step 1's twin and step 2 cannot be read with this instrument is K8-kinds' finding (a kind left
+      out of the fit is barely carried), not this check's. As put to Eugene on 1 Dec, the map line closes, with the
+      finding on the site. Not tried: a fit with many more works facts, a fit with many more facts than are stored,
+      other layers, another kind of map
     unsettled: >-
       the bigger fit carries people and works in fewer than 4 pairs and fails in fewer than 4, or cannot be read: put
       to Eugene with the numbers; nothing is read through the map
@@ -136,25 +160,57 @@ decision:
     incomplete: >-
       a pair's record is missing (its call failed): nothing but the status is shown; the pair is run again once
       (validity.run_again)
+  combinations:  # after the Opus cold read, before any read (k8more.combination): the wording each combination takes;
+                 # the reading is unchanged
+    mended: "the reading mended, worded as its meaning above"
+    not_mended_helps: >-
+      the bigger fit does not carry the pooled group but beats the natural fit (more_helps holds): more stored facts
+      help, short of the line; the stored data is too little, or of the wrong kinds (it adds few works facts), to mend
+      the map at K8's layers. The map line closes as agreed; a fit with many more works facts (new keys) is named as
+      not tried
+    not_mended_flat: >-
+      the bigger fit neither carries the pooled group nor beats the natural fit: 3.0 to 3.8 times the facts, mostly of
+      other kinds, leave the map where it was on people and works at K8's layers. The map line closes as agreed
+    split_by_width: >-
+      the bigger fit carries (0.40 or more) in all three pairs with Qwen2.5-1.5B, where it holds more facts than that
+      model has dimensions, and in neither 14B-7B pair, where it holds fewer than 3,584: the pattern the span account
+      predicts. It points to a fit with more facts than the wider models have dimensions, which needs new keys (a
+      pass of each model over more facts); put to Eugene with that step's cost. Nothing is read through the map
+    split_other: "any other split: put to Eugene with the numbers; nothing is read through the map"
+    chance_limited: "the bigger fit's own control passes 5%: put to Eugene with the numbers; nothing is read through the map"
+    not_read: "fewer than 4 pairs readable: put to Eugene with the numbers; nothing is read through the map"
+  power: >-
+    Written after the Opus cold read, before any read. What the near line needs, from K8-kinds' natural hits on the
+    primary group: 8, 10 and 11 more hits in the three pairs with Qwen2.5-1.5B, 40 and 45 more in 14B-7B and 7B-14B.
+    People have 63 self-swap hits in each 14B-7B pair (22 and 21 under the natural fit), so even people carried wholly
+    would add about 41 or 42: mended needs works' retention in at least one 14B-7B pair to rise from about 0.20 to
+    about 0.30 or more, with a fit there that still holds fewer facts (2,425 to 2,468) than the 3,584 dimensions. The
+    test can see a yes, but narrowly; the likelier readings are not_mended or a split along the line between facts and
+    width, each worded above.
   comparisons:  # read beside the reading, by kinds.better on the primary group
     more_helps: "more against natural"
   described: >-
-    Shown, never deciding: works and people apart; places under each fit (does the bigger fit cost places?); every
-    relation; the controls by kind; what the bigger fit adds by kind and source, fold by fold; the share of each donor
-    key's energy in the span of each fit's keys (natural and bigger), with each span's rank against the two models'
-    widths (in the three pairs with Qwen2.5-1.5B the bigger fit is expected to hold more facts than that model has
-    dimensions, 1,536, which fixes the rotation everywhere and not only on the facts' span); each fit's
-    cross-covariance rank at relative tolerances 1e-2, 1e-4 and 1e-6, with its smallest singular value over its
-    largest, and the pairs whose bigger fit is 'fixed everywhere' (rank at 1e-6 equal to the smaller width in every
-    fold; amended after the smoke, before any read: one tolerance of 1e-4 on the cross-covariance, whose singular
-    values are on the square of the keys' scale, counted 1,445 of 1,536 directions for Qwen2.5-1.5B into itself where
-    its keys span all 1,536); the natural fit's agreement with K8-kinds' record, swap by swap.
+    Shown, never deciding: works and people apart; places under each fit, and the bigger fit against the natural fit
+    on the same swaps group by group (k8more.compare_groups; on places, whether the bigger fit's means and scale cost
+    what the natural fit carries); every relation; the controls by kind; what the bigger fit adds by kind and source,
+    fold by fold; the share of each donor key's energy in the span of each fit's keys (natural and bigger), with each
+    span's rank against the two models' widths; each fit's cross-covariance rank at relative tolerances 1e-2, 1e-4
+    and 1e-6, its smallest singular value over its largest, its distinct rows and its rounding level
+    (k8more.cross_rank), and the pairs whose bigger fit is numerically fixed (k8more.numerically_fixed: distinct rows
+    past the smaller width and a weakest direction at least ten times the natural fit's rounding level, in every
+    fold). Amended after the smoke and after the Opus cold read, before any read: one tolerance of 1e-4 counted 1,445
+    of 1,536 directions for Qwen2.5-1.5B into itself where its keys span all 1,536, and 1e-6 sits near float32's
+    rounding. Numerically fixed is not well estimated: with facts 1.2 to 1.3 times the width, the weakest directions
+    rest on few facts. The agreement with K8-kinds' record swap by swap is shown in full (validity.agreement).
   span_prediction: >-
-    Described, never deciding; written after the count and before any swap is read. If the facts fix the rotation only
-    on their span and that is why people and works fail, then (p1) the bigger fit raises people's retention more than
-    works' (its people facts grow 6 to 8 times, its works facts about 1.3 times; people are readable in the two 14B-7B
-    pairs only), and (p2) in the three pairs with Qwen2.5-1.5B, where the bigger fit holds more facts than that model
-    has dimensions, it raises works' retention too. Each is shown as holding or not, pair by pair.
+    Described, never deciding; written after the count and before any swap is read (numbers and the notes on p1 and p2
+    corrected after the Opus cold read). If the facts fix the rotation only on their span and that is why people and
+    works fail, then (p1) the bigger fit raises people's retention more than works' (its people facts grow 5.5 to 8.9
+    times, its works facts 1.3 to 1.4 times; people are readable in the two 14B-7B pairs only, which share every
+    swap, so p1 is in effect one comparison, shown with people's control under the bigger fit), and (p2) in the three
+    pairs with Qwen2.5-1.5B, where the bigger fit holds 1.2 to 1.3 times as many facts as that model has dimensions, it
+    raises works' retention too (more works hits under the bigger fit than the natural one, exact McNemar p under
+    0.05). Each is shown as holding or not, pair by pair.
 
 count: {gpu: null}   # a call with no GPU, before registration: each pair's sets, the dose by kind and source, the swap
                      # lists' sha256 against K8-kinds', and both out-of-sample checks; no swap is read
