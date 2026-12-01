@@ -93,7 +93,8 @@ Fail: stop and find the cause before any experiment uses the map.
 
 ## The mend (1 Dec 2026, before any swap result)
 
-The first draft (commit a9fc8d8, bands as now) used only templates that do not open with the subject, kept relations
+The first draft (bands as now; committed in a9fc8d8 about ten minutes after the smoke below, which returned no swap
+result) used only templates that do not open with the subject, kept relations
 with 10 or more answers and matched answers exactly. Its first smoke, on 600 facts and Qwen2.5-1.5B, showed that the
 model recalled 58 of them (10%), 39 from one relation (mother tongue) whose most common answer holds 64% of its facts:
 too few facts for a map, and a fact set in which a key that carries nothing could score by saying the common answer.
@@ -165,8 +166,8 @@ Eugene approved PopQA on 1 Dec (about 15:54 UTC). Everything below was committed
   post's facts: its examples, a capital and a film's director, are PopQA's kind of fact. If no design qualifies, K8 is
   not run. That is reported as a finding about the instrument (the post's ceilings are out of reach with the lab's
   facts), and the next step is put to Eugene.
-- The chosen design is written into `config.yaml` (design.chosen) and registered before any map is fit. The bands are
-  untouched.
+- The chosen design is written into `config.yaml` (design.chosen) and registered before any map between two models is
+  fit. The bands are untouched.
 
 **What the rule found** (1 Dec, about 16:24 UTC; results folder: `fetch3.json`, `extract3-*.json`, `floor3-*.json`,
 `counts3.json`, `decide3.json`). PopQA gave 11,010 facts under 15 relations; colour, with 34 rows, has too few
@@ -181,16 +182,52 @@ The floors' self-swap peaks, by cell:
 | Qwen2.5-7B | 56.3% (layer 9) | 80.7% | 53.3% | 77.6% |
 | Qwen2.5-14B | 61.8% (layer 15) | 80.7% | 57.5% | 78.6% |
 
-The key that carries nothing stayed at or under 1.2% and the no-op at 98.1% or more, at every layer. The graded test
+The key that carries nothing stayed at or under 1.2% and the no-op at 98.1% or more, at every layer, on all swaps; on
+PopQA's swaps alone, at or under 1.6% and 98.0% or more. The graded test
 swaps per pair are 153 to 228 for PopQA at every length, 77 to 121 for PopQA with short subjects, 298 to 432 for both
 sources at every length and 133 to 199 for both with short subjects. The first design, PopQA at every length,
 qualifies. Its maps are fit on 498 to 765 training facts, and its layers are chosen on 77 to 123 validation swaps.
 
-A smoke followed (`smoke-pair3.json`; read as nothing): Qwen2.5-1.5B mapped to itself, on training-split facts only.
-The stage runs end to end. At layers 9 to 9 the fitted map is the identity: scale 1.0, rotated 51.6% against a
-self-swap of 52.3%, both controls 0.8%, the no-op 99.2%. A map fit on half the facts gives 44.5% on the same swaps.
-That is a first sign that the size of the fit matters: the graded fits use 498 to 765 facts, where the post used
-"fewer than 5,000".
+A smoke followed (`smoke-pair3.json`; read as nothing): Qwen2.5-1.5B mapped to itself, with no test-split fact. Its
+2 × 2 layer table was scored on 64 validation swaps, and its reads on 128 training-split swaps, among the very facts
+its map was fit on. The stage runs end to end. At layers 9 to 9 the fitted map is the identity on those facts: scale
+1.0, rotated 51.6% against a self-swap of 52.3%, both controls 0.8%, the no-op 99.2%. A map fit on half the facts
+gives 44.5% on the same swaps, about half of whose donors lie outside that fit. That is a first sign that the size of
+the fit matters: the graded fits use 498 to 765 facts, where the post used "fewer than 5,000".
+
+## After the cold read (1 Dec 2026, before any graded swap)
+
+A fresh Opus agent read the registration cold (`lab/ledger/checks/2026-12-01-k8-registration-opus-check.md`). Its
+verdict was no blocker: every rule was fixed before the values it reads, the rule was applied as written, and the pair
+stage does what the post's method says. It raised three points to settle before paying, and some minor ones. What was
+changed, before any graded swap:
+
+- **A failed pair.** `main()` now saves and charges each pair as it arrives, and saves a failed or timed-out call as an
+  error, charged at its timeout. Every worst case now includes the 90 s of start-up. A full-size fit was timed on real
+  keys (`fit-timing-*.json`): 2.1 to 2.4 s on an H100 for the widest shape. So the 14B pairs' 198 fits take about 8
+  minutes, well inside the 40-minute timeout, and the five pairs stay in one launch.
+- **The swap rule.** A pair is now refused when a form of either answer would be scored as the other's, for instance
+  when one is a prefix of the other at a word's end ("pop" against "pop rock"). Before, only identical forms were
+  refused, so a recipient that gave its own answer could be scored as giving the donor's. A pair is also refused when
+  the donor's answer appears in the recipient's subject, from which the recipient could copy it.
+  - The graded swap counts are unchanged (153 to 228 per pair; `counts3.json`, with the earlier counts kept as
+    `counts3-before-amend.json`), so the rule chooses the same design (`decide3.json`). Some recipients get other
+    donors.
+  - The floors were not run again. They ran under the earlier rule, which changes few of their swaps, and their
+    ceilings clear the needed ones by 10 points or more.
+- **Reading a miss.** Beside the grade, ungraded: the map fit on both sources' training facts at the same layers (1,056
+  to 1,544 facts, against PopQA's 498 to 765), read on the same graded swaps. If a miss comes with this read far above
+  the graded rotated number, the fit's size is the likely cause. Otherwise the miss is the recipe's, in the lab's hands
+  and at the lab's number of facts.
+- **Also recorded** for each pair:
+  - the sha256 of the facts and keys files it read; a facts file other than the fetched one makes the run invalid;
+  - how far each fitted R is from semi-orthogonal (the timing fits were within 0.001 in every entry);
+  - the hits by relation (capital and country hold most of PopQA's recall).
+
+  The Llama download ($0.03) was added to K8's spend record.
+- **Said before the run.** At 153 swaps, a pair's larger control can pass 3% by chance: about one chance in seven if
+  its true rate were 1.5%, and small at the floors' 1%. A faithful recipe could therefore land at "near" through control
+  noise alone.
 
 ## Known differences from the post
 
@@ -214,5 +251,7 @@ A cap of $25 for all of K8 (fetch, smoke, floors and the graded run; $20 until 1
 because no L40S came in 15 minutes), and every launch is checked against it at its worst case (its timeout, at the
 dearer GPU). Spent by 1 Dec, 15:20 UTC: $1.82 (two fetches, a smoke, three extracts, the floors, their breakdown and
 the counts). Expected for mend 3 and the graded run: about $5 to $9 (the fetch and counts a few cents, the extracts
-about $1, the floors $2 to $3, the five pairs $2 to $4, a smoke under $0.50). Spend goes to the day file (tool k8) and `spend.json` in the results
+about $1, the floors $2 to $3, the five pairs $2 to $4, a smoke under $0.50). By the amendment after the cold read:
+$4.86 (mend 3's fetch, extracts, floors, counts and smoke; the fit timing; the Llama download), with the graded run
+still to come. Spend goes to the day file (tool k8) and `spend.json` in the results
 folder.

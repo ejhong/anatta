@@ -119,3 +119,4 @@ cost:
   cores: 4
   mem_gib: 32
   timeout_s: {fetch: 900, extract: 1800, floor: 1800, pair: 2400}
+  fit_timing_n: 765   # the most training facts any pair fits on (counts3.json), for fit_timing (after the cold read, 1 Dec)

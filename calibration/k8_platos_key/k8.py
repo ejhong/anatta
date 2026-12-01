@@ -163,15 +163,25 @@ def build_popqa_facts(rows: list[dict], *, templates: dict[str, str], min_answer
     return facts
 
 
-def distinct_answers(f: dict, g: dict) -> bool:
-    """Two facts' answers differ: different answer ids (for CounterFact, the answer itself) and no accepted form in
-    common, case and one leading article ignored."""
+def distinct_answers(f: dict, g: dict, *, min_len: int = 2) -> bool:
+    """Two facts' answers differ: different answer ids (for CounterFact, the answer itself), and no accepted form of
+    either fact would be scored as the other's answer by matches_any (same form, or one form a word-boundary prefix of
+    the other: "pop" against "pop rock"). Before the cold read of 1 Dec 2026 only identical forms were refused, so a
+    recipient that gave its own answer could be scored as giving the donor's."""
     if _answer_id(f) == _answer_id(g):
         return False
+    fa, ga = _answers(f), _answers(g)
+    return not (any(matches_any(a, ga, min_len=min_len) for a in fa)
+                or any(matches_any(a, fa, min_len=min_len) for a in ga))
 
-    def norm(xs):
-        return {_strip_article(x).lower() for x in xs}
-    return not (norm(_answers(f)) & norm(_answers(g)))
+
+def forms_in_text(forms: list[str], text: str) -> bool:
+    """True when one of the forms appears in the text as whole words, any case."""
+    for a in forms:
+        a = a.strip()
+        if a and re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", text, re.IGNORECASE):
+            return True
+    return False
 
 
 def split_of(subject: str, fractions: dict[str, float]) -> str:
@@ -195,8 +205,9 @@ def subject_last_index(prefix_ids: list[int], prompt_ids: list[int]) -> int | No
 
 def make_swaps(facts: list[dict], ids: list[int], *, seed: int, n_max: int | None) -> list[tuple[int, int]]:
     """Swap pairs (recipient fact, donor fact) among `ids`: the same relation, different answers. Each recipient fact
-    gets one donor, drawn with a seeded generator, among facts whose answers differ (distinct_answers); recipients
-    without a possible donor are left out. At most n_max pairs (a seeded sample) when n_max is set. A pair asks: with the donor subject's key in place of the recipient
+    gets one donor, drawn with a seeded generator, among facts whose answers differ (distinct_answers) and whose
+    answer does not appear in the recipient's subject (a recipient could copy it from its own prompt; added after the
+    cold read of 1 Dec 2026); recipients without a possible donor are left out. At most n_max pairs (a seeded sample) when n_max is set. A pair asks: with the donor subject's key in place of the recipient
     subject's, does the recipient model give the donor fact's answer?"""
     by_rel: dict[str, list[int]] = defaultdict(list)
     for i in sorted(ids):
@@ -206,7 +217,8 @@ def make_swaps(facts: list[dict], ids: list[int], *, seed: int, n_max: int | Non
     for rel in sorted(by_rel):
         members = by_rel[rel]
         for r in members:
-            options = [d for d in members if distinct_answers(facts[r], facts[d])]
+            options = [d for d in members if distinct_answers(facts[r], facts[d])
+                       and not forms_in_text(_answers(facts[d]), facts[r].get("subject", ""))]
             if options:
                 pairs.append((r, rng.choice(options)))
     if n_max is not None and len(pairs) > n_max:
@@ -219,11 +231,7 @@ def answer_in_subject(fact: dict) -> bool:
     recipient can then read its own answer off the subject's other tokens whatever key is written at the last one, so
     the swap cannot show what the key carries. Mend 2 (1 Dec 2026) leaves such facts out of every fit, validation and
     test. Since mend 3, any accepted form of the answer counts."""
-    for a in _answers(fact):
-        a = a.strip()
-        if a and re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", fact["subject"], re.IGNORECASE):
-            return True
-    return False
+    return forms_in_text(_answers(fact), fact["subject"])
 
 
 def subject_tokens(fact: dict, count) -> int:
@@ -282,12 +290,23 @@ def random_map(m: dict, seed: int) -> dict:
 
 
 def shuffled_map(xa: "torch.Tensor", xb: "torch.Tensor", seed: int) -> dict:
-    """Control: the same fit with the donor's rows shuffled, so that no row pairs a subject with itself."""
+    """Control: the same fit with the donor's rows shuffled (a seeded random permutation, so about one row is
+    expected to keep its own subject; immaterial at hundreds of rows)."""
     import torch
 
     g = torch.Generator().manual_seed(seed)
     perm = torch.randperm(xa.shape[0], generator=g)
     return fit_map(xa[perm.to(xa.device)], xb)
+
+
+def orth_error(rot: "torch.Tensor") -> float:
+    """How far a fitted R is from semi-orthogonal: the largest entry of |R R^T - I| (R of shape dB x dA with dB <= dA)
+    or of |R^T R - I| (dB > dA). An inaccurate GPU SVD on a large matrix would show here."""
+    import torch
+
+    r = rot.float()
+    g = r @ r.T if r.shape[0] <= r.shape[1] else r.T @ r
+    return float((g - torch.eye(g.shape[0], device=g.device)).abs().max())
 
 
 def mutual_knn(xa: "torch.Tensor", xb: "torch.Tensor", k: int) -> float:

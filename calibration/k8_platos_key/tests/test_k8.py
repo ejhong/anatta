@@ -306,3 +306,35 @@ def test_usable_ceilings_and_the_design_rule():
     assert got["why"]["popqa/short"] == {"pairs_short_of_swaps": [], "models_short_of_ceiling": ["m1"]}
     assert K.choose_design(order, swaps, ceil, {"m1": 99.0, "m2": 0.0}, 150)["design"] is None
 
+
+
+# ------------------------------------------------------------------- after the cold read of 1 Dec (invented data)
+
+
+def test_distinct_answers_refuses_a_form_that_would_score_as_the_other():
+    def f(aid, *forms):
+        return {"answer": forms[0], "answer_id": aid, "answers": list(forms)}
+    assert not K.distinct_answers(f("Q1", "Zorvian"), f("Q2", "Zorvian rock"))  # a prefix at a word's end
+    assert not K.distinct_answers(f("Q2", "Zorvian rock"), f("Q1", "Zorvian"))  # either way round
+    assert not K.distinct_answers(f("Q1", "Kel"), f("Q2", "Kel-Mar"))
+    assert not K.distinct_answers(f("Q1", "Kel"), f("Q2", "Kel's Landing"))
+    assert not K.distinct_answers(f("Q1", "Ostra", "OS"), f("Q2", "Vellin", "os vellin"))  # through an alias
+    assert K.distinct_answers(f("Q1", "Zorvian"), f("Q2", "Zorvianic"))  # not at a word's end
+    assert K.distinct_answers(f("Q1", "Kelmar"), f("Q2", "Ostravia"))
+
+
+def test_swaps_skip_a_donor_whose_answer_is_in_the_recipient_subject():
+    facts = [{"id": 0, "relation": "R", "subject": "Ostravia Grand Hotel", "answer": "Kelmar", "answers": ["Kelmar"]},
+             {"id": 1, "relation": "R", "subject": "Vellin", "answer": "Ostravia", "answers": ["Ostravia"]},
+             {"id": 2, "relation": "R", "subject": "Dunmoor", "answer": "Zorvia", "answers": ["Zorvia"]}]
+    swaps = K.make_swaps(facts, [0, 1, 2], seed=4, n_max=None)
+    assert (0, 1) not in swaps and any(r == 0 for r, _ in swaps)
+
+
+def test_orth_error_of_a_fitted_map_is_small():
+    torch = pytest.importorskip("torch")
+    g = torch.Generator().manual_seed(0)
+    for da, db in ((8, 6), (6, 8), (7, 7)):
+        m = K.fit_map(torch.randn(50, da, generator=g), torch.randn(50, db, generator=g))
+        assert m["R"].shape == (db, da) and K.orth_error(m["R"]) < 1e-4
+    assert K.orth_error(2 * torch.eye(3)) == pytest.approx(3.0)

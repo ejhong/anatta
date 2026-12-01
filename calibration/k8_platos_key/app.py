@@ -23,7 +23,9 @@ Stages (Modal functions, app anatta-calib-k8), as of mend 3:
            donor subject (self-swap), a random rotation, a rotation fit on shuffled pairs, and a no-op (the recipient's
            own key written back: the validity check); beside them, ungraded: the rotation at the layers mutual k-NN
            picks, a map fit on half the training facts, the graded reads by source, and the same five reads under the
-           other length rule.
+           other length rule; since the cold read of 1 Dec, also a map fit on the other source's training facts (for
+           PopQA, both sources: more facts) read on the same graded swaps, the hits by relation, how far each fitted R
+           is from semi-orthogonal, and the sha256 of the facts and keys files it read.
 Then, on the laptop: the design rule (k8.choose_design, from the counts and the floors), the grade (k8.grade_pair,
 k8.grade_all) and the card (results/cards/k8.json; numbers only). The first floors (before mend 2), their breakdown and
 mend 2's counts ran from this file as it stood in commit d45b105; their results are kept (floor-*.json,
@@ -40,6 +42,7 @@ Usage, from the repo root, with the Modal CLI's venv (anatta is not installed th
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::floors3
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::counts
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::decide
+  PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::fit_timing
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::smoke_pair
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::main
   PYTHONPATH=src ~/prj/matlab/.venv/bin/modal run calibration/k8_platos_key/app.py::card
@@ -563,6 +566,9 @@ def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, 
     res = {n: pct(h) for n, h in hits.items()}
     src = [_source(facts[r]) for r, _ in test_swaps]
     by_source = {s: {n: pct([h for h, x in zip(hits[n], src) if x == s]) for n in hits} for s in sorted(set(src))}
+    rel = [facts[r]["relation"] for r, _ in test_swaps]
+    by_relation = {x: {n: pct([h for h, y in zip(hits[n], rel) if y == x]) for n in ("rotated", "self_swap")}
+                   for x in sorted(set(rel))}
     # ungraded, beside the grade: the layers mutual k-NN picks; a map fit on a seeded half of the training facts; the
     # same five reads under the other length rule
     donors = [d for _, d in test_swaps]
@@ -573,8 +579,24 @@ def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, 
     half = torch.tensor(sorted(random.Random(fc["seed"] + 500).sample(range(len(train)), len(train) // 2)),
                         device=xa.device)
     res["half_train_rotated"] = pct(run(test_swaps, lb, K.apply_map(K.fit_map(xa[half], xb[half]), zd)))
+    # after the cold read (1 Dec): the same layers, the map fit on the other source's training facts (for PopQA, both
+    # sources, so more facts; for both sources, PopQA's alone), read on the same graded swaps; ungraded
+    alt_source = "pooled" if design["source"] == "popqa" else "popqa"
+    alt_kept = _kept(facts, [i for i in sel["both"] if alt_source == "pooled" or _source(facts[i]) == alt_source])
+    alt_train = [i for i in alt_kept if K.split_of(facts[i]["subject"], fc["split"]) == "train"]
+    if len(alt_train) > fc["n_train_max"]:
+        alt_train = sorted(random.Random(fc["seed"]).sample(alt_train, fc["n_train_max"]))
+    m_alt = K.fit_map(keys(kd, row_d, alt_train, la), keys(kr, row_r, alt_train, lb))
+    res["alt_fit_rotated"] = pct(run(test_swaps, lb, K.apply_map(m_alt, zd)))
     res_other = {n: pct(h) for n, h in five(other_swaps).items()} if other_swaps else {}
-    return {"donor": donor, "recipient": recipient, "tag": tag, "design": design,
+    inputs = {"facts_sha256": hashlib.sha256(Path(f"{OUT}/data/{CFG['facts']['file']}").read_bytes()).hexdigest(),
+              "keys_sha256": {k: hashlib.sha256(Path(f"{OUT}/{tag}/keys/{k}.pt").read_bytes()).hexdigest()
+                              for k in sorted({donor, recipient})},
+              "revs": {k: CFG["models"][k]["rev"] for k in sorted({donor, recipient})}}
+    return {"donor": donor, "recipient": recipient, "tag": tag, "design": design, "inputs": inputs,
+            "alt_fit": {"source": alt_source, "train": len(alt_train), "scale": m_alt["s"],
+                        "orth_error": K.orth_error(m_alt["R"])},
+            "orth_error": K.orth_error(m["R"]), "test_by_relation": by_relation,
             "both": len(sel["both"]), "pool": len(sel["pool"]), "kept": len(sel["kept"]), "train": len(train),
             "val_facts": len(val), "test_all_facts": len(sel["test_all"]), "test_short_facts": len(sel["test_short"]),
             "test_facts": len(sel["test"]), "val_swaps": len(val_swaps), "test_swaps": len(test_swaps),
@@ -583,6 +605,38 @@ def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, 
             "depth_mknn": [best_mk["la"] / kd["n_layers"], best_mk["lb"] / kr["n_layers"]],
             "scale": m["s"], "test": res, "test_by_source": by_source, "test_other": res_other, "table": table,
             "versions": _versions(), "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
+
+
+@app.function(gpu=CFG["cost"]["gpu"], cpu=4.0, memory=32768, volumes={RV: runs_vol}, timeout=TIMEOUT["fetch"])
+def fit_time(donor: str, recipient: str, tag: str, n: int, layer_pairs: list[list[int]], repeats: int = 3) -> dict:
+    """How long one fit takes at full size (after the cold read of 1 Dec): the real keys of n facts both models recall
+    (the first n by id; any split, as only time and accuracy are read), at the given (donor, recipient) layers, each fit
+    timed `repeats` times after a warm-up, with how far each R is from semi-orthogonal. No swap, no model run."""
+    import torch
+
+    t0 = time.time()
+    runs_vol.reload()
+    kd = torch.load(f"{OUT}/{tag}/keys/{donor}.pt", mmap=True)
+    kr = torch.load(f"{OUT}/{tag}/keys/{recipient}.pt", mmap=True)
+    row_d = {i: j for j, i in enumerate(kd["ids"])}
+    row_r = {i: j for j, i in enumerate(kr["ids"])}
+    common = sorted(set(row_d) & set(row_r))[:n]
+    out = []
+    for la, lb in layer_pairs:
+        xa = kd["keys"][la][[row_d[i] for i in common]].to("cuda", torch.float32)
+        xb = kr["keys"][lb][[row_r[i] for i in common]].to("cuda", torch.float32)
+        K.fit_map(xa, xb)
+        torch.cuda.synchronize()
+        times, errs = [], []
+        for _ in range(repeats):
+            t = time.time()
+            m = K.fit_map(xa, xb)
+            torch.cuda.synchronize()
+            times.append(time.time() - t)
+            errs.append(K.orth_error(m["R"]))
+        out.append({"la": la, "lb": lb, "shape": list(m["R"].shape), "seconds": times, "orth_error": errs})
+    return {"donor": donor, "recipient": recipient, "n": len(common), "fits": out, "versions": _versions(),
+            "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
 
 
 # ------------------------------------------------------------------------------------------------ on the laptop
@@ -604,6 +658,12 @@ def _rate(gpu: str | None) -> float:
 
 def _worst_rate() -> float:
     return max(_rate(g) for g in GPUS)
+
+
+def _worst(calls: int, timeout_s: float) -> float:
+    """A launch's worst case: every call runs to its timeout, plus the 90 s of start-up _charge adds, at the dearer
+    GPU (since the cold read of 1 Dec the start-up is included)."""
+    return calls * (timeout_s + 90.0) / 3600.0 * _worst_rate()
 
 
 def _gpu_key(device: str | None) -> str | None:
@@ -677,7 +737,7 @@ def floors3():
     facts.tag), then the self-swap, a key that carries nothing and the no-op at each grid layer, split into the design
     rule's cells (floor). Saved as extract3-*.json and floor3-*.json beside the first floors. Never graded."""
     models = _models()
-    _check(len(models) * (TIMEOUT["extract"] + TIMEOUT["floor"]) / 3600 * _worst_rate(), "floors3")
+    _check(_worst(len(models), TIMEOUT["extract"]) + _worst(len(models), TIMEOUT["floor"]), "floors3")
     for e in extract.starmap([(m, TAG) for m in models]):
         _charge(e["seconds"], e["gpu"], f"extract3-{e['model']}")
         _save(f"extract3-{e['model']}.json", e)
@@ -709,6 +769,23 @@ def counts():
           {r: f"{a}/{n}" for r, (a, n) in c["answer_in_subject_by_relation"].items() if a})
     for key, pairs in c["designs"].items():
         print(f"  {key}: graded test swaps " + ", ".join(f"{p} {v['test_swaps']}" for p, v in pairs.items()))
+    print(f"K8 so far ${_spent():.2f}")
+
+
+@app.local_entrypoint()
+def fit_timing():
+    """Time a full-size fit for the widest pair before the graded run (after the cold read of 1 Dec): 14B and 7B both
+    ways, at the most training facts any pair uses (config cost.fit_timing_n), three layer pairs each. Saved as
+    fit-timing.json."""
+    _check(_worst(2, TIMEOUT["fetch"]), "fit_timing")
+    n = CFG["cost"]["fit_timing_n"]
+    for d, r, lp in (("qwen14b", "qwen7b", [[15, 9], [3, 3], [33, 19]]), ("qwen7b", "qwen14b", [[9, 15], [3, 3], [19, 33]])):
+        t = fit_time.remote(d, r, TAG, n, lp)
+        _charge(t["seconds"], t["gpu"], f"fit-timing-{d}-{r}")
+        _save(f"fit-timing-{d}-{r}.json", t)
+        for f in t["fits"]:
+            print(f"{d} -> {r} at {f['la']}->{f['lb']} {f['shape']}: {', '.join(f'{x:.2f}' for x in f['seconds'])} s; "
+                  f"orth error {max(f['orth_error']):.2e} ({t['gpu']})")
     print(f"K8 so far ${_spent():.2f}")
 
 
@@ -745,7 +822,7 @@ def smoke_pair():
     """Read as nothing: the pair stage end to end on Qwen2.5-1.5B mapped to itself (a 2 x 2 grid; 64 validation swaps;
     the final reads on 128 training-split swaps, so that no test swap is seen), from mend 3's keys, under the chosen
     design (or pooled at every length while none is chosen)."""
-    _check(TIMEOUT["pair"] / 3600 * _worst_rate(), "smoke_pair")
+    _check(_worst(1, TIMEOUT["pair"]), "smoke_pair")
     design = CFG["design"]["chosen"] or {"source": "pooled", "lengths": "all"}
     p = pair.remote("qwen1.5b", "qwen1.5b", TAG, [5, 9], [5, 9], 64, 128, "train", design)
     _charge(p["seconds"], p["gpu"], "smoke-pair3")
@@ -761,11 +838,20 @@ def main():
     """The graded run: the five pairs from mend 3's keys under the chosen design, then the card."""
     if not CFG["design"]["chosen"]:
         raise SystemExit("no design chosen (config design.chosen): run decide and register first")
-    _check(len(CFG["pairs"]) * TIMEOUT["pair"] / 3600 * _worst_rate(), "main")
-    for p in pair.starmap([(p["donor"], p["recipient"], TAG) for p in CFG["pairs"]]):
-        _charge(p["seconds"], p["gpu"], f"pair-{p['donor']}-{p['recipient']}")
-        _save(f"pair-{p['donor']}-{p['recipient']}.json", p)
-        print(f"{p['donor']} -> {p['recipient']}: done ({p['seconds']:.0f} s)")
+    todo = [(t["donor"], t["recipient"]) for t in CFG["pairs"]]
+    _check(_worst(len(todo), TIMEOUT["pair"]), "main")
+    # since the cold read of 1 Dec: each result is saved and charged as it arrives, and a failed or timed-out call is
+    # saved as an error and charged at its timeout on the dearer GPU, so that one failure loses neither the others'
+    # results nor their cost
+    for (d, r), p in zip(todo, pair.starmap([(d, r, TAG) for d, r in todo], return_exceptions=True)):
+        if isinstance(p, BaseException):
+            usd = _charge(TIMEOUT["pair"], max(GPUS, key=_rate), f"pair-{d}-{r}-failed")
+            _save(f"pair-{d}-{r}-error.json", {"donor": d, "recipient": r, "error": repr(p)[:2000]})
+            print(f"{d} -> {r}: FAILED ({repr(p)[:300]}); charged ${usd:.2f}")
+            continue
+        _charge(p["seconds"], p["gpu"], f"pair-{d}-{r}")
+        _save(f"pair-{d}-{r}.json", p)
+        print(f"{d} -> {r}: done ({p['seconds']:.0f} s)")
     _card()
     print(f"K8 spent ${_spent():.2f}")
 
@@ -779,6 +865,8 @@ def card():
 def _card() -> None:
     grades, rows = {}, {}
     noop_ok = True
+    fetch_s = json.loads((RESULTS / "fetch3.json").read_text()) if (RESULTS / "fetch3.json").exists() else {}
+    inputs_ok = True
     for t in CFG["pairs"]:
         name = f"{t['donor']}->{t['recipient']}"
         f = RESULTS / f"pair-{t['donor']}-{t['recipient']}.json"
@@ -788,10 +876,13 @@ def _card() -> None:
         r = {k: v["pct"] for k, v in p["test"].items()}
         noop = p["test"]["noop"]["pct"] / 100.0
         noop_ok &= noop >= CFG["noop_min"]
+        inputs_ok &= p.get("inputs", {}).get("facts_sha256") == fetch_s.get("facts_sha256")
         grades[name] = K.grade_pair(r, t, CFG["bands"])
         rows[name] = {"target": {"rotated": t["rotated"], "self_swap": t["self_swap"]}, "design": p["design"],
                       "test": p["test"], "test_by_source_ungraded": p["test_by_source"],
-                      "test_other_ungraded": p["test_other"], "best": p["best"], "best_mknn": p["best_mknn"],
+                      "test_other_ungraded": p["test_other"], "test_by_relation_ungraded": p["test_by_relation"],
+                      "alt_fit_ungraded": {**p["alt_fit"], "rotated": p["test"]["alt_fit_rotated"]},
+                      "orth_error": p["orth_error"], "inputs": p["inputs"], "best": p["best"], "best_mknn": p["best_mknn"],
                       "depth_best": p["depth_best"], "depth_mknn": p["depth_mknn"], "scale": p["scale"],
                       "counts": {k: p[k] for k in ("both", "pool", "kept", "train", "val_facts", "test_all_facts",
                                                    "test_short_facts", "test_facts", "val_swaps", "test_swaps",
@@ -799,8 +890,10 @@ def _card() -> None:
     verdict = K.grade_all(grades, n_pairs=CFG["decision"]["n_pairs"], min_match=CFG["decision"]["min_match"])
     if not noop_ok:
         verdict = {"outcome": "invalid", "counts": verdict["counts"]}
+    if not inputs_ok:
+        verdict = {"outcome": "invalid", "counts": verdict["counts"],
+                   "why": "a pair read a facts file whose sha256 is not the fetched one (fetch3.json)"}
     verdict["reading"] = CFG["decision"]["meaning"].get(verdict["outcome"], "incomplete: a pair is missing")
-    fetch_s = json.loads((RESULTS / "fetch3.json").read_text()) if (RESULTS / "fetch3.json").exists() else {}
     out = {"check": CFG["check"], "name": CFG["name"], "claim": CFG["claim"], "source": CFG["source"],
            "models": CFG["models"],
            "data": {"counterfact": {"url": CFG["data"]["url"], **fetch_s.get("counterfact", {})},
