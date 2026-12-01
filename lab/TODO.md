@@ -5,7 +5,7 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (1 Dec): THE SHARED-MAP LINE HAS EUGENE'S GO; ITS FIRST STEP, CALIBRATION K8, IS GRADED NEAR; THE NEXT STEP WAITS FOR EUGENE'S WORD
+## Now (1 Dec, night): THE SHARED-MAP LINE HAS EUGENE'S GO; K8 IS NEAR; K8-KINDS READS NONE (THE MAP CARRIES ONLY THE KINDS IT WAS FIT ON); WHAT NEXT WAITS FOR EUGENE'S WORD
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 
@@ -26,15 +26,20 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    ceilings match the post's, the rotation keeps 0.44 to 0.55 against 0.60 to 0.69, places carry and people and works
    hardly do. The map may be used within its scope (these layers, PopQA, base Qwen2.5) with the offsets carried; each
    new scope needs its own floors. K8 cost $7.65.
-3. **K8-kinds (Eugene's yes, 1 Dec evening: "yes go ahead"): registered** (ledger, 19:27 UTC;
-   `calibration/k8_kinds/`). Does K8's map carry people and works when the kinds are weighted alike in its fit, or
-   when a kind was never in its fit? Read on K8's keys at K8's layers, with controls by kind and the span share beside.
-   Next: the smoke, one Opus cold read, the run (expected about $1 to $1.5, cap $5). Steps 1 and 2 ask about the self
-   and goodness, not places.
-4. **Then** 0b (Llama-3.1-8B into Qwen2.5-7B; the model is on the volume; its own floors), the 2 Nov months gate with
-   the new map, step 1 (chat models) and step 2 (the spectrum). Each is priced and put to Eugene before it is paid
-   for. For the next calibration's code (from K8's grade check): label each result by its own record, and no silent
-   pass when a record is missing.
+3. **K8-kinds (Eugene's yes, 1 Dec evening: "yes go ahead"). Done (1 Dec): none.** Registered (19:27 UTC), amended
+   after the smoke (19:44) and after one Opus cold read (20:23), run on K8's GPU types (ledger, 20:43 UTC; card
+   `results/cards/k8-kinds.json`; valid to the hit). On people and works the map keeps 0.23 to 0.30 of the models' own
+   share, weighted alike or not (line 0.40); a map fitted without a kind keeps 0.04 to 0.16 of it, and centring does
+   not help; places 0.49 to 0.75. Cost $1.50.
+4. **Waiting for Eugene's word: what next for the map line.** Steps 1 and 2 as designed (fit on neutral facts, read the
+   self, values and other kinds) cannot be read with this map, and 0c (the months) asks the same of a kind outside the
+   fit. Recommended to Eugene (1 Dec, in the report after the ledger entry of 20:43 UTC): one last check of the tool, about $2, from K8's stored keys
+   (nothing downloaded or trained): does the map carry people and works when its fit holds many more of them (K8's
+   stored CounterFact facts)? A yes means the tool can be mended with data and the thread's design is rethought; a
+   no closes the map line, with the finding on the site. Even a yes leaves the self unreadable as planned (one
+   subject, not a kind with hundreds of facts). 0b (Llama-3.1-8B into Qwen2.5-7B) would calibrate places across
+   makers only. Nothing paid without Eugene's word. For the next calibration's code (from K8's grade check): label
+   each result by its own record, and no silent pass when a record is missing (done in K8-kinds).
 
 ## Before it: THE DOCUMENTS LINE IS PAUSED AT EUGENE'S WORD (25 Nov, 13:06 UTC); EUGENE IS THINKING; NOTHING IS RUNNING OR APPROVED
 

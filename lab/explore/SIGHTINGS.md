@@ -2135,3 +2135,12 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
 - **Limits:** one family, one source of facts with the lab's templates, 153 to 228 swaps per pair; near sits about one standard error from pass and from fail.
 - **Next:** the map may be used within its scope, carrying the offsets (ledger, 18:01 UTC). Proposed, not paid: a registered check of whether a relation-balanced fit carries people and works, then 0b with its own floors.
 - `results/cards/k8.json`; `calib/k8/pair-*.json`; $7.65 in all ($2.44 the graded run).
+
+## 1 Dec 2026: K8-kinds, does K8's map carry people and works? (a registered check of the instrument, not a sighting): none
+
+- **Asked:** does K8's map (five Qwen2.5 base pairs, PopQA, K8's layers) carry people and works when the kinds are weighted alike in its fit, or when a kind was left out of its fit? Rules fixed and pushed before any pair was read; one Opus cold read before the run, its five points taken.
+- **Seen:** none. Retention on people and works 0.23 to 0.29 (natural fit), 0.23 to 0.30 (balanced), 0.04 to 0.16 (held out), against the line of 0.40; controls 1.7 to 2.0%. Valid to the hit: every anchor gave exactly K8's rotated and self-swap hits.
+- **Beside it:** balancing helped nothing (58 against 55 discordant hits) and cost places nothing (0.49 to 0.75 either way); the kind in the fit helped (138 against 15, p ≈ 4e−26); centring a held-out fit on the kind's own facts did not (19 against 10), so the failure is the rotation's; places held out 0.04 to 0.17. Span account "supports", weakly (shares 0.51 to 0.74 against places' 0.68 to 0.84; hits above misses by 0.01 to 0.04). People alone unreadable (few in the pairs into 1.5B; controls about 5%).
+- **Limits:** one family, one fact set with the lab's templates, K8's layers, 100 to 300 people and works facts per fit; the five pairs share facts.
+- **Next:** put to Eugene. Steps 1 and 2 as designed (fit on neutral facts, read other kinds) cannot be read with this map; 0b, 0c, 1 and 2 wait for Eugene's word.
+- `results/cards/k8-kinds.json`; `calib/k8-kinds/pair-*.json`; $1.50 in all ($1.16 the run).
