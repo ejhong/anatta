@@ -1,0 +1,168 @@
+# K8-more: does K8's map carry people and works when its fit holds every fact both models recall in K8's stored keys,
+# not PopQA's alone? The last registered check of K8's instrument (Eugene's "Go ahead", 1 Dec 2026, to the check
+# recommended after K8-kinds read none). Every setting, line and rule here is fixed before any read of the check;
+# README.md explains each; k8more.py and app.py read them. Claude (Opus 5.5), 1 Dec 2026.
+
+check: K8-more
+name: "Does the shared map carry people and works with every stored fact in its fit?"
+question: >-
+  K8-kinds found that K8's map (a closed-form rotation and one scale between two models' hidden states at a fact's
+  subject, Plato's Key in the lab's hands) carries places but not people and works, even with the kinds weighted
+  alike, and almost nothing of a kind left out of its fit. Its fits held PopQA's facts only, fewer than the models have
+  dimensions, so the facts fix the rotation only along their span. Does a fit that also holds every other fact both
+  models recall in K8's stored keys (CounterFact's, and PopQA's that K8-kinds set aside), 3.0 to 3.8 times as many
+  facts, carry people and works?
+
+base:  # graded and frozen: read, never edited; app.py checks the facts, keys and swaps it reads against these
+  k8_config: calibration/k8_platos_key/config.yaml
+  k8_config_sha256: 1c4d3ca893b6ea29758d96189da9e564c9699f43d3a1613df72b3afe71afcc22
+  k8_code_sha256:
+    k8.py: de445a4709d94c3fcab65ad939ae385423a518df187768e4dca5d91bbd1f7a66
+    app.py: a4fc7ef4ab1f01447e40f4c787c2de08eaa1d56c60e6ec5565c7d897210257e4
+  kinds_config: calibration/k8_kinds/config.yaml
+  kinds_config_sha256: 16718f82ee26f96b810f08782818210ec780ec6c431117cac8257bb74efbfb6f
+  kinds_code_sha256:
+    kinds.py: 1959f828010b7f70bba048f0404e33e887c3ef0e859b4a9a9f153b095d58b692
+    app.py: 382da90740f6c940a99d19049dd427574f016260179bb38a089aedc5ec36ea68
+  kinds_card: results/cards/k8-kinds.json
+  kinds_card_sha256: 8c6d9232626b481fbb52365429d59d20b763b9e8850abf160b5c0f1baabc9d44
+  facts_sha256: 893a92186b1effe9196e0a70faf80cd9bc42c70bd9e7135f79af0b0353b4ab4e   # /runs/k8/data/facts3.json
+  keys_sha256:  # /runs/k8/mend3/keys/<model>.pt, as K8's card records them
+    qwen1.5b: e433cb5d9d72f450aa488ff29670a6fdb25712f4cb714f552afc71ece281b0f9
+    qwen7b: 6cdc2fe26202d0f694bdc1ef7d38fea940cba0e1ee1ca4f352a4ca4a55e7c355
+    qwen14b: b6f5a5856decdd1ee9e3c3a7c3af31be84cb7772e59792593386b77661ba71e4
+
+pairs:
+  # K8's five pairs at K8's graded layers, each on the GPU type K8 and K8-kinds ran it on ('H100!': never an H200).
+  # K8-kinds' record of the same pair (its pair files): the number of swaps, the sha256 of the swap list
+  # (k8more.swaps_sha256 of (recipient, donor, fold) in K8-kinds' order), and its natural fit's and self-swap's hits on
+  # all of them, which the plain fit here must give back (the anchor).
+  - {donor: qwen7b, recipient: qwen1.5b, la: 11, lb: 9, gpu: L40S, swaps: 642,
+     swaps_sha256: c982dfca1732ba67343d95d701255fc72516d2c3afdf9871eff00c78d3256729,
+     kinds_natural: [166, 642], kinds_self_swap: [345, 642]}
+  - {donor: qwen1.5b, recipient: qwen7b, la: 9, lb: 11, gpu: L40S, swaps: 642,
+     swaps_sha256: c982dfca1732ba67343d95d701255fc72516d2c3afdf9871eff00c78d3256729,
+     kinds_natural: [237, 642], kinds_self_swap: [374, 642]}
+  - {donor: qwen14b, recipient: qwen7b, la: 33, lb: 9, gpu: L40S, swaps: 982,
+     swaps_sha256: cbcd4790f94296fe3ca4afe39783eca2566f618ecf5ec2a3f8b99827fb510575,
+     kinds_natural: [300, 982], kinds_self_swap: [614, 982]}
+  - {donor: qwen7b, recipient: qwen14b, la: 13, lb: 15, gpu: L40S, swaps: 982,
+     swaps_sha256: cbcd4790f94296fe3ca4afe39783eca2566f618ecf5ec2a3f8b99827fb510575,
+     kinds_natural: [346, 982], kinds_self_swap: [645, 982]}
+  - {donor: qwen14b, recipient: qwen1.5b, la: 21, lb: 13, gpu: "H100!", swaps: 661,
+     swaps_sha256: 1452d0bb4025bee2b54ce2e32d1e86f59ad401a2f52e4af7f5d696c914e756a7,
+     kinds_natural: [147, 661], kinds_self_swap: [328, 661]}
+
+kinds: from_kinds_config   # PopQA's relations take K8-kinds' kinds (its config 'kinds'), unchanged
+cf_kinds:  # CounterFact's relations in K8's facts, by what the subject is; descriptive only (what the bigger fit adds)
+  people: [P27, P103, P106, P108, P19, P20, P937, P1412, P101, P136]   # citizenship, native language, occupation,
+                                                                       # employer, birth and death place, work
+                                                                       # location, languages, field, genre (musicians)
+  places: [P36, P17, P131, P276, P190, P37]                            # capital, country, located in, location,
+                                                                       # twinned with, official language
+  works: [P364, P407]                                                  # original language of a film or show, of a work
+  other: [P176, P159, P127, P138, P740, P495]                          # manufacturer, headquarters, owner, named after,
+                                                                       # formed in; country of origin (works, products,
+                                                                       # brands and foods alike: not split)
+
+facts:
+  # The swaps are K8-kinds' (kinds.build_sets on K8's selection, unchanged: five folds by subject, swaps within each
+  # fold, K8's validation split set aside), checked by their sha256 against K8-kinds' record before any read.
+  # The bigger fit (k8more.build_more), per fold f: the natural fit's facts (the other folds' facts), plus every other
+  # fact both models recall in K8's stored keys (CounterFact's, and PopQA's that K8-kinds set aside: K8's validation
+  # split and those with an answer inside the subject), less any whose subject, case and spacing aside, is the subject
+  # of a fact in fold f (every swap read in fold f is made among those). k8more.more_faults must find no swap whose
+  # subject is in the fit it is read under (a run stops if it finds one).
+  normalise: "casefold, and runs of spacing as one space"
+
+fits:  # at K8's graded layers for the pair, from K8's stored keys, by k8.fit_map
+  more: "k8.fit_map on the bigger fit's facts (the natural fit's and every other stored fact both models recall)"
+described:  # read and shown, never deciding
+  natural: "k8.fit_map on the fold's natural facts (K8-kinds' natural fit): the anchor and the comparison"
+reads: [natural, more, random, random_more, self_swap, noop]
+# self_swap: the recipient's own key for the donor's subject (the ceiling retention divides by). Controls, each with
+# K8's control seed: random (the natural fit's means and scale with a random rotation, k8.random_map) and random_more
+# (the same for the bigger fit). noop: the recipient's own key written back.
+
+validity:  # a miss makes the run invalid: nothing but the status and why is printed (k8more.assess)
+  noop_min: 0.97                 # per pair, on all its swaps (K8's line)
+  swaps: "the pair's swap list has K8-kinds' sha256 and length"
+  anchor_tolerance: {hits: 3, share: 0.01}   # |hits - K8-kinds'| at most max(3, floor(0.01 x swaps)), per pair, for
+                                             # the natural fit's hits and the self-swap's, on all the pair's swaps
+  inputs: "the facts file and both keys files equal base's sha256"
+  gpu: "the record's GPU is of the type the pair is given (K8's)"
+  run_again: >-
+    a pair whose call fails, or whose record fails a check above, is run once more, alone, on its GPU type, after a
+    ledger line (app.py::rerun); its first record or error is kept and listed on the card. If it fails again, the check
+    stops with no reading and goes to Eugene.
+
+rules:  # K8-kinds' rules, unchanged
+  min_self_hits: 30          # a pair's group is readable when its self-swap hits number at least this
+  retention: {match: 0.50, near: 0.40}   # K8's retention lines
+  min_pairs: 4               # of 5
+  chance_max: 5.0            # per fit and group, pooled over the pairs: the fit's own control, percent
+  bootstrap: {n: 2000, seed: 8}
+  better: {min_pairs: 4, min_share: 0.10, alpha: 0.05}   # kinds.better, for the comparison below
+decision:
+  outcome: >-
+    For each fit, on the primary group (people and works: every kind but places), per pair its retention (its hits
+    over the self-swap's on the same swaps): 'chance limited' if its own control, pooled over the pairs, passes 5%;
+    'not read' if fewer than 4 of 5 pairs are readable; 'carries at match' if at least 4 readable pairs reach 0.50;
+    'carries at near' if at least 4 reach 0.40; 'does not carry' if at least 4 fall under 0.40; 'split' otherwise
+    (kinds.outcome).
+  reading: >-
+    mended if the bigger fit carries (at match or near) on the primary group; not_mended if it does not carry;
+    unsettled otherwise (split, not read or chance limited).
+  meaning:
+    mended: >-
+      with every fact both models recall in K8's stored keys in its fit, the map carries people and works: the
+      instrument can be mended with data. The self is one subject, not a kind with hundreds of facts in the fit, so
+      step 2 as designed still cannot read it: the thread's design is rethought and put to Eugene before anything is
+      read through the map
+    not_mended: >-
+      even with every fact both models recall in K8's stored keys in its fit (3.0 to 3.8 times PopQA's alone; people's
+      facts 6 to 8 times, works' about 1.3 times), the map does not carry people and works at K8's layers: the stored data cannot mend it, and step 1's twin and
+      step 2 cannot be read with this instrument. As put to Eugene on 1 Dec, the map line closes, with the finding on
+      the site. Not tried: a fit with many more facts than are stored, other layers, another kind of map
+    unsettled: >-
+      the bigger fit carries people and works in fewer than 4 pairs and fails in fewer than 4, or cannot be read: put
+      to Eugene with the numbers; nothing is read through the map
+    chance limited: >-
+      (an outcome, not a reading) that fit's own control on the group, pooled over the pairs, passes 5%: the fit is
+      not read there
+    invalid: >-
+      a record failed a check (no-op, swaps, anchor, inputs, GPU type): nothing but the status and why is shown; the
+      pair is run again once (validity.run_again)
+    incomplete: >-
+      a pair's record is missing (its call failed): nothing but the status is shown; the pair is run again once
+      (validity.run_again)
+  comparisons:  # read beside the reading, by kinds.better on the primary group
+    more_helps: "more against natural"
+  described: >-
+    Shown, never deciding: works and people apart; places under each fit (does the bigger fit cost places?); every
+    relation; the controls by kind; what the bigger fit adds by kind and source, fold by fold; the share of each donor
+    key's energy in the span of each fit's keys (natural and bigger), with each span's rank against the two models'
+    widths (in the three pairs with Qwen2.5-1.5B the bigger fit is expected to hold more facts than that model has
+    dimensions, 1,536, which fixes the rotation everywhere and not only on the facts' span); the natural fit's
+    agreement with K8-kinds' record, swap by swap.
+  span_prediction: >-
+    Described, never deciding; written after the count and before any swap is read. If the facts fix the rotation only
+    on their span and that is why people and works fail, then (p1) the bigger fit raises people's retention more than
+    works' (its people facts grow 6 to 8 times, its works facts about 1.3 times; people are readable in the two 14B-7B
+    pairs only), and (p2) in the three pairs with Qwen2.5-1.5B, where the bigger fit holds more facts than that model
+    has dimensions, it raises works' retention too. Each is shown as holding or not, pair by pair.
+
+count: {gpu: null}   # a call with no GPU, before registration: each pair's sets, the dose by kind and source, the swap
+                     # lists' sha256 against K8-kinds', and both out-of-sample checks; no swap is read
+smoke: {donor: qwen1.5b, recipient: qwen1.5b, la: 9, lb: 9, swaps: 64, gpu: "H100!"}   # read as nothing: structure,
+                                                                                      # the no-op, the 'H100!' pin
+
+cost:
+  cap_usd: 3.0   # all of K8-more (the count, the smoke and the five pairs); expected about $1
+  gpu: [L40S, H100]   # the function's default only: every call is given its pair's GPU type (pairs.gpu, smoke.gpu)
+  cores: 4
+  mem_gib: 32
+  timeout_s: 900    # K8-kinds' longest pair took 279 s with eleven reads a swap; here six
+  count_timeout_s: 900
+  # the pairs are launched in waves: each wave only the pairs, in order, whose worst cases (the timeout plus 90 s of
+  # start-up, on each pair's GPU type) fit the cap less the spend so far, so the cap holds whatever happens

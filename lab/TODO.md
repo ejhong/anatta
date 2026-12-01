@@ -31,7 +31,13 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    `results/cards/k8-kinds.json`; valid to the hit). On people and works the map keeps 0.23 to 0.30 of the models' own
    share, weighted alike or not (line 0.40); a map fitted without a kind keeps 0.04 to 0.16 of it, and centring does
    not help; places 0.49 to 0.75. Cost $1.50.
-4. **Waiting for Eugene's word: what next for the map line.** Steps 1 and 2 as designed (fit on neutral facts, read the
+4. **K8-more (Eugene's "Go ahead", 1 Dec night, to the recommendation below): registered** (ledger, 23:07 UTC;
+   `calibration/k8_more/`). Does the map carry people and works when its fit holds every fact both models recall in
+   K8's stored keys (3.0 to 3.8 times PopQA's alone)? The count before registration ($0.04) found the added facts
+   mostly products and organisations, not people (people 6 to 8 times, works about 1.3 times). Next: the smoke, one
+   Opus cold read, the run (cap $3, expected about $1). Mended: the thread's design is rethought with Eugene. Not
+   mended: the map line closes. The text that follows is the recommendation as it was put.
+   Steps 1 and 2 as designed (fit on neutral facts, read the
    self, values and other kinds) cannot be read with this map, and 0c (the months) asks the same of a kind outside the
    fit. Recommended to Eugene (1 Dec, in the report after the ledger entry of 20:43 UTC): one last check of the tool, about $2, from K8's stored keys
    (nothing downloaded or trained): does the map carry people and works when its fit holds many more of them (K8's
