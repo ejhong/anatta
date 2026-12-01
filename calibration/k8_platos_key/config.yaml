@@ -90,7 +90,7 @@ floor:
   n_swaps: 1500  # per model and layer, among recalled training-split facts (384 until mend 3; the cells need more)
 
 design:  # mend 3: chosen by the rule from counts3.json and floor3-*.json, before registration; pair() will not run on null
-  chosen: null
+  chosen: {source: popqa, lengths: all}   # by the rule, 1 Dec about 16:24 UTC (decide3.json; README, "Mend 3")
   rule:
     order:  # nearest the post first
       - {source: popqa, lengths: all}

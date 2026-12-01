@@ -168,6 +168,30 @@ Eugene approved PopQA on 1 Dec (about 15:54 UTC). Everything below was committed
 - The chosen design is written into `config.yaml` (design.chosen) and registered before any map is fit. The bands are
   untouched.
 
+**What the rule found** (1 Dec, about 16:24 UTC; results folder: `fetch3.json`, `extract3-*.json`, `floor3-*.json`,
+`counts3.json`, `decide3.json`). PopQA gave 11,010 facts under 15 relations; colour, with 34 rows, has too few
+answers. Each model recalls 975 (1.5B), 1,443 (7B) and 1,982 (14B) of them, and 1,420, 1,876 and 2,119 of
+CounterFact's 9,716.
+
+The floors' self-swap peaks, by cell:
+
+| Model | PopQA, every length | PopQA, short | Both sources, every length | Both, short |
+| --- | --- | --- | --- | --- |
+| Qwen2.5-1.5B | 52.6% (layer 7) | 75.9% | 47.4% | 74.6% |
+| Qwen2.5-7B | 56.3% (layer 9) | 80.7% | 53.3% | 77.6% |
+| Qwen2.5-14B | 61.8% (layer 15) | 80.7% | 57.5% | 78.6% |
+
+The key that carries nothing stayed at or under 1.2% and the no-op at 98.1% or more, at every layer. The graded test
+swaps per pair are 153 to 228 for PopQA at every length, 77 to 121 for PopQA with short subjects, 298 to 432 for both
+sources at every length and 133 to 199 for both with short subjects. The first design, PopQA at every length,
+qualifies. Its maps are fit on 498 to 765 training facts, and its layers are chosen on 77 to 123 validation swaps.
+
+A smoke followed (`smoke-pair3.json`; read as nothing): Qwen2.5-1.5B mapped to itself, on training-split facts only.
+The stage runs end to end. At layers 9 to 9 the fitted map is the identity: scale 1.0, rotated 51.6% against a
+self-swap of 52.3%, both controls 0.8%, the no-op 99.2%. A map fit on half the facts gives 44.5% on the same swaps.
+That is a first sign that the size of the fit matters: the graded fits use 498 to 765 facts, where the post used
+"fewer than 5,000".
+
 ## Known differences from the post
 
 - Our facts are PopQA's, or PopQA's and CounterFact's, as the design rule chooses (mend 3), under one template per
