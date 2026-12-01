@@ -320,7 +320,11 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
                           "scale": {x: maps[x]["s"] for x in ("natural", "balanced")},
                           "orth_error": {x: K.orth_error(maps[x]["R"]) for x in ("natural", "balanced")}})
     for kn in sorted({kind[d] for d in donors}):
-        train = [i for i in nonval if kind[i] != kn]
+        # also left out: any fact of another kind whose subject is a subject of this kind (after the smoke, before any
+        # read: a subject under two templates with nothing before the slot has one key, so it would enter the fit)
+        held_subjects = {facts[i]["subject"] for i in nonval if kind[i] == kn}
+        shared = [i for i in nonval if kind[i] != kn and facts[i]["subject"] in held_subjects]
+        train = [i for i in nonval if kind[i] != kn and facts[i]["subject"] not in held_subjects]
         at = [j for j, d in enumerate(donors) if kind[d] == kn]
         xa = keys(kd, row_d, train, la)
         m = K.fit_map(xa, keys(kr, row_r, train, lb))
@@ -329,7 +333,8 @@ def kinds_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None
         for j, v in zip(at, shares.tolist()):
             span["held_out"][j] = v
         held_log.append({"kind": kn, "train": len(train), "train_by_kind": dict(Counter(kind[i] for i in train)),
-                         "swaps": len(at), "span_rank": rank, "scale": m["s"], "orth_error": K.orth_error(m["R"])})
+                         "shared_subjects_left_out": len(shared), "swaps": len(at), "span_rank": rank, "scale": m["s"],
+                         "orth_error": K.orth_error(m["R"])})
     if any(bool(torch.isnan(v).any()) for v in vec.values()):
         raise RuntimeError("a swap was left without a mapped key")
     pairs = [(r, d) for r, d, _ in swaps]

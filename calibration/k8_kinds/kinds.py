@@ -167,12 +167,19 @@ LEVEL = {"carries at match": 3, "carries at near": 2, "split": 1, "does not carr
 
 
 def line_reading(outcomes: dict[str, str]) -> dict:
-    """The line's reading from the three fits' outcomes on the primary group, in the order fixed beforehand: a fit
-    that never saw the kind (held_out) first, then the kinds weighted alike (balanced), then the natural mix; 'none'
-    if no fit carries. The fit later steps use: balanced if its outcome is at least natural's level, else natural."""
-    first = next((f for f in ("held_out", "balanced", "natural") if outcomes[f] in CARRIES), "none")
-    use = "balanced" if LEVEL[outcomes["balanced"]] >= LEVEL[outcomes["natural"]] else "natural"
-    return {"reading": first, "later_fit": use}
+    """The line's reading from the three fits' outcomes on the primary group, by the rule fixed beforehand:
+      held_out     the held-out fit carries (a map carries a kind it never saw);
+      kind_in_fit  else the balanced or the natural fit carries (the kind must be in the fit);
+      none         else every fit does not carry;
+      unsettled    else (a fit is split or not read, and none carries).
+    The fit later steps use, when one carries: balanced if its outcome is at least the natural fit's level (match >
+    near > split > does not carry > not read), else natural."""
+    if outcomes["held_out"] in CARRIES or outcomes["balanced"] in CARRIES or outcomes["natural"] in CARRIES:
+        later = "balanced" if LEVEL[outcomes["balanced"]] >= LEVEL[outcomes["natural"]] else "natural"
+        return {"reading": "held_out" if outcomes["held_out"] in CARRIES else "kind_in_fit", "later_fit": later}
+    if all(outcomes[f] == "does not carry" for f in FITS):
+        return {"reading": "none", "later_fit": None}
+    return {"reading": "unsettled", "later_fit": None}
 
 
 def compare(a: list[bool], b: list[bool]) -> dict:

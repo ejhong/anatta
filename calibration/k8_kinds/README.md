@@ -52,7 +52,11 @@ changes nothing K8 graded and does not re-grade K8.
   - *held out*: `k8.fit_map` on every non-validation fact not of the swap's kind, from all folds, read on that kind's
     swaps. A map fit without works carries works only if it generalises across kinds. Holding out works or people
     leaves a fit about the size of the natural one. Holding out places leaves about a third of that, so places held out
-    is described only.
+    is described only. Since the smoke, the fit also leaves out any fact whose subject is also a subject of the
+    held-out kind. A subject under two templates with nothing before the slot (say a city under "country" and under
+    "capital of") has one key, so a held-out subject's key could otherwise enter the fit through another kind. The
+    smoke's span ranks, two or three under the number of facts, suggested such shared keys. The folds already keep a
+    subject's facts together.
 - **Reads, on every swap.** Each fit; the self-swap (the recipient's own key for the donor subject: the ceiling); two
   controls from the natural fold fit (a random rotation, and the fit on shuffled rows, with K8's seed); the no-op (the
   recipient's own key written back).
@@ -76,17 +80,21 @@ changes nothing K8 graded and does not re-grade K8.
   - does not carry: at least 4 under 0.40;
   - not read: fewer than 4 pairs readable;
   - split: anything else.
-- **The line's reading** is the first fit in the order *held out, balanced, natural* that carries. If none carries, the
-  reading is *none*. What each means (`config.yaml` decision.meaning):
-  - *held out*: a map fit on other kinds carries people and works it never saw. Step 2's design (fit on some kinds,
-    read others) may go ahead, with its own floors and a positive control in every band.
-  - *balanced*: the map carries people and works only when their kind is in its fit and the kinds are weighted alike.
-    Later steps fit balanced across kinds, and every band step 2 reads needs facts of its own kind in the fit.
-  - *natural*: the map carries them when their kind is in the fit, on the natural mix. Later steps fit that way.
-  - *none*: the map carries places but not people and works in the lab's hands, even weighted alike. Step 2 cannot be
-    read with this map. It is put to Eugene, and it is a finding about the instrument.
+- **The line's reading** (`kinds.line_reading`; what each means is in `config.yaml` decision.meaning):
+  - *held out*, if the held-out fit carries: a map fit on other kinds carries people and works it never saw. Step 2's
+    design (fit on some kinds, read others) may go ahead, with its own floors and a positive control in every band.
+  - *kind in fit*, else if the balanced or the natural fit carries: the map carries people and works when their kind
+    is in its fit. Later steps fit with every band's kind in it, and a band with no facts of its own kind in the fit
+    cannot be read with this map.
+  - *none*, else if every fit does not carry: the map carries places but not people and works in the lab's hands, even
+    weighted alike. Step 2 cannot be read with this map. It is put to Eugene, and it is a finding about the instrument.
+  - *unsettled*, otherwise (a fit is split or not read, and none carries): put to Eugene with the numbers. No band is
+    read through the map until a larger check settles it.
 
-  Later steps fit balanced if its outcome is at least the natural fit's level, else natural.
+  When a fit carries, later steps use the balanced fit if its outcome is at least the natural fit's level, else the
+  natural fit. Amended after the smoke, before the cold read and before any pair was read. The registered rule took
+  the first fit that carries in the order held out, balanced, natural. That could read "balanced" while the natural
+  fit carried better, and "none" where a fit was split.
 - **Beside the reading**, decided by fixed rules but not deciding anything:
   - *balance helps* (balanced against natural) and *the kind in the fit helps* (natural against held out), on the
     primary group. Each holds if the first fit has more hits in at least 4 of 5 pairs, and summed over the pairs its

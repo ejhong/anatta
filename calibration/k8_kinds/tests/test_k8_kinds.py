@@ -191,15 +191,25 @@ def test_outcome_lines():
     assert KK.outcome([0.6, 0.6, 0.6, 0.6, float("nan")], r5, **m) == "carries at match"
 
 
-def test_line_reading_order_and_later_fit():
+def test_line_reading_and_later_fit():
     o = {"held_out": "carries at near", "balanced": "carries at match", "natural": "does not carry"}
     assert KK.line_reading(o) == {"reading": "held_out", "later_fit": "balanced"}
     o = {"held_out": "split", "balanced": "does not carry", "natural": "carries at near"}
-    assert KK.line_reading(o) == {"reading": "natural", "later_fit": "natural"}
+    assert KK.line_reading(o) == {"reading": "kind_in_fit", "later_fit": "natural"}
     o = {"held_out": "does not carry", "balanced": "carries at near", "natural": "carries at near"}
-    assert KK.line_reading(o) == {"reading": "balanced", "later_fit": "balanced"}
+    assert KK.line_reading(o) == {"reading": "kind_in_fit", "later_fit": "balanced"}  # a tie goes to balanced
+    o = {"held_out": "does not carry", "balanced": "carries at near", "natural": "carries at match"}
+    assert KK.line_reading(o) == {"reading": "kind_in_fit", "later_fit": "natural"}
+    o = {"held_out": "carries at near", "balanced": "split", "natural": "carries at near"}
+    assert KK.line_reading(o) == {"reading": "held_out", "later_fit": "natural"}
+    o = {"held_out": "does not carry", "balanced": "does not carry", "natural": "does not carry"}
+    assert KK.line_reading(o) == {"reading": "none", "later_fit": None}
     o = {"held_out": "does not carry", "balanced": "split", "natural": "does not carry"}
-    assert KK.line_reading(o)["reading"] == "none"
+    assert KK.line_reading(o) == {"reading": "unsettled", "later_fit": None}
+    o = {"held_out": "not read", "balanced": "does not carry", "natural": "does not carry"}
+    assert KK.line_reading(o)["reading"] == "unsettled"
+    for key in ("held_out", "kind_in_fit", "none", "unsettled", "chance_limited", "invalid"):
+        assert KC["decision"]["meaning"][key]
 
 
 def test_compare_and_better():
@@ -248,8 +258,8 @@ def test_assess_reads_validity_and_order():
     assert v["status"] == "read" and not v["why"] and not v["missing"]
     assert v["outcomes"]["primary"] == {"natural": "carries at match", "balanced": "carries at match",
                                         "held_out": "does not carry"}
-    assert v["line"] == {"reading": "balanced", "later_fit": "balanced"}
-    assert v["meaning"] == KC["decision"]["meaning"]["balanced"]
+    assert v["line"] == {"reading": "kind_in_fit", "later_fit": "balanced"}
+    assert v["meaning"] == KC["decision"]["meaning"]["kind_in_fit"]
     assert v["comparisons"]["kind_in_fit_helps"]["holds"] and not v["comparisons"]["balance_helps"]["holds"]
     assert v["outcomes"]["places"]["held_out"] == "carries at match"
     assert v["span"]["reading"] == "unclear"  # s1 holds (0.6 < 0.9); s3: no misses differ in share here

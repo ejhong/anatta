@@ -51,7 +51,10 @@ facts:
 fits:  # all at K8's graded layers for the pair, from K8's stored keys
   natural: "k8.fit_map on the fold's training facts, unweighted (K8's map on the natural mix of kinds)"
   balanced: "kinds.fit_map_weighted on the same facts, each kind present given the same total weight"
-  held_out: "k8.fit_map on every non-validation fact not of the swap's kind (all folds); read on that kind's swaps"
+  held_out: >-
+    k8.fit_map on every non-validation fact not of the swap's kind (all folds), less any fact whose subject is also a
+    subject of that kind (after the smoke, before any read: a subject under two templates with nothing before the
+    slot has one key); read on that kind's swaps
 reads: [natural, balanced, held_out, self_swap, random, shuffled, noop]
 # self_swap: the recipient's own key for the donor's subject (the ceiling retention divides by); random: the natural
 # fold fit's means and scale with a random rotation (k8.random_map); shuffled: the natural fold fit on shuffled rows
@@ -75,25 +78,32 @@ decision:
     For each fit, on the primary group, per pair its retention (its hits over the self-swap's on the same swaps):
     'carries at match' if at least 4 of 5 readable pairs reach 0.50, 'carries at near' if at least 4 reach 0.40, 'does
     not carry' if at least 4 fall under 0.40, 'not read' if fewer than 4 pairs are readable, 'split' otherwise.
-  order: [held_out, balanced, natural]   # the line's reading is the first fit in this order that carries
+  reading: >-
+    held_out if the held-out fit carries; else kind_in_fit if the balanced or the natural fit carries; else none if
+    every fit does not carry; else unsettled (kinds.line_reading). Amended after the smoke, before the cold read and
+    any read of a pair: the first rule (the first fit that carries, in the order held out, balanced, natural) could
+    read "balanced" while the natural fit carried better, and read "none" where a fit was split.
   meaning:
     held_out: >-
       a map fit on other kinds carries people and works it never saw: step 2's design (fit on some kinds, read
-      others) may go ahead with its own floors and a positive control in every band; later steps fit as named below
-    balanced: >-
-      the map carries people and works only when their kind is in its fit and the kinds are weighted alike: later
-      steps fit balanced across kinds, and every band step 2 reads needs facts of its own kind in the fit; a band with
-      none cannot be read with this map
-    natural: >-
-      the map carries people and works when their kind is in its fit, on the natural mix, and balancing does not help
-      it: later steps fit on the natural mix with every band's kind in it
+      others) may go ahead with its own floors and a positive control in every band; later steps use the fit named in
+      later_fit
+    kind_in_fit: >-
+      the map carries people and works when their kind is in its fit, and not when the kind is held out: later steps
+      use the fit named in later_fit with every band's kind in it; a band with no facts of its own kind in the fit
+      cannot be read with this map
     none: >-
       the map carries places but not people and works in the lab's hands, even with their kind in the fit and weighted
       alike: step 2 cannot be read with this map; put to Eugene (another instrument, or the line stops after 0b); a
       finding about the instrument
+    unsettled: >-
+      no fit carries people and works in 4 of 5 pairs, and not every fit fails in 4: put to Eugene with the numbers;
+      no band is read through the map until a larger check settles it
     chance_limited: "the controls on people and works pass 5%: no reading; reported net of chance"
     invalid: "a no-op, anchor or input check failed: the run is read as nothing and fixed"
-  later_fit: "balanced if its outcome is at least the natural fit's (match > near > split > does not carry), else natural"
+  later_fit: >-
+    when a fit carries: balanced if its outcome is at least the natural fit's (match > near > split > does not carry >
+    not read), else natural
   comparisons:  # read beside the outcome, by kinds.better on the primary group
     balance_helps: "balanced against natural"
     kind_in_fit_helps: "natural against held_out"
