@@ -4,8 +4,9 @@ sources, the protocol and every known difference from the post; config.yaml ever
 app.py runs these functions on Modal. Claude (Opus 5.5) wrote this file, 1 Dec 2026.
 
 What is here, all free of models and GPUs (tests/test_k8.py checks each):
-  facts      the fact set from CounterFact's requested rewrites: one template per relation, one fact per (relation,
-             subject), the subject's last token, the split by subject, and the swap pairs;
+  facts      the fact set from CounterFact's requested rewrites: one template per relation behind a fixed lead, one fact
+             per (relation, subject), a cap per answer, the subject's last token, the split by subject, the swap pairs,
+             and mend 2's two rules (an answer inside its subject; the subject's length in tokens);
   maps       the post's map (a centred orthogonal Procrustes rotation and one global scale, in closed form), its two
              controls (a random rotation; a rotation fit on shuffled pairs), and mutual k-NN for the layer choice the
              post reports against;
@@ -17,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import math
 import random
+import re
 from collections import Counter, defaultdict
 
 # torch is imported inside the functions that need it: the laptop side (the Modal CLI's venv) has no torch.
@@ -25,32 +27,32 @@ from collections import Counter, defaultdict
 
 
 def choose_templates(records: list[dict]) -> dict[str, str]:
-    """Per relation, the most frequent requested-rewrite template whose subject slot is not at the very start.
-
-    The post's example ("The capital of Germany is") puts the subject inside the prompt. In a model with no start token
-    a prompt that opens with the subject puts the attention sink's spike on it (Vernij, "Plato's Imprint", 30 Nov 2026),
-    so a template that opens with "{}" is never chosen, and a relation with no other template is dropped. Ties go to
-    the template that sorts first."""
+    """Per relation, the most frequent requested-rewrite template with exactly one subject slot; ties go to the template
+    that sorts first. (Most CounterFact templates open with the subject; build_facts puts a fixed lead before every
+    prompt so that no subject sits at position 0, where a model with no start token puts its attention sink: Vernij,
+    "Plato's Imprint", 30 Nov 2026.)"""
     by_rel: dict[str, Counter] = defaultdict(Counter)
     for r in records:
         rw = r["requested_rewrite"]
         by_rel[rw["relation_id"]][rw["prompt"]] += 1
     out = {}
     for rel, counts in by_rel.items():
-        ok = [(-n, t) for t, n in counts.items() if t.count("{}") == 1 and not t.startswith("{}")]
+        ok = [(-n, t) for t, n in counts.items() if t.count("{}") == 1]
         if ok:
             out[rel] = sorted(ok)[0][1]
     return out
 
 
-def build_facts(records: list[dict], *, min_answers: int, max_per_relation: int, seed: int) -> list[dict]:
+def build_facts(records: list[dict], *, min_answers: int, max_per_answer: int, max_per_relation: int, seed: int,
+                lead: str) -> list[dict]:
     """One fact per (relation, subject), under the relation's chosen template.
 
-    A fact is {id, relation, subject, answer, prompt, prefix}: prompt is the template filled with the subject, prefix the
-    template's text before the slot plus the subject (so its last token is the subject's last token). The answer is the
-    record's true target, stripped. Dropped: a (relation, subject) seen with two different true answers; an empty
-    subject or answer; a relation whose kept facts have fewer than min_answers distinct answers. A relation with more than
-    max_per_relation facts keeps a seeded sample of that many. Ids are stable: relation, then subject, in sorted order."""
+    A fact is {id, relation, subject, answer, prompt, prefix}: prompt is lead + the template filled with the subject,
+    prefix lead + the template's text before the slot + the subject (so its last token is the subject's last token). The
+    answer is the record's true target, stripped. Dropped: a (relation, subject) seen with two different true answers;
+    an empty subject or answer; a relation with fewer than min_answers distinct answers. Then, per relation, each answer
+    keeps at most max_per_answer facts and the relation at most max_per_relation (seeded samples), so that no answer is
+    common enough for a key that carries nothing to score by landing on it. Ids are stable: relation, then subject."""
     templates = choose_templates(records)
     seen: dict[tuple[str, str], set] = defaultdict(set)
     for r in records:
@@ -67,13 +69,21 @@ def build_facts(records: list[dict], *, min_answers: int, max_per_relation: int,
         items = sorted(by_rel[rel])
         if len({a for _, a in items}) < min_answers:
             continue
-        if len(items) > max_per_relation:
-            items = sorted(random.Random(f"{seed}:{rel}").sample(items, max_per_relation))
+        per: dict[str, list[tuple[str, str]]] = defaultdict(list)
+        for subj, ans in items:
+            per[ans].append((subj, ans))
+        rng = random.Random(f"{seed}:{rel}")
+        kept = []
+        for ans in sorted(per):
+            v = per[ans]
+            kept += v if len(v) <= max_per_answer else rng.sample(v, max_per_answer)
+        if len(kept) > max_per_relation:
+            kept = random.Random(f"{seed}:{rel}:rel").sample(kept, max_per_relation)
         t = templates[rel]
         head = t[: t.index("{}")]
-        for subj, ans in items:
-            facts.append({"relation": rel, "subject": subj, "answer": ans, "prompt": t.replace("{}", subj),
-                          "prefix": head + subj})
+        for subj, ans in sorted(kept):
+            facts.append({"relation": rel, "subject": subj, "answer": ans, "prompt": lead + t.replace("{}", subj),
+                          "prefix": lead + head + subj})
     for i, f in enumerate(facts):
         f["id"] = i
     return facts
@@ -117,6 +127,23 @@ def make_swaps(facts: list[dict], ids: list[int], *, seed: int, n_max: int | Non
     if n_max is not None and len(pairs) > n_max:
         pairs = sorted(random.Random(seed + 1).sample(pairs, n_max))
     return pairs
+
+
+def answer_in_subject(fact: dict) -> bool:
+    """True when the fact's answer appears in its subject as whole words, any case (a car model named after its maker). The
+    recipient can then read its own answer off the subject's other tokens whatever key is written at the last one, so
+    the swap cannot show what the key carries. Mend 2 (1 Dec 2026) leaves such facts out of every fit, validation and
+    test."""
+    a = fact["answer"].strip()
+    return bool(a) and re.search(r"(?<!\w)" + re.escape(a) + r"(?!\w)", fact["subject"], re.IGNORECASE) is not None
+
+
+def subject_tokens(fact: dict, count) -> int:
+    """How many tokens the subject takes, by `count` (a text -> its number of tokens, with no special tokens): the
+    subject with a leading space when the template puts a space before it, else the subject alone (the rule of the floor
+    breakdown of 1 Dec). Mend 2 grades only swaps whose two subjects take at most config facts.max_subject_tokens."""
+    head = fact["prefix"][: len(fact["prefix"]) - len(fact["subject"])]
+    return count((" " if head.endswith(" ") else "") + fact["subject"])
 
 
 def layer_grid(n_layers: int, *, first: int, step: int, max_frac: float) -> list[int]:
@@ -177,8 +204,13 @@ def shuffled_map(xa: "torch.Tensor", xb: "torch.Tensor", seed: int) -> dict:
 
 def mutual_knn(xa: "torch.Tensor", xb: "torch.Tensor", k: int) -> float:
     """Mutual k-NN (Huh et al. 2024): for each row, the share of its k nearest neighbours by cosine (itself excluded) in
-    xa that are also among its k nearest in xb, averaged over rows."""
+    xa that are also among its k nearest in xb, averaged over rows. With n rows, k is cut to n - 1; under 2 rows, nan."""
     import torch
+
+    n = xa.shape[0]
+    if n < 2:
+        return float("nan")
+    k = min(k, n - 1)
 
     def knn(x):
         x = torch.nn.functional.normalize(x.float(), dim=1)
@@ -187,15 +219,29 @@ def mutual_knn(xa: "torch.Tensor", xb: "torch.Tensor", k: int) -> float:
         return s.topk(k, dim=1).indices
     na, nb = knn(xa), knn(xb)
     hits = (na.unsqueeze(2) == nb.unsqueeze(1)).any(dim=2).float().sum()
-    return (hits / (xa.shape[0] * k)).item()
+    return (hits / (n * k)).item()
 
 
 # ------------------------------------------------------------------------------------------------------------ scores
 
+ARTICLES = ("a ", "an ", "the ")
+
+
+def _strip_article(s: str) -> str:
+    s = s.lstrip()
+    low = s.lower()
+    for a in ARTICLES:
+        if low.startswith(a):
+            return s[len(a):].lstrip()
+    return s
+
 
 def answer_matches(text: str, answer: str) -> bool:
-    """A continuation counts when, leading whitespace stripped, it starts with the answer (case as written)."""
-    return text.lstrip().startswith(answer)
+    """A continuation counts when, leading whitespace and one leading article (a, an, the; any case) stripped from both,
+    it starts with the answer (the rest case as written): "The occupation of X is" -> " a politician" matches
+    "politician"."""
+    a = _strip_article(answer)
+    return bool(a) and _strip_article(text).startswith(a)
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:

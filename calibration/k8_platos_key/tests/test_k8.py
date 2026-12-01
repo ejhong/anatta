@@ -15,30 +15,39 @@ def rec(rel, prompt, subj, true):
                                   "target_true": {"str": true}, "target_new": {"str": "x"}}}
 
 
-def test_templates_skip_subject_first_and_take_the_most_frequent():
+def test_templates_take_the_most_frequent_with_one_slot():
     recs = [rec("P1", "{} is located in", "a", "x"), rec("P1", "{} is located in", "b", "y"),
             rec("P1", "The location of {} is", "c", "z"),
-            rec("P2", "{}, produced by", "d", "w"),
+            rec("P2", "{} and {} are", "d", "w"),
             rec("P3", "The capital of {} is", "e", "v"), rec("P3", "In {}, the capital is", "f", "u"),
-            rec("P3", "In {}, the capital is", "g", "t")]
+            rec("P3", "In {}, the capital is", "g", "t"), rec("P3", "The capital of {} is", "h", "s")]
     t = K.choose_templates(recs)
-    assert t == {"P1": "The location of {} is", "P3": "In {}, the capital is"}  # P2 has only a subject-first one
+    assert t == {"P1": "{} is located in", "P3": "In {}, the capital is"}  # P2: two slots; P3: a tie, first sorted
 
 
-def test_facts_dedupe_conflicts_minimum_answers_and_cap():
-    recs = [rec("P1", "The capital of {} is", f"S{i}", f"A{i % 4}") for i in range(10)]
-    recs += [rec("P1", "The capital of {} is", "S0", "A0")]  # a repeat with the same answer: kept once
-    recs += [rec("P1", "The capital of {} is", "S1", "other")]  # a conflict: S1 dropped
+def facts_of(recs, **kw):
+    args = {"min_answers": 3, "max_per_answer": 100, "max_per_relation": 100, "seed": 0, "lead": "\n"}
+    return K.build_facts(recs, **{**args, **kw})
+
+
+def test_facts_lead_dedupe_conflicts_minimum_answers_and_caps():
+    recs = [rec("P1", "{} is the capital of", f"S{i}", f"A{i % 4}") for i in range(10)]
+    recs += [rec("P1", "{} is the capital of", "S0", "A0")]  # a repeat with the same answer: kept once
+    recs += [rec("P1", "{} is the capital of", "S1", "other")]  # a conflict: S1 dropped
     recs += [rec("P2", "The maker of {} is", f"T{i}", "same") for i in range(5)]  # one distinct answer: dropped
-    facts = K.build_facts(recs, min_answers=3, max_per_relation=100, seed=0)
+    facts = facts_of(recs)
     subjects = [f["subject"] for f in facts]
     assert "S1" not in subjects and subjects.count("S0") == 1 and not any(s.startswith("T") for s in subjects)
     f = next(f for f in facts if f["subject"] == "S2")
-    assert f["prompt"] == "The capital of S2 is" and f["prefix"] == "The capital of S2" and f["answer"] == "A2"
+    assert f["prompt"] == "\nS2 is the capital of" and f["prefix"] == "\nS2" and f["answer"] == "A2"
     assert [f["id"] for f in facts] == list(range(len(facts)))
-    capped = K.build_facts(recs, min_answers=1, max_per_relation=4, seed=0)
+    per_answer = facts_of(recs, max_per_answer=1)  # one fact per answer: A0..A3
+    assert sorted(f["answer"] for f in per_answer) == ["A0", "A1", "A2", "A3"]
+    capped = facts_of(recs, min_answers=1, max_per_relation=4)
     assert sum(f["relation"] == "P1" for f in capped) == 4
-    assert capped == K.build_facts(recs, min_answers=1, max_per_relation=4, seed=0)  # seeded
+    assert capped == facts_of(recs, min_answers=1, max_per_relation=4)  # seeded
+    inner = facts_of([rec("P3", "The capital of {} is", f"C{i}", f"B{i}") for i in range(4)], lead="")
+    assert inner[0]["prompt"] == "The capital of C0 is" and inner[0]["prefix"] == "The capital of C0"
 
 
 def test_split_is_stable_and_near_its_fractions():
@@ -64,6 +73,32 @@ def test_swaps_same_relation_different_answer_seeded():
         assert facts[r]["relation"] == facts[d]["relation"] and facts[r]["answer"] != facts[d]["answer"]
     assert pairs == K.make_swaps(facts, list(range(9)), seed=3, n_max=None)
     assert len(K.make_swaps(facts, list(range(9)), seed=3, n_max=4)) == 4
+
+
+def test_answer_in_subject_whole_words_any_case():
+    def f(subject, answer):
+        return {"subject": subject, "answer": answer}
+    # invented names, not items of any data set
+    assert K.answer_in_subject(f("Zorvex Q7", "Zorvex"))
+    assert K.answer_in_subject(f("KRV Tourer", "krv"))
+    assert K.answer_in_subject(f("Guild of Ostravia", "Ostravia"))
+    assert not K.answer_in_subject(f("Ostravian Guild of Glassmakers", "Ostravia"))  # a word's stem, not the word
+    assert not K.answer_in_subject(f("Zorvexland", "Zorvex"))
+    assert not K.answer_in_subject(f("Marel Dunoyer", "French"))
+    assert not K.answer_in_subject(f("Q++ Builder", ""))
+    assert K.answer_in_subject(f("The Q++ Builder", "Q++"))  # the answer is escaped, not read as a pattern
+
+
+def test_subject_tokens_follows_the_space_before_the_subject():
+    seen = []
+
+    def count(text):
+        seen.append(text)
+        return len(text.split())
+    mid = {"subject": "Marel Dunoyer", "prefix": "\nThe mother tongue of Marel Dunoyer"}
+    first = {"subject": "Zorvex Q7", "prefix": "\nZorvex Q7"}
+    assert K.subject_tokens(mid, count) == 2 and seen[-1] == " Marel Dunoyer"
+    assert K.subject_tokens(first, count) == 2 and seen[-1] == "Zorvex Q7"
 
 
 def test_layer_grid():
@@ -132,13 +167,20 @@ def test_mutual_knn_against_brute_force_and_identity():
     a, b = torch.randn(40, 8, generator=g), torch.randn(40, 6, generator=g)
     assert K.mutual_knn(a, b, 5) == pytest.approx(brute_mknn(a, b, 5))
     assert K.mutual_knn(a, a, 5) == pytest.approx(1.0)
+    assert K.mutual_knn(a[:4], b[:4], 10) == pytest.approx(1.0)  # k cut to n - 1: every other row is a neighbour
+    assert math.isnan(K.mutual_knn(a[:1], b[:1], 10))
 
 
 def test_answer_match():
     assert K.answer_matches(" Paris, the capital", "Paris")
     assert K.answer_matches("\nParis", "Paris")
+    assert K.answer_matches(" a politician and", "politician")
+    assert K.answer_matches(" The Hague", "The Hague") and K.answer_matches(" Hague", "The Hague")
+    assert K.answer_matches(" the BBC", "BBC") and K.answer_matches(" an actor", "actor")
     assert not K.answer_matches(" the city of Paris", "Paris")
     assert not K.answer_matches(" paris", "Paris")
+    assert not K.answer_matches(" anthem", "them")  # "an" without its space is no article
+    assert not K.answer_matches(" Paris", " ")
 
 
 def test_wilson_and_participation_ratio():

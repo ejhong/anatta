@@ -28,13 +28,20 @@ pairs:  # donor -> recipient, with the post's test accuracies in percent
 data:
   url: "https://rome.baulab.info/data/dsets/counterfact.json"
   bytes: 45108470  # Content-Length read on 1 Dec 2026 (Last-Modified 21 May 2022); approved by Eugene, 1 Dec
-  # sha256: taken by the fetch stage and recorded in the ledger before the smoke
+  sha256: d017056125178a13728594e66a801357a8db9ed7973a7425554bb4271de9fc6f  # taken by the fetch stage, 1 Dec
 
-facts:
-  min_answers: 10        # a relation keeps its facts only if they have at least this many distinct answers
+facts:  # mended on 1 Dec after the first smoke, before any swap result (README, "The mend")
+  lead: "\n"             # before every prompt: no subject at position 0, where Qwen puts its attention sink
+  min_answers: 20        # a relation keeps its facts only if they have at least this many distinct answers
+  max_per_answer: 25     # per relation, a seeded sample beyond this many facts with the same answer
   max_per_relation: 600  # a seeded sample beyond this
   seed: 8
   split: {train: 0.7, val: 0.1, test: 0.2}  # by sha256 of the subject
+  # mend 2 (1 Dec, after the floors and their breakdown, before any map was fit; README, "Mend 2"): no fact whose
+  # answer is inside its subject, anywhere; the graded test swaps only among facts whose subject takes at most this
+  # many tokens in both models' tokenizers (the fit and the layer choice still use every length)
+  drop_answer_in_subject: true
+  max_subject_tokens: 3
   n_train_max: 4000      # the post: "fewer than 5,000 training facts"
   n_val_swaps: 256
   n_test_swaps_max: 1500
@@ -52,6 +59,8 @@ grid:  # swap layers 1..L, layer l the output of block l; the post's transfer pe
 mknn_k: 10
 control_seed: 8
 noop_min: 0.97   # validity: writing a recipient's own key back must leave at least this share of answers right
+floor:
+  n_swaps: 384   # per model and layer, among recalled training-split facts
 
 bands:
   controls: {match: 3.0, near: 5.0}        # the larger control, percent (the post: at most 2.2%)
@@ -67,8 +76,8 @@ decision:
     invalid: "the no-op check failed (a hook or position fault): the run is read as nothing and fixed"
 
 cost:
-  cap_usd: 20.0   # all of K8: fetch, smoke and the full run
-  gpu: L40S
+  cap_usd: 25.0   # all of K8: fetch, smoke, floors and the graded run (20 until the H100 fallback, 1 Dec)
+  gpu: [L40S, H100]   # in order of preference; an H100 when no L40S is free (1 Dec, about 14:37-14:52 UTC: none came)
   cores: 4
   mem_gib: 32
-  timeout_s: {fetch: 900, smoke: 1500, extract: 1800, pair: 2400}
+  timeout_s: {fetch: 900, extract: 1800, floor: 1800, pair: 2400}
