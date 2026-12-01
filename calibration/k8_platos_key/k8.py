@@ -375,6 +375,25 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return (max(0.0, mid - half), min(1.0, mid + half))
 
 
+def mcnemar_p(b: int, c: int) -> float:
+    """The exact two-sided McNemar test for two reads of the same swaps: b swaps hit under the first read only, c under
+    the second only. Under no difference each such swap is a fair coin; the p-value is twice the binomial tail of the
+    smaller count, at most 1."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n
+    return min(1.0, 2.0 * tail)
+
+
+def fit_size_named(alt_pct: float, rotated_pct: float, alt_only: int, rotated_only: int, *, min_points: float,
+                   alpha: float) -> bool:
+    """The reading rule fixed before the graded run (after the second cold read, 1 Dec 2026): a pair's miss is put down
+    to the fit's size only when the map fit on more facts reads at least min_points above the graded rotated number on
+    the same swaps, and the exact McNemar test on the swaps the two reads split gives p below alpha."""
+    return alt_pct - rotated_pct >= min_points and alt_only > rotated_only and mcnemar_p(alt_only, rotated_only) < alpha
+
+
 def participation_ratio(x: "torch.Tensor") -> float:
     """Effective rank of centred rows: (sum of squared singular values)^2 / sum of their fourth powers."""
     import torch

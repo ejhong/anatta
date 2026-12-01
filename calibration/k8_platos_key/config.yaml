@@ -99,6 +99,9 @@ design:  # mend 3: chosen by the rule from counts3.json and floor3-*.json, befor
       - {source: pooled, lengths: short}
     min_graded_swaps: 150   # per pair: a 95% interval of about 8 points, well inside the rotated band
     post_retention: 0.73    # the post's median, for the usable ceiling (README, "Mend 2")
+  reading:  # after the second cold read (1 Dec), before the graded run: when a miss is put down to the fit's size
+    alt_fit_min_points: 8   # the larger fit's read at least this far above the graded rotated number, same swaps
+    alt_fit_alpha: 0.05     # and the exact McNemar test on the swaps the two reads split below this
 
 bands:
   controls: {match: 3.0, near: 5.0}        # the larger control, percent (the post: at most 2.2%)

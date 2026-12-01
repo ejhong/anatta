@@ -338,3 +338,22 @@ def test_orth_error_of_a_fitted_map_is_small():
         m = K.fit_map(torch.randn(50, da, generator=g), torch.randn(50, db, generator=g))
         assert m["R"].shape == (db, da) and K.orth_error(m["R"]) < 1e-4
     assert K.orth_error(2 * torch.eye(3)) == pytest.approx(3.0)
+
+
+# ------------------------------------------------------------------ after the second cold read of 1 Dec (no data)
+
+
+def test_mcnemar_exact_two_sided():
+    assert K.mcnemar_p(0, 0) == 1.0
+    assert K.mcnemar_p(5, 5) == 1.0
+    assert K.mcnemar_p(10, 0) == pytest.approx(2 / 1024)
+    assert K.mcnemar_p(0, 10) == pytest.approx(2 / 1024)
+    assert K.mcnemar_p(8, 2) == pytest.approx(2 * (1 + 10 + 45) / 1024)
+
+
+def test_fit_size_named_needs_both_the_points_and_the_test():
+    rule = dict(min_points=8, alpha=0.05)
+    assert K.fit_size_named(50.0, 40.0, 20, 4, **rule)  # 10 points, p about 0.002
+    assert not K.fit_size_named(47.0, 40.0, 20, 4, **rule)  # under 8 points
+    assert not K.fit_size_named(50.0, 40.0, 9, 6, **rule)  # 10 points, but p about 0.6
+    assert not K.fit_size_named(30.0, 40.0, 4, 20, **rule)  # the larger fit reads lower

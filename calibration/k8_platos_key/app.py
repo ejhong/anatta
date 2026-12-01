@@ -587,15 +587,19 @@ def pair(donor: str, recipient: str, tag: str, grid_a: list[int] | None = None, 
     if len(alt_train) > fc["n_train_max"]:
         alt_train = sorted(random.Random(fc["seed"]).sample(alt_train, fc["n_train_max"]))
     m_alt = K.fit_map(keys(kd, row_d, alt_train, la), keys(kr, row_r, alt_train, lb))
-    res["alt_fit_rotated"] = pct(run(test_swaps, lb, K.apply_map(m_alt, zd)))
+    alt_hits = run(test_swaps, lb, K.apply_map(m_alt, zd))
+    res["alt_fit_rotated"] = pct(alt_hits)
+    alt_only = sum(a and not r for a, r in zip(alt_hits, hits["rotated"]))
+    rot_only = sum(r and not a for a, r in zip(alt_hits, hits["rotated"]))
     res_other = {n: pct(h) for n, h in five(other_swaps).items()} if other_swaps else {}
     inputs = {"facts_sha256": hashlib.sha256(Path(f"{OUT}/data/{CFG['facts']['file']}").read_bytes()).hexdigest(),
               "keys_sha256": {k: hashlib.sha256(Path(f"{OUT}/{tag}/keys/{k}.pt").read_bytes()).hexdigest()
                               for k in sorted({donor, recipient})},
-              "revs": {k: CFG["models"][k]["rev"] for k in sorted({donor, recipient})}}
+              "revs": {donor: kd["rev"], recipient: kr["rev"]}}
     return {"donor": donor, "recipient": recipient, "tag": tag, "design": design, "inputs": inputs,
             "alt_fit": {"source": alt_source, "train": len(alt_train), "scale": m_alt["s"],
-                        "orth_error": K.orth_error(m_alt["R"])},
+                        "orth_error": K.orth_error(m_alt["R"]), "alt_only": alt_only, "rotated_only": rot_only,
+                        "mcnemar_p": K.mcnemar_p(alt_only, rot_only)},
             "orth_error": K.orth_error(m["R"]), "test_by_relation": by_relation,
             "both": len(sel["both"]), "pool": len(sel["pool"]), "kept": len(sel["kept"]), "train": len(train),
             "val_facts": len(val), "test_all_facts": len(sel["test_all"]), "test_short_facts": len(sel["test_short"]),
@@ -710,8 +714,17 @@ def _charge(seconds: float, device: str | None, label: str) -> float:
 
 
 def _save(name: str, obj) -> None:
+    """Write a result file; never over an existing one (since 1 Dec: moving or archiving results is a deliberate step
+    that waits for Eugene, so a rerun that would overwrite stops here instead)."""
     RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / name).write_text(json.dumps(obj, indent=1, default=str))
+    f = RESULTS / name
+    if f.exists():
+        raise SystemExit(f"{f} exists: results are never overwritten here; archiving one is a step for Eugene")
+    f.write_text(json.dumps(obj, indent=1, default=str))
+
+
+def _stamp() -> str:
+    return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
 
 
 def _models() -> list[str]:
@@ -826,7 +839,7 @@ def smoke_pair():
     design = CFG["design"]["chosen"] or {"source": "pooled", "lengths": "all"}
     p = pair.remote("qwen1.5b", "qwen1.5b", TAG, [5, 9], [5, 9], 64, 128, "train", design)
     _charge(p["seconds"], p["gpu"], "smoke-pair3")
-    _save("smoke-pair3.json", p)
+    _save(f"smoke-pair3-{_stamp()}.json", p)
     print(json.dumps({k: p[k] for k in ("design", "both", "kept", "train", "val_swaps", "test_swaps", "other_swaps",
                                         "best", "best_mknn", "scale", "test", "test_by_source", "test_other",
                                         "seconds")}, indent=1))
@@ -838,15 +851,27 @@ def main():
     """The graded run: the five pairs from mend 3's keys under the chosen design, then the card."""
     if not CFG["design"]["chosen"]:
         raise SystemExit("no design chosen (config design.chosen): run decide and register first")
-    todo = [(t["donor"], t["recipient"]) for t in CFG["pairs"]]
+    # since the second cold read (1 Dec): only the pairs with no saved result run, so that one failed pair can be run
+    # again without measuring again a pair already saved and seen; any such rerun is recorded in the ledger
+    todo = [(t["donor"], t["recipient"]) for t in CFG["pairs"]
+            if not (RESULTS / f"pair-{t['donor']}-{t['recipient']}.json").exists()]
+    if not todo:
+        print("every pair has a saved result; nothing runs")
+        _card()
+        return
+    if len(todo) < len(CFG["pairs"]):
+        print(f"only the pairs with no saved result run: {todo}")
     _check(_worst(len(todo), TIMEOUT["pair"]), "main")
+    t0 = time.time()
     # since the cold read of 1 Dec: each result is saved and charged as it arrives, and a failed or timed-out call is
     # saved as an error and charged at its timeout on the dearer GPU, so that one failure loses neither the others'
     # results nor their cost
     for (d, r), p in zip(todo, pair.starmap([(d, r, TAG) for d, r in todo], return_exceptions=True)):
         if isinstance(p, BaseException):
-            usd = _charge(TIMEOUT["pair"], max(GPUS, key=_rate), f"pair-{d}-{r}-failed")
-            _save(f"pair-{d}-{r}-error.json", {"donor": d, "recipient": r, "error": repr(p)[:2000]})
+            # charged at the time from launch to its arrival (outputs arrive in order, so this can only overstate it),
+            # at most its timeout, on the dearer GPU
+            usd = _charge(min(time.time() - t0, TIMEOUT["pair"]), max(GPUS, key=_rate), f"pair-{d}-{r}-failed")
+            _save(f"pair-{d}-{r}-error-{_stamp()}.json", {"donor": d, "recipient": r, "error": repr(p)[:2000]})
             print(f"{d} -> {r}: FAILED ({repr(p)[:300]}); charged ${usd:.2f}")
             continue
         _charge(p["seconds"], p["gpu"], f"pair-{d}-{r}")
@@ -867,6 +892,7 @@ def _card() -> None:
     noop_ok = True
     fetch_s = json.loads((RESULTS / "fetch3.json").read_text()) if (RESULTS / "fetch3.json").exists() else {}
     inputs_ok = True
+    key_hashes: dict[str, set] = {}
     for t in CFG["pairs"]:
         name = f"{t['donor']}->{t['recipient']}"
         f = RESULTS / f"pair-{t['donor']}-{t['recipient']}.json"
@@ -877,23 +903,37 @@ def _card() -> None:
         noop = p["test"]["noop"]["pct"] / 100.0
         noop_ok &= noop >= CFG["noop_min"]
         inputs_ok &= p.get("inputs", {}).get("facts_sha256") == fetch_s.get("facts_sha256")
+        for mdl, h in p.get("inputs", {}).get("keys_sha256", {}).items():
+            key_hashes.setdefault(mdl, set()).add(h)
+        rd = CFG["design"]["reading"]
+        alt = p["alt_fit"]
+        alt_named = K.fit_size_named(p["test"]["alt_fit_rotated"]["pct"], p["test"]["rotated"]["pct"],
+                                     alt["alt_only"], alt["rotated_only"], min_points=rd["alt_fit_min_points"],
+                                     alpha=rd["alt_fit_alpha"])
         grades[name] = K.grade_pair(r, t, CFG["bands"])
         rows[name] = {"target": {"rotated": t["rotated"], "self_swap": t["self_swap"]}, "design": p["design"],
                       "test": p["test"], "test_by_source_ungraded": p["test_by_source"],
                       "test_other_ungraded": p["test_other"], "test_by_relation_ungraded": p["test_by_relation"],
-                      "alt_fit_ungraded": {**p["alt_fit"], "rotated": p["test"]["alt_fit_rotated"]},
+                      "alt_fit_ungraded": {**p["alt_fit"], "rotated": p["test"]["alt_fit_rotated"],
+                                           "fit_size_named": alt_named},
                       "orth_error": p["orth_error"], "inputs": p["inputs"], "best": p["best"], "best_mknn": p["best_mknn"],
                       "depth_best": p["depth_best"], "depth_mknn": p["depth_mknn"], "scale": p["scale"],
                       "counts": {k: p[k] for k in ("both", "pool", "kept", "train", "val_facts", "test_all_facts",
                                                    "test_short_facts", "test_facts", "val_swaps", "test_swaps",
                                                    "other_swaps")}}
     verdict = K.grade_all(grades, n_pairs=CFG["decision"]["n_pairs"], min_match=CFG["decision"]["min_match"])
+    inputs_ok &= all(len(v) == 1 for v in key_hashes.values())
+    why = None
     if not noop_ok:
-        verdict = {"outcome": "invalid", "counts": verdict["counts"]}
+        why = "the no-op check failed"
     if not inputs_ok:
-        verdict = {"outcome": "invalid", "counts": verdict["counts"],
-                   "why": "a pair read a facts file whose sha256 is not the fetched one (fetch3.json)"}
-    verdict["reading"] = CFG["decision"]["meaning"].get(verdict["outcome"], "incomplete: a pair is missing")
+        why = "a pair read a facts file other than the fetched one, or a model's keys file differed between pairs"
+    if why:
+        verdict = {"outcome": "invalid", "counts": verdict["counts"], "why": why}
+    if why and why != "the no-op check failed":
+        verdict["reading"] = f"invalid: {why}; the run is read as nothing and fixed"
+    else:
+        verdict["reading"] = CFG["decision"]["meaning"].get(verdict["outcome"], "incomplete: a pair is missing")
     out = {"check": CFG["check"], "name": CFG["name"], "claim": CFG["claim"], "source": CFG["source"],
            "models": CFG["models"],
            "data": {"counterfact": {"url": CFG["data"]["url"], **fetch_s.get("counterfact", {})},
