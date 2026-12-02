@@ -2144,3 +2144,12 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
 - **Limits:** one family, one fact set with the lab's templates, K8's layers, 100 to 300 people and works facts per fit; the five pairs share facts.
 - **Next:** put to Eugene. Steps 1 and 2 as designed (fit on neutral facts, read other kinds) cannot be read with this map; 0b, 0c, 1 and 2 wait for Eugene's word.
 - `results/cards/k8-kinds.json`; `calib/k8-kinds/pair-*.json`; $1.50 in all ($1.16 the run).
+
+## 1 Dec 2026: K8-more, does K8's map carry people and works with every stored fact in its fit? (a registered check of the instrument, not a sighting): unsettled
+
+- **Asked:** with every fact both models recall in K8's stored keys in its fit (3.0 to 3.8 times PopQA's alone: CounterFact's and PopQA's set-aside facts; people's facts 5.5 to 8.9 times, works' 1.3 to 1.4 times), does K8's map carry people and works on K8-kinds' swaps? Rules fixed and pushed before any pair was read; one Opus cold read before the run, its points taken (the wording of each likely combination fixed in advance).
+- **Seen:** unsettled (a split, not the width pattern). Retention on people and works under the bigger fit 0.41, 0.43, 0.36, 0.43, 0.33 (natural 0.23 to 0.29): three pairs over 0.40, two under, every interval across the line; control 1.6%. Valid to the hit and swap by swap (100% agreement with K8-kinds).
+- **Beside it:** more helps, yes (5 of 5 pairs; 139 against 30, p ≈ 6e−18, optimistic). Works 0.30 to 0.40 (from 0.17 to 0.20), under the line everywhere; people (two pairs sharing every swap) 0.54 and 0.54 (from 0.35 and 0.33); places better too (0.59 to 0.86, from 0.50 to 0.75). The span account's p1 holds (both pairs asked), p2 does not (0 of 3); the 1.5B pairs' bigger fits are numerically fixed in every direction, which did not by itself carry works.
+- **Limits:** one family, two fact sets, K8's layers; few added works facts; people readable in two pairs that share every swap; the pairs share facts.
+- **Next:** put to Eugene with one recommendation. 0b, 0c, 1 and 2 wait for Eugene's word.
+- `results/cards/k8-more.json`; `calib/k8-more/pair-*.json`; $1.30 in all ($0.89 the run).

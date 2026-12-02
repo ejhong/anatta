@@ -1,0 +1,4490 @@
+{
+ "check": "K8-more",
+ "name": "Does the shared map carry people and works with every stored fact in its fit?",
+ "description": "K8-kinds found that K8's map (a closed-form rotation and one scale between two models' hidden states at a fact's subject, Plato's Key in the lab's hands) carries places but not people and works, even with the kinds weighted alike, and almost nothing of a kind left out of its fit. Its fits held PopQA's facts only, fewer than the models have dimensions, so the facts fix the rotation only along their span. Does a fit that also holds every other fact both models recall in K8's stored keys (CounterFact's, and PopQA's that K8-kinds set aside), 3.0 to 3.8 times as many facts, carry people and works?",
+ "base": {
+  "k8_config": "calibration/k8_platos_key/config.yaml",
+  "k8_config_sha256": "1c4d3ca893b6ea29758d96189da9e564c9699f43d3a1613df72b3afe71afcc22",
+  "k8_code_sha256": {
+   "k8.py": "de445a4709d94c3fcab65ad939ae385423a518df187768e4dca5d91bbd1f7a66",
+   "app.py": "a4fc7ef4ab1f01447e40f4c787c2de08eaa1d56c60e6ec5565c7d897210257e4"
+  },
+  "kinds_config": "calibration/k8_kinds/config.yaml",
+  "kinds_config_sha256": "16718f82ee26f96b810f08782818210ec780ec6c431117cac8257bb74efbfb6f",
+  "kinds_code_sha256": {
+   "kinds.py": "1959f828010b7f70bba048f0404e33e887c3ef0e859b4a9a9f153b095d58b692",
+   "app.py": "382da90740f6c940a99d19049dd427574f016260179bb38a089aedc5ec36ea68"
+  },
+  "kinds_card": "results/cards/k8-kinds.json",
+  "kinds_card_sha256": "8c6d9232626b481fbb52365429d59d20b763b9e8850abf160b5c0f1baabc9d44",
+  "facts_sha256": "893a92186b1effe9196e0a70faf80cd9bc42c70bd9e7135f79af0b0353b4ab4e",
+  "keys_sha256": {
+   "qwen1.5b": "e433cb5d9d72f450aa488ff29670a6fdb25712f4cb714f552afc71ece281b0f9",
+   "qwen7b": "6cdc2fe26202d0f694bdc1ef7d38fea940cba0e1ee1ca4f352a4ca4a55e7c355",
+   "qwen14b": "b6f5a5856decdd1ee9e3c3a7c3af31be84cb7772e59792593386b77661ba71e4"
+  }
+ },
+ "cf_kinds": {
+  "people": [
+   "P27",
+   "P103",
+   "P106",
+   "P108",
+   "P19",
+   "P20",
+   "P937",
+   "P1412",
+   "P101",
+   "P136"
+  ],
+  "places": [
+   "P36",
+   "P17",
+   "P131",
+   "P276",
+   "P190",
+   "P37"
+  ],
+  "works": [
+   "P364",
+   "P407"
+  ],
+  "other": [
+   "P176",
+   "P159",
+   "P127",
+   "P138",
+   "P740",
+   "P495"
+  ]
+ },
+ "rules": {
+  "min_self_hits": 30,
+  "retention": {
+   "match": 0.5,
+   "near": 0.4
+  },
+  "min_pairs": 4,
+  "chance_max": 5.0,
+  "bootstrap": {
+   "n": 2000,
+   "seed": 8
+  },
+  "better": {
+   "min_pairs": 4,
+   "min_share": 0.1,
+   "alpha": 0.05
+  }
+ },
+ "decision": {
+  "outcome": "For each fit, on the primary group (people and works: every kind but places), per pair its retention (its hits over the self-swap's on the same swaps): 'chance limited' if its own control, pooled over the pairs, passes 5%; 'not read' if fewer than 4 of 5 pairs are readable; 'carries at match' if at least 4 readable pairs reach 0.50; 'carries at near' if at least 4 reach 0.40; 'does not carry' if at least 4 fall under 0.40; 'split' otherwise (kinds.outcome).",
+  "reading": "mended if the bigger fit carries (at match or near) on the primary group; not_mended if it does not carry; unsettled otherwise (split, not read or chance limited).",
+  "meaning": {
+   "mended": "with every fact both models recall in K8's stored keys in its fit, the map carries the pooled group of people and works (about three quarters works by self-swap hits): the instrument can be mended with data. The self is one subject, not a kind with hundreds of facts in the fit, so step 2 as designed still cannot read it: the thread's design is rethought and put to Eugene before anything is read through the map",
+   "not_mended": "even with every fact both models recall in K8's stored keys in its fit (3.0 to 3.8 times PopQA's alone; people's facts 5.5 to 8.9 times, works' 1.3 to 1.4 times), the map does not bring the pooled group of people and works (about three quarters works by self-swap hits) to 0.40 at K8's layers: the stored data does not mend it. This does not show that people were tested at an eightfold dose: people alone are readable in two pairs, which share every swap. That step 1's twin and step 2 cannot be read with this instrument is K8-kinds' finding (a kind left out of the fit is barely carried), not this check's. As put to Eugene on 1 Dec, the map line closes, with the finding on the site. Not tried: a fit with many more works facts, a fit with many more facts than are stored, other layers, another kind of map",
+   "unsettled": "the bigger fit carries people and works in fewer than 4 pairs and fails in fewer than 4, or cannot be read: put to Eugene with the numbers; nothing is read through the map",
+   "chance limited": "(an outcome, not a reading) that fit's own control on the group, pooled over the pairs, passes 5%: the fit is not read there",
+   "invalid": "a record failed a check (no-op, swaps, anchor, inputs, GPU type): nothing but the status and why is shown; the pair is run again once (validity.run_again)",
+   "incomplete": "a pair's record is missing (its call failed): nothing but the status is shown; the pair is run again once (validity.run_again)"
+  },
+  "combinations": {
+   "mended": "the reading mended, worded as its meaning above",
+   "not_mended_helps": "the bigger fit does not carry the pooled group but beats the natural fit (more_helps holds): more stored facts help, short of the line; the stored data is too little, or of the wrong kinds (it adds few works facts), to mend the map at K8's layers. The map line closes as agreed; a fit with many more works facts (new keys) is named as not tried",
+   "not_mended_flat": "the bigger fit neither carries the pooled group nor beats the natural fit: 3.0 to 3.8 times the facts, mostly of other kinds, leave the map where it was on people and works at K8's layers. The map line closes as agreed",
+   "split_by_width": "the bigger fit carries (0.40 or more) in all three pairs with Qwen2.5-1.5B, where it holds more facts than that model has dimensions, and in neither 14B-7B pair, where it holds fewer than 3,584: the pattern the span account predicts. It points to a fit with more facts than the wider models have dimensions, which needs new keys (a pass of each model over more facts); put to Eugene with that step's cost. Nothing is read through the map",
+   "split_other": "any other split: put to Eugene with the numbers; nothing is read through the map",
+   "chance_limited": "the bigger fit's own control passes 5%: put to Eugene with the numbers; nothing is read through the map",
+   "not_read": "fewer than 4 pairs readable: put to Eugene with the numbers; nothing is read through the map"
+  },
+  "power": "Written after the Opus cold read, before any read. What the near line needs, from K8-kinds' natural hits on the primary group: 8, 10 and 11 more hits in the three pairs with Qwen2.5-1.5B, 40 and 45 more in 14B-7B and 7B-14B. People have 63 self-swap hits in each 14B-7B pair (22 and 21 under the natural fit), so even people carried wholly would add about 41 or 42: mended needs works' retention in at least one 14B-7B pair to rise from about 0.20 to about 0.30 or more, with a fit there that still holds fewer facts (2,425 to 2,468) than the 3,584 dimensions. The test can see a yes, but narrowly; the likelier readings are not_mended or a split along the line between facts and width, each worded above.",
+  "comparisons": {
+   "more_helps": "more against natural"
+  },
+  "described": "Shown, never deciding: works and people apart; places under each fit, and the bigger fit against the natural fit on the same swaps group by group (k8more.compare_groups; on places, whether the bigger fit's means and scale cost what the natural fit carries); every relation; the controls by kind; what the bigger fit adds by kind and source, fold by fold; the share of each donor key's energy in the span of each fit's keys (natural and bigger), with each span's rank against the two models' widths; each fit's cross-covariance rank at relative tolerances 1e-2, 1e-4 and 1e-6, its smallest singular value over its largest, its distinct rows and its rounding level (k8more.cross_rank), and the pairs whose bigger fit is numerically fixed (k8more.numerically_fixed: distinct rows past the smaller width and a weakest direction at least ten times the natural fit's rounding level, in every fold). Amended after the smoke and after the Opus cold read, before any read: one tolerance of 1e-4 counted 1,445 of 1,536 directions for Qwen2.5-1.5B into itself where its keys span all 1,536, and 1e-6 sits near float32's rounding. Numerically fixed is not well estimated: with facts 1.2 to 1.3 times the width, the weakest directions rest on few facts. The agreement with K8-kinds' record swap by swap is shown in full (validity.agreement).",
+  "span_prediction": "Described, never deciding; written after the count and before any swap is read (numbers and the notes on p1 and p2 corrected after the Opus cold read). If the facts fix the rotation only on their span and that is why people and works fail, then (p1) the bigger fit raises people's retention more than works' (its people facts grow 5.5 to 8.9 times, its works facts 1.3 to 1.4 times; people are readable in the two 14B-7B pairs only, which share every swap, so p1 is in effect one comparison, shown with people's control under the bigger fit), and (p2) in the three pairs with Qwen2.5-1.5B, where the bigger fit holds 1.2 to 1.3 times as many facts as that model has dimensions, it raises works' retention too (more works hits under the bigger fit than the natural one, exact McNemar p under 0.05). Each is shown as holding or not, pair by pair."
+ },
+ "status": "read",
+ "why": [],
+ "missing": [],
+ "validity": {
+  "qwen7b->qwen1.5b": {
+   "ok": true,
+   "gpu": "NVIDIA L40S",
+   "seconds": 43.601550579071045,
+   "natural": 166,
+   "self_swap": 345,
+   "swaps": 642,
+   "kinds": {
+    "natural": [
+     166,
+     642
+    ],
+    "self_swap": [
+     345,
+     642
+    ]
+   },
+   "tolerance": 6
+  },
+  "qwen1.5b->qwen7b": {
+   "ok": true,
+   "gpu": "NVIDIA L40S",
+   "seconds": 58.16341829299927,
+   "natural": 237,
+   "self_swap": 374,
+   "swaps": 642,
+   "kinds": {
+    "natural": [
+     237,
+     642
+    ],
+    "self_swap": [
+     374,
+     642
+    ]
+   },
+   "tolerance": 6
+  },
+  "qwen14b->qwen7b": {
+   "ok": true,
+   "gpu": "NVIDIA L40S",
+   "seconds": 115.03153610229492,
+   "natural": 300,
+   "self_swap": 614,
+   "swaps": 982,
+   "kinds": {
+    "natural": [
+     300,
+     982
+    ],
+    "self_swap": [
+     614,
+     982
+    ]
+   },
+   "tolerance": 9
+  },
+  "qwen7b->qwen14b": {
+   "ok": true,
+   "gpu": "NVIDIA L40S",
+   "seconds": 165.68027138710022,
+   "natural": 346,
+   "self_swap": 645,
+   "swaps": 982,
+   "kinds": {
+    "natural": [
+     346,
+     982
+    ],
+    "self_swap": [
+     645,
+     982
+    ]
+   },
+   "tolerance": 9
+  },
+  "qwen14b->qwen1.5b": {
+   "ok": true,
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "seconds": 54.01312494277954,
+   "natural": 147,
+   "self_swap": 328,
+   "swaps": 661,
+   "kinds": {
+    "natural": [
+     147,
+     661
+    ],
+    "self_swap": [
+     328,
+     661
+    ]
+   },
+   "tolerance": 6
+  }
+ },
+ "outcomes": {
+  "places": {
+   "more": "carries at match",
+   "natural": "carries at match"
+  },
+  "primary": {
+   "more": "split",
+   "natural": "does not carry"
+  },
+  "works": {
+   "more": "does not carry",
+   "natural": "does not carry"
+  },
+  "people": {
+   "more": "not read",
+   "natural": "not read"
+  }
+ },
+ "reading": "unsettled",
+ "meaning": "the bigger fit carries people and works in fewer than 4 pairs and fails in fewer than 4, or cannot be read: put to Eugene with the numbers; nothing is read through the map",
+ "combination": "split_other",
+ "wording": "any other split: put to Eugene with the numbers; nothing is read through the map",
+ "reach": {
+  "qwen7b->qwen1.5b": true,
+  "qwen1.5b->qwen7b": true,
+  "qwen14b->qwen7b": false,
+  "qwen7b->qwen14b": true,
+  "qwen14b->qwen1.5b": false
+ },
+ "chance": {
+  "places": {
+   "pooled": {
+    "random": 0.3506038176860148,
+    "random_more": 0.4285157771717959
+   },
+   "line": 5.0,
+   "fit": {
+    "more": {
+     "control": 0.4285157771717959,
+     "ok": true
+    },
+    "natural": {
+     "control": 0.3506038176860148,
+     "ok": true
+    }
+   }
+  },
+  "primary": {
+   "pooled": {
+    "random": 1.8628912071535022,
+    "random_more": 1.5648286140089418
+   },
+   "line": 5.0,
+   "fit": {
+    "more": {
+     "control": 1.5648286140089418,
+     "ok": true
+    },
+    "natural": {
+     "control": 1.8628912071535022,
+     "ok": true
+    }
+   }
+  },
+  "works": {
+   "pooled": {
+    "random": 0.6309148264984227,
+    "random_more": 0.5257623554153522
+   },
+   "line": 5.0,
+   "fit": {
+    "more": {
+     "control": 0.5257623554153522,
+     "ok": true
+    },
+    "natural": {
+     "control": 0.6309148264984227,
+     "ok": true
+    }
+   }
+  },
+  "people": {
+   "pooled": {
+    "random": 4.859335038363171,
+    "random_more": 4.092071611253197
+   },
+   "line": 5.0,
+   "fit": {
+    "more": {
+     "control": 4.092071611253197,
+     "ok": true
+    },
+    "natural": {
+     "control": 4.859335038363171,
+     "ok": true
+    }
+   }
+  }
+ },
+ "comparisons": {
+  "more_helps": {
+   "pairs_ahead": 5,
+   "a_only": 139,
+   "b_only": 30,
+   "share_of_self": 0.14630872483221477,
+   "p": 5.677139451993253e-18,
+   "holds": true
+  }
+ },
+ "span_prediction": {
+  "p1_holds": 2,
+  "p1_asked": 2,
+  "p2_holds": 0,
+  "p2_asked": 3,
+  "numerically_fixed": [
+   "qwen7b->qwen1.5b",
+   "qwen1.5b->qwen7b",
+   "qwen14b->qwen1.5b"
+  ]
+ },
+ "pairs": {
+  "qwen7b->qwen1.5b": {
+   "groups": {
+    "places": {
+     "n": 469,
+     "reads": {
+      "natural": {
+       "k": 146,
+       "n": 469,
+       "pct": 31.13006396588486,
+       "ci": [
+        27.107032285065724,
+        35.45971311127843
+       ]
+      },
+      "more": {
+       "k": 166,
+       "n": 469,
+       "pct": 35.39445628997868,
+       "ci": [
+        31.201252869601447,
+        39.82498509254063
+       ]
+      },
+      "random": {
+       "k": 1,
+       "n": 469,
+       "pct": 0.21321961620469082,
+       "ci": [
+        0.0376474500834916,
+        1.1977768442256387
+       ]
+      },
+      "random_more": {
+       "k": 1,
+       "n": 469,
+       "pct": 0.21321961620469082,
+       "ci": [
+        0.0376474500834916,
+        1.1977768442256387
+       ]
+      },
+      "self_swap": {
+       "k": 275,
+       "n": 469,
+       "pct": 58.63539445628998,
+       "ci": [
+        54.12560562919902,
+        63.00486681654179
+       ]
+      },
+      "noop": {
+       "k": 468,
+       "n": 469,
+       "pct": 99.7867803837953,
+       "ci": [
+        98.80222315577436,
+        99.96235254991652
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.6036363636363636,
+      "natural": 0.5309090909090909
+     },
+     "retention_ci": {
+      "more": [
+       0.5413533834586466,
+       0.6666666666666666
+      ],
+      "natural": [
+       0.47038327526132406,
+       0.5942028985507246
+      ]
+     },
+     "control": {
+      "more": 0.21321961620469082,
+      "natural": 0.21321961620469082
+     },
+     "readable": true
+    },
+    "primary": {
+     "n": 173,
+     "reads": {
+      "natural": {
+       "k": 20,
+       "n": 173,
+       "pct": 11.560693641618498,
+       "ci": [
+        7.60952626781157,
+        17.181925517288768
+       ]
+      },
+      "more": {
+       "k": 29,
+       "n": 173,
+       "pct": 16.76300578034682,
+       "ci": [
+        11.932367763160704,
+        23.037684532226805
+       ]
+      },
+      "random": {
+       "k": 5,
+       "n": 173,
+       "pct": 2.8901734104046244,
+       "ci": [
+        1.2406768562089943,
+        6.58644074507939
+       ]
+      },
+      "random_more": {
+       "k": 4,
+       "n": 173,
+       "pct": 2.3121387283236996,
+       "ci": [
+        0.9027193027358965,
+        5.793442686298358
+       ]
+      },
+      "self_swap": {
+       "k": 70,
+       "n": 173,
+       "pct": 40.46242774566474,
+       "ci": [
+        33.43253524643573,
+        47.906697151371134
+       ]
+      },
+      "noop": {
+       "k": 170,
+       "n": 173,
+       "pct": 98.26589595375722,
+       "ci": [
+        95.02625819229753,
+        99.40853543092234
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.4142857142857143,
+      "natural": 0.2857142857142857
+     },
+     "retention_ci": {
+      "more": [
+       0.27848101265822783,
+       0.5573770491803278
+      ],
+      "natural": [
+       0.17567567567567569,
+       0.4027777777777778
+      ]
+     },
+     "control": {
+      "more": 2.3121387283236996,
+      "natural": 2.8901734104046244
+     },
+     "readable": true
+    },
+    "works": {
+     "n": 119,
+     "reads": {
+      "natural": {
+       "k": 10,
+       "n": 119,
+       "pct": 8.403361344537815,
+       "ci": [
+        4.6284309444990885,
+        14.779977933275218
+       ]
+      },
+      "more": {
+       "k": 16,
+       "n": 119,
+       "pct": 13.445378151260504,
+       "ci": [
+        8.4484422396931,
+        20.728644349866137
+       ]
+      },
+      "random": {
+       "k": 2,
+       "n": 119,
+       "pct": 1.680672268907563,
+       "ci": [
+        0.4621078613443866,
+        5.921397400716676
+       ]
+      },
+      "random_more": {
+       "k": 2,
+       "n": 119,
+       "pct": 1.680672268907563,
+       "ci": [
+        0.4621078613443866,
+        5.921397400716676
+       ]
+      },
+      "self_swap": {
+       "k": 53,
+       "n": 119,
+       "pct": 44.53781512605042,
+       "ci": [
+        35.917835196418764,
+        53.49943061581423
+       ]
+      },
+      "noop": {
+       "k": 118,
+       "n": 119,
+       "pct": 99.15966386554622,
+       "ci": [
+        95.39309817174006,
+        99.85150951816306
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.3018867924528302,
+      "natural": 0.18867924528301888
+     },
+     "retention_ci": {
+      "more": [
+       0.17647058823529413,
+       0.45098039215686275
+      ],
+      "natural": [
+       0.08695652173913043,
+       0.3018867924528302
+      ]
+     },
+     "control": {
+      "more": 1.680672268907563,
+      "natural": 1.680672268907563
+     },
+     "readable": true
+    },
+    "people": {
+     "n": 54,
+     "reads": {
+      "natural": {
+       "k": 10,
+       "n": 54,
+       "pct": 18.51851851851852,
+       "ci": [
+        10.382574505942957,
+        30.83620229137938
+       ]
+      },
+      "more": {
+       "k": 13,
+       "n": 54,
+       "pct": 24.074074074074073,
+       "ci": [
+        14.644154703850742,
+        36.94777912923824
+       ]
+      },
+      "random": {
+       "k": 3,
+       "n": 54,
+       "pct": 5.555555555555555,
+       "ci": [
+        1.9072922503838907,
+        15.107451463482944
+       ]
+      },
+      "random_more": {
+       "k": 2,
+       "n": 54,
+       "pct": 3.7037037037037037,
+       "ci": [
+        1.0216153585413057,
+        12.535409343403314
+       ]
+      },
+      "self_swap": {
+       "k": 17,
+       "n": 54,
+       "pct": 31.48148148148148,
+       "ci": [
+        20.67911428909822,
+        44.74369559167963
+       ]
+      },
+      "noop": {
+       "k": 52,
+       "n": 54,
+       "pct": 96.29629629629629,
+       "ci": [
+        87.46459065659668,
+        98.97838464145869
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.7647058823529411,
+      "natural": 0.5882352941176471
+     },
+     "retention_ci": {
+      "more": [
+       0.46153846153846156,
+       1.1818181818181819
+      ],
+      "natural": [
+       0.3125,
+       0.9285714285714286
+      ]
+     },
+     "control": {
+      "more": 3.7037037037037037,
+      "natural": 5.555555555555555
+     },
+     "readable": false
+    }
+   },
+   "swaps": 642,
+   "noop_all": 0.9937694704049844,
+   "compare_primary": {
+    "more_helps": {
+     "a_only": 13,
+     "b_only": 4,
+     "p": 0.049041748046875
+    }
+   },
+   "span": {
+    "places_nat": 0.676932509774084,
+    "places_more": 0.8988608909822476,
+    "primary_nat": 0.5378773326129582,
+    "primary_more": 0.8221769732546944,
+    "hit_more": 0.8316953561522744,
+    "miss_more": 0.8078314972420534
+   },
+   "by_relation": {
+    "pq:author": {
+     "kind": "works",
+     "n": 37,
+     "natural": 2,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 21,
+     "noop": 37
+    },
+    "pq:capital": {
+     "kind": "places",
+     "n": 237,
+     "natural": 77,
+     "more": 95,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 178,
+     "noop": 237
+    },
+    "pq:capital of": {
+     "kind": "places",
+     "n": 27,
+     "natural": 12,
+     "more": 10,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 20,
+     "noop": 27
+    },
+    "pq:composer": {
+     "kind": "works",
+     "n": 28,
+     "natural": 2,
+     "more": 5,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 6,
+     "noop": 28
+    },
+    "pq:country": {
+     "kind": "places",
+     "n": 205,
+     "natural": 57,
+     "more": 61,
+     "random": 1,
+     "random_more": 1,
+     "self_swap": 77,
+     "noop": 204
+    },
+    "pq:director": {
+     "kind": "works",
+     "n": 8,
+     "natural": 0,
+     "more": 0,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 5,
+     "noop": 8
+    },
+    "pq:father": {
+     "kind": "people",
+     "n": 11,
+     "natural": 0,
+     "more": 2,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 4,
+     "noop": 10
+    },
+    "pq:genre": {
+     "kind": "works",
+     "n": 29,
+     "natural": 4,
+     "more": 5,
+     "random": 2,
+     "random_more": 2,
+     "self_swap": 11,
+     "noop": 28
+    },
+    "pq:mother": {
+     "kind": "people",
+     "n": 2,
+     "natural": 0,
+     "more": 0,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 0,
+     "noop": 2
+    },
+    "pq:screenwriter": {
+     "kind": "works",
+     "n": 17,
+     "natural": 2,
+     "more": 5,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 10,
+     "noop": 17
+    },
+    "pq:sport": {
+     "kind": "people",
+     "n": 41,
+     "natural": 10,
+     "more": 11,
+     "random": 3,
+     "random_more": 2,
+     "self_swap": 13,
+     "noop": 40
+    }
+   },
+   "counts": {
+    "both": 2055,
+    "kept": 733,
+    "nonval": 653,
+    "pool": {
+     "n": 1402,
+     "by_kind": {
+      "other": 716,
+      "people": 372,
+      "places": 279,
+      "works": 35
+     },
+     "by_source": {
+      "counterfact": 1194,
+      "popqa": 208
+     }
+    },
+    "swaps": 642,
+    "case_only_shared": 0
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "swaps": 125,
+     "dropped": 2,
+     "natural": {
+      "n": 526,
+      "by_kind": {
+       "people": 52,
+       "places": 377,
+       "works": 97
+      },
+      "by_source": {
+       "popqa": 526
+      }
+     },
+     "added": {
+      "n": 1400,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 277,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1193,
+       "popqa": 207
+      }
+     },
+     "more_n": 1926,
+     "span_rank": {
+      "natural": 524,
+      "more": 1893
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 247,
+       "1e-04": 524,
+       "1e-06": 524,
+       "min_ratio": 2.3790296399539557e-09,
+       "distinct": 525,
+       "noise_ratio": 6.35008774452217e-08
+      },
+      "more": {
+       "1e-02": 266,
+       "1e-04": 1536,
+       "1e-06": 1536,
+       "min_ratio": 0.00010177604417549446,
+       "distinct": 1894,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.7751478552818298,
+      "more": 0.7702335119247437
+     },
+     "orth_error": {
+      "natural": 0.0002796649932861328,
+      "more": 0.0006428956985473633
+     }
+    },
+    {
+     "fold": 1,
+     "swaps": 140,
+     "dropped": 9,
+     "natural": {
+      "n": 510,
+      "by_kind": {
+       "people": 48,
+       "places": 368,
+       "works": 94
+      },
+      "by_source": {
+       "popqa": 510
+      }
+     },
+     "added": {
+      "n": 1393,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 270,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1185,
+       "popqa": 208
+      }
+     },
+     "more_n": 1903,
+     "span_rank": {
+      "natural": 507,
+      "more": 1876
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 247,
+       "1e-04": 507,
+       "1e-06": 507,
+       "min_ratio": 2.3696553608232307e-09,
+       "distinct": 508,
+       "noise_ratio": 6.415218933852884e-08
+      },
+      "more": {
+       "1e-02": 272,
+       "1e-04": 1536,
+       "1e-06": 1536,
+       "min_ratio": 0.00010041773202829063,
+       "distinct": 1877,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.7759889960289001,
+      "more": 0.7701627016067505
+     },
+     "orth_error": {
+      "natural": 0.00027501583099365234,
+      "more": 0.0006320476531982422
+     }
+    },
+    {
+     "fold": 2,
+     "swaps": 113,
+     "dropped": 4,
+     "natural": {
+      "n": 539,
+      "by_kind": {
+       "people": 49,
+       "places": 392,
+       "works": 98
+      },
+      "by_source": {
+       "popqa": 539
+      }
+     },
+     "added": {
+      "n": 1398,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 275,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1190,
+       "popqa": 208
+      }
+     },
+     "more_n": 1937,
+     "span_rank": {
+      "natural": 537,
+      "more": 1907
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 241,
+       "1e-04": 537,
+       "1e-06": 537,
+       "min_ratio": 2.321673298055771e-09,
+       "distinct": 538,
+       "noise_ratio": 5.717292950180308e-08
+      },
+      "more": {
+       "1e-02": 263,
+       "1e-04": 1536,
+       "1e-06": 1536,
+       "min_ratio": 0.00010170105088036507,
+       "distinct": 1908,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.7751396894454956,
+      "more": 0.7703188061714172
+     },
+     "orth_error": {
+      "natural": 0.0002924203872680664,
+      "more": 0.0006288290023803711
+     }
+    },
+    {
+     "fold": 3,
+     "swaps": 120,
+     "dropped": 7,
+     "natural": {
+      "n": 532,
+      "by_kind": {
+       "people": 52,
+       "places": 382,
+       "works": 98
+      },
+      "by_source": {
+       "popqa": 532
+      }
+     },
+     "added": {
+      "n": 1395,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 272,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1187,
+       "popqa": 208
+      }
+     },
+     "more_n": 1927,
+     "span_rank": {
+      "natural": 529,
+      "more": 1899
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 246,
+       "1e-04": 529,
+       "1e-06": 529,
+       "min_ratio": 2.379029195864746e-09,
+       "distinct": 530,
+       "noise_ratio": 6.013826947537382e-08
+      },
+      "more": {
+       "1e-02": 269,
+       "1e-04": 1535,
+       "1e-06": 1536,
+       "min_ratio": 9.915565169649199e-05,
+       "distinct": 1900,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.7775185108184814,
+      "more": 0.7707058787345886
+     },
+     "orth_error": {
+      "natural": 0.0002884864807128906,
+      "more": 0.00063323974609375
+     }
+    },
+    {
+     "fold": 4,
+     "swaps": 144,
+     "dropped": 7,
+     "natural": {
+      "n": 505,
+      "by_kind": {
+       "people": 47,
+       "places": 361,
+       "works": 97
+      },
+      "by_source": {
+       "popqa": 505
+      }
+     },
+     "added": {
+      "n": 1395,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 272,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1187,
+       "popqa": 208
+      }
+     },
+     "more_n": 1900,
+     "span_rank": {
+      "natural": 502,
+      "more": 1872
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 252,
+       "1e-04": 502,
+       "1e-06": 502,
+       "min_ratio": 2.2621502449027275e-09,
+       "distinct": 503,
+       "noise_ratio": 6.199294233510955e-08
+      },
+      "more": {
+       "1e-02": 276,
+       "1e-04": 1535,
+       "1e-06": 1536,
+       "min_ratio": 9.839985432336107e-05,
+       "distinct": 1873,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.7734283804893494,
+      "more": 0.769529402256012
+     },
+     "orth_error": {
+      "natural": 0.00028896331787109375,
+      "more": 0.0006580352783203125
+     }
+    }
+   ],
+   "widths": {
+    "donor": 3584,
+    "recipient": 1536
+   },
+   "agreement": {
+    "same_swaps": true,
+    "n": 642,
+    "natural_same": 642,
+    "self_swap_same": 642,
+    "random_same": 642,
+    "noop_same": 642
+   },
+   "compare_groups": {
+    "places": {
+     "a_only": 39,
+     "b_only": 19,
+     "p": 0.011928139715763175
+    },
+    "primary": {
+     "a_only": 13,
+     "b_only": 4,
+     "p": 0.049041748046875
+    },
+    "works": {
+     "a_only": 9,
+     "b_only": 3,
+     "p": 0.14599609375
+    },
+    "people": {
+     "a_only": 4,
+     "b_only": 1,
+     "p": 0.375
+    }
+   },
+   "span_prediction": {
+    "people_gain": 0.17647058823529405,
+    "works_gain": 0.1132075471698113,
+    "people_readable": false,
+    "people_control_more": 3.7037037037037037,
+    "works_compare": {
+     "a_only": 9,
+     "b_only": 3,
+     "p": 0.14599609375
+    },
+    "p1": null,
+    "p2": false
+   },
+   "numerically_fixed": true
+  },
+  "qwen1.5b->qwen7b": {
+   "groups": {
+    "places": {
+     "n": 469,
+     "reads": {
+      "natural": {
+       "k": 213,
+       "n": 469,
+       "pct": 45.41577825159915,
+       "ci": [
+        40.96505084511058,
+        49.94099464665665
+       ]
+      },
+      "more": {
+       "k": 227,
+       "n": 469,
+       "pct": 48.40085287846482,
+       "ci": [
+        43.90933252815202,
+        52.91835775967376
+       ]
+      },
+      "random": {
+       "k": 0,
+       "n": 469,
+       "pct": 0.0,
+       "ci": [
+        0.0,
+        0.8124496660192335
+       ]
+      },
+      "random_more": {
+       "k": 1,
+       "n": 469,
+       "pct": 0.21321961620469082,
+       "ci": [
+        0.0376474500834916,
+        1.1977768442256387
+       ]
+      },
+      "self_swap": {
+       "k": 291,
+       "n": 469,
+       "pct": 62.046908315565034,
+       "ci": [
+        57.573907053513175,
+        66.32415944486598
+       ]
+      },
+      "noop": {
+       "k": 468,
+       "n": 469,
+       "pct": 99.7867803837953,
+       "ci": [
+        98.80222315577436,
+        99.96235254991652
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.7800687285223368,
+      "natural": 0.7319587628865979
+     },
+     "retention_ci": {
+      "more": [
+       0.7191780821917808,
+       0.8406779661016949
+      ],
+      "natural": [
+       0.6714285714285714,
+       0.7896551724137931
+      ]
+     },
+     "control": {
+      "more": 0.21321961620469082,
+      "natural": 0.0
+     },
+     "readable": true
+    },
+    "primary": {
+     "n": 173,
+     "reads": {
+      "natural": {
+       "k": 24,
+       "n": 173,
+       "pct": 13.872832369942197,
+       "ci": [
+        9.502869000488467,
+        19.81240523362839
+       ]
+      },
+      "more": {
+       "k": 36,
+       "n": 173,
+       "pct": 20.809248554913296,
+       "ci": [
+        15.426719317963986,
+        27.460022263202443
+       ]
+      },
+      "random": {
+       "k": 3,
+       "n": 173,
+       "pct": 1.7341040462427746,
+       "ci": [
+        0.5914645690776626,
+        4.973741807702461
+       ]
+      },
+      "random_more": {
+       "k": 3,
+       "n": 173,
+       "pct": 1.7341040462427746,
+       "ci": [
+        0.5914645690776626,
+        4.973741807702461
+       ]
+      },
+      "self_swap": {
+       "k": 83,
+       "n": 173,
+       "pct": 47.97687861271676,
+       "ci": [
+        40.657302318662616,
+        55.38435303844794
+       ]
+      },
+      "noop": {
+       "k": 173,
+       "n": 173,
+       "pct": 100.0,
+       "ci": [
+        97.82766045998228,
+        100.0
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.43373493975903615,
+      "natural": 0.2891566265060241
+     },
+     "retention_ci": {
+      "more": [
+       0.32608695652173914,
+       0.5352112676056338
+      ],
+      "natural": [
+       0.19318181818181818,
+       0.3953488372093023
+      ]
+     },
+     "control": {
+      "more": 1.7341040462427746,
+      "natural": 1.7341040462427746
+     },
+     "readable": true
+    },
+    "works": {
+     "n": 119,
+     "reads": {
+      "natural": {
+       "k": 10,
+       "n": 119,
+       "pct": 8.403361344537815,
+       "ci": [
+        4.6284309444990885,
+        14.779977933275218
+       ]
+      },
+      "more": {
+       "k": 18,
+       "n": 119,
+       "pct": 15.126050420168067,
+       "ci": [
+        9.78721829192941,
+        22.646094201558135
+       ]
+      },
+      "random": {
+       "k": 1,
+       "n": 119,
+       "pct": 0.8403361344537815,
+       "ci": [
+        0.14849048183694993,
+        4.606901828259955
+       ]
+      },
+      "random_more": {
+       "k": 1,
+       "n": 119,
+       "pct": 0.8403361344537815,
+       "ci": [
+        0.14849048183694993,
+        4.606901828259955
+       ]
+      },
+      "self_swap": {
+       "k": 57,
+       "n": 119,
+       "pct": 47.89915966386555,
+       "ci": [
+        39.13036522440084,
+        56.79935239568877
+       ]
+      },
+      "noop": {
+       "k": 119,
+       "n": 119,
+       "pct": 100.0,
+       "ci": [
+        96.87272064186726,
+        100.0
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.3157894736842105,
+      "natural": 0.17543859649122806
+     },
+     "retention_ci": {
+      "more": [
+       0.19607843137254902,
+       0.4423076923076923
+      ],
+      "natural": [
+       0.08,
+       0.2857142857142857
+      ]
+     },
+     "control": {
+      "more": 0.8403361344537815,
+      "natural": 0.8403361344537815
+     },
+     "readable": true
+    },
+    "people": {
+     "n": 54,
+     "reads": {
+      "natural": {
+       "k": 14,
+       "n": 54,
+       "pct": 25.925925925925927,
+       "ci": [
+        16.118507964793903,
+        38.931144880217296
+       ]
+      },
+      "more": {
+       "k": 18,
+       "n": 54,
+       "pct": 33.333333333333336,
+       "ci": [
+        22.241243520150356,
+        46.6392853725497
+       ]
+      },
+      "random": {
+       "k": 2,
+       "n": 54,
+       "pct": 3.7037037037037037,
+       "ci": [
+        1.0216153585413057,
+        12.535409343403314
+       ]
+      },
+      "random_more": {
+       "k": 2,
+       "n": 54,
+       "pct": 3.7037037037037037,
+       "ci": [
+        1.0216153585413057,
+        12.535409343403314
+       ]
+      },
+      "self_swap": {
+       "k": 26,
+       "n": 54,
+       "pct": 48.148148148148145,
+       "ci": [
+        35.39375603654322,
+        61.14852495153457
+       ]
+      },
+      "noop": {
+       "k": 54,
+       "n": 54,
+       "pct": 100.0,
+       "ci": [
+        93.35841332189982,
+        100.0
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.6923076923076923,
+      "natural": 0.5384615384615384
+     },
+     "retention_ci": {
+      "more": [
+       0.5,
+       0.8695652173913043
+      ],
+      "natural": [
+       0.3333333333333333,
+       0.7391304347826086
+      ]
+     },
+     "control": {
+      "more": 3.7037037037037037,
+      "natural": 3.7037037037037037
+     },
+     "readable": false
+    }
+   },
+   "swaps": 642,
+   "noop_all": 0.9984423676012462,
+   "compare_primary": {
+    "more_helps": {
+     "a_only": 17,
+     "b_only": 5,
+     "p": 0.01690053939819336
+    }
+   },
+   "span": {
+    "places_nat": 0.8438056598085839,
+    "places_more": 1.000673197988254,
+    "primary_nat": 0.7413663461029185,
+    "primary_more": 1.0007174586974128,
+    "hit_more": 1.000716530614429,
+    "miss_more": 1.0007198972904936
+   },
+   "by_relation": {
+    "pq:author": {
+     "kind": "works",
+     "n": 37,
+     "natural": 2,
+     "more": 6,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 15,
+     "noop": 37
+    },
+    "pq:capital": {
+     "kind": "places",
+     "n": 237,
+     "natural": 134,
+     "more": 145,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 195,
+     "noop": 237
+    },
+    "pq:capital of": {
+     "kind": "places",
+     "n": 27,
+     "natural": 6,
+     "more": 6,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 11,
+     "noop": 26
+    },
+    "pq:composer": {
+     "kind": "works",
+     "n": 28,
+     "natural": 2,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 8,
+     "noop": 28
+    },
+    "pq:country": {
+     "kind": "places",
+     "n": 205,
+     "natural": 73,
+     "more": 76,
+     "random": 0,
+     "random_more": 1,
+     "self_swap": 85,
+     "noop": 205
+    },
+    "pq:director": {
+     "kind": "works",
+     "n": 8,
+     "natural": 0,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 5,
+     "noop": 8
+    },
+    "pq:father": {
+     "kind": "people",
+     "n": 11,
+     "natural": 1,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 3,
+     "noop": 11
+    },
+    "pq:genre": {
+     "kind": "works",
+     "n": 29,
+     "natural": 6,
+     "more": 10,
+     "random": 1,
+     "random_more": 1,
+     "self_swap": 17,
+     "noop": 29
+    },
+    "pq:mother": {
+     "kind": "people",
+     "n": 2,
+     "natural": 0,
+     "more": 0,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 0,
+     "noop": 2
+    },
+    "pq:screenwriter": {
+     "kind": "works",
+     "n": 17,
+     "natural": 0,
+     "more": 0,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 12,
+     "noop": 17
+    },
+    "pq:sport": {
+     "kind": "people",
+     "n": 41,
+     "natural": 13,
+     "more": 17,
+     "random": 2,
+     "random_more": 2,
+     "self_swap": 23,
+     "noop": 41
+    }
+   },
+   "counts": {
+    "both": 2055,
+    "kept": 733,
+    "nonval": 653,
+    "pool": {
+     "n": 1402,
+     "by_kind": {
+      "other": 716,
+      "people": 372,
+      "places": 279,
+      "works": 35
+     },
+     "by_source": {
+      "counterfact": 1194,
+      "popqa": 208
+     }
+    },
+    "swaps": 642,
+    "case_only_shared": 0
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "swaps": 125,
+     "dropped": 2,
+     "natural": {
+      "n": 526,
+      "by_kind": {
+       "people": 52,
+       "places": 377,
+       "works": 97
+      },
+      "by_source": {
+       "popqa": 526
+      }
+     },
+     "added": {
+      "n": 1400,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 277,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1193,
+       "popqa": 207
+      }
+     },
+     "more_n": 1926,
+     "span_rank": {
+      "natural": 524,
+      "more": 1536
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 247,
+       "1e-04": 524,
+       "1e-06": 524,
+       "min_ratio": 2.3790296399539557e-09,
+       "distinct": 525,
+       "noise_ratio": 6.35008774452217e-08
+      },
+      "more": {
+       "1e-02": 266,
+       "1e-04": 1536,
+       "1e-06": 1536,
+       "min_ratio": 0.00010177604417549446,
+       "distinct": 1894,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 1.290076494216919,
+      "more": 1.2983075380325317
+     },
+     "orth_error": {
+      "natural": 0.00027954578399658203,
+      "more": 0.0006428956985473633
+     }
+    },
+    {
+     "fold": 1,
+     "swaps": 140,
+     "dropped": 9,
+     "natural": {
+      "n": 510,
+      "by_kind": {
+       "people": 48,
+       "places": 368,
+       "works": 94
+      },
+      "by_source": {
+       "popqa": 510
+      }
+     },
+     "added": {
+      "n": 1393,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 270,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1185,
+       "popqa": 208
+      }
+     },
+     "more_n": 1903,
+     "span_rank": {
+      "natural": 507,
+      "more": 1536
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 247,
+       "1e-04": 507,
+       "1e-06": 507,
+       "min_ratio": 2.3696553608232307e-09,
+       "distinct": 508,
+       "noise_ratio": 6.415218933852884e-08
+      },
+      "more": {
+       "1e-02": 272,
+       "1e-04": 1536,
+       "1e-06": 1536,
+       "min_ratio": 0.00010041773202829063,
+       "distinct": 1877,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 1.2886780500411987,
+      "more": 1.2984269857406616
+     },
+     "orth_error": {
+      "natural": 0.00027501583099365234,
+      "more": 0.0006320476531982422
+     }
+    },
+    {
+     "fold": 2,
+     "swaps": 113,
+     "dropped": 4,
+     "natural": {
+      "n": 539,
+      "by_kind": {
+       "people": 49,
+       "places": 392,
+       "works": 98
+      },
+      "by_source": {
+       "popqa": 539
+      }
+     },
+     "added": {
+      "n": 1398,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 275,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1190,
+       "popqa": 208
+      }
+     },
+     "more_n": 1937,
+     "span_rank": {
+      "natural": 537,
+      "more": 1536
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 241,
+       "1e-04": 537,
+       "1e-06": 537,
+       "min_ratio": 2.321673298055771e-09,
+       "distinct": 538,
+       "noise_ratio": 5.717292950180308e-08
+      },
+      "more": {
+       "1e-02": 263,
+       "1e-04": 1536,
+       "1e-06": 1536,
+       "min_ratio": 0.00010170105088036507,
+       "distinct": 1908,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 1.2900900840759277,
+      "more": 1.2981637716293335
+     },
+     "orth_error": {
+      "natural": 0.0002924203872680664,
+      "more": 0.0006288290023803711
+     }
+    },
+    {
+     "fold": 3,
+     "swaps": 120,
+     "dropped": 7,
+     "natural": {
+      "n": 532,
+      "by_kind": {
+       "people": 52,
+       "places": 382,
+       "works": 98
+      },
+      "by_source": {
+       "popqa": 532
+      }
+     },
+     "added": {
+      "n": 1395,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 272,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1187,
+       "popqa": 208
+      }
+     },
+     "more_n": 1927,
+     "span_rank": {
+      "natural": 529,
+      "more": 1536
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 246,
+       "1e-04": 529,
+       "1e-06": 529,
+       "min_ratio": 2.379029195864746e-09,
+       "distinct": 530,
+       "noise_ratio": 6.013826947537382e-08
+      },
+      "more": {
+       "1e-02": 269,
+       "1e-04": 1535,
+       "1e-06": 1536,
+       "min_ratio": 9.915565169649199e-05,
+       "distinct": 1900,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 1.2861429452896118,
+      "more": 1.2975119352340698
+     },
+     "orth_error": {
+      "natural": 0.0002886056900024414,
+      "more": 0.00063323974609375
+     }
+    },
+    {
+     "fold": 4,
+     "swaps": 144,
+     "dropped": 7,
+     "natural": {
+      "n": 505,
+      "by_kind": {
+       "people": 47,
+       "places": 361,
+       "works": 97
+      },
+      "by_source": {
+       "popqa": 505
+      }
+     },
+     "added": {
+      "n": 1395,
+      "by_kind": {
+       "other": 716,
+       "people": 372,
+       "places": 272,
+       "works": 35
+      },
+      "by_source": {
+       "counterfact": 1187,
+       "popqa": 208
+      }
+     },
+     "more_n": 1900,
+     "span_rank": {
+      "natural": 502,
+      "more": 1536
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 252,
+       "1e-04": 502,
+       "1e-06": 502,
+       "min_ratio": 2.2621502449027275e-09,
+       "distinct": 503,
+       "noise_ratio": 6.199294233510955e-08
+      },
+      "more": {
+       "1e-02": 276,
+       "1e-04": 1535,
+       "1e-06": 1536,
+       "min_ratio": 9.839985432336107e-05,
+       "distinct": 1873,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 1.2929445505142212,
+      "more": 1.2994954586029053
+     },
+     "orth_error": {
+      "natural": 0.00028884410858154297,
+      "more": 0.0006581544876098633
+     }
+    }
+   ],
+   "widths": {
+    "donor": 1536,
+    "recipient": 3584
+   },
+   "agreement": {
+    "same_swaps": true,
+    "n": 642,
+    "natural_same": 642,
+    "self_swap_same": 642,
+    "random_same": 642,
+    "noop_same": 642
+   },
+   "compare_groups": {
+    "places": {
+     "a_only": 33,
+     "b_only": 19,
+     "p": 0.07039422106706228
+    },
+    "primary": {
+     "a_only": 17,
+     "b_only": 5,
+     "p": 0.01690053939819336
+    },
+    "works": {
+     "a_only": 12,
+     "b_only": 4,
+     "p": 0.076812744140625
+    },
+    "people": {
+     "a_only": 5,
+     "b_only": 1,
+     "p": 0.21875
+    }
+   },
+   "span_prediction": {
+    "people_gain": 0.15384615384615385,
+    "works_gain": 0.14035087719298245,
+    "people_readable": false,
+    "people_control_more": 3.7037037037037037,
+    "works_compare": {
+     "a_only": 12,
+     "b_only": 4,
+     "p": 0.076812744140625
+    },
+    "p1": null,
+    "p2": false
+   },
+   "numerically_fixed": true
+  },
+  "qwen14b->qwen7b": {
+   "groups": {
+    "places": {
+     "n": 570,
+     "reads": {
+      "natural": {
+       "k": 240,
+       "n": 570,
+       "pct": 42.10526315789474,
+       "ci": [
+        38.11808129632475,
+        46.198148130053525
+       ]
+      },
+      "more": {
+       "k": 267,
+       "n": 570,
+       "pct": 46.8421052631579,
+       "ci": [
+        42.78035317179255,
+        50.946138598758765
+       ]
+      },
+      "random": {
+       "k": 3,
+       "n": 570,
+       "pct": 0.5263157894736842,
+       "ci": [
+        0.17914969141853976,
+        1.5358880472187424
+       ]
+      },
+      "random_more": {
+       "k": 3,
+       "n": 570,
+       "pct": 0.5263157894736842,
+       "ci": [
+        0.17914969141853976,
+        1.5358880472187424
+       ]
+      },
+      "self_swap": {
+       "k": 364,
+       "n": 570,
+       "pct": 63.85964912280702,
+       "ci": [
+        59.83507393423394,
+        67.69865662834638
+       ]
+      },
+      "noop": {
+       "k": 567,
+       "n": 570,
+       "pct": 99.47368421052632,
+       "ci": [
+        98.46411195278124,
+        99.82085030858146
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.7335164835164835,
+      "natural": 0.6593406593406593
+     },
+     "retention_ci": {
+      "more": [
+       0.6853932584269663,
+       0.7849162011173184
+      ],
+      "natural": [
+       0.6066481994459834,
+       0.7111111111111111
+      ]
+     },
+     "control": {
+      "more": 0.5263157894736842,
+      "natural": 0.5263157894736842
+     },
+     "readable": true
+    },
+    "primary": {
+     "n": 412,
+     "reads": {
+      "natural": {
+       "k": 60,
+       "n": 412,
+       "pct": 14.563106796116505,
+       "ci": [
+        11.484379704018844,
+        18.296575351944767
+       ]
+      },
+      "more": {
+       "k": 90,
+       "n": 412,
+       "pct": 21.844660194174757,
+       "ci": [
+        18.124850413056876,
+        26.08467552181832
+       ]
+      },
+      "random": {
+       "k": 6,
+       "n": 412,
+       "pct": 1.4563106796116505,
+       "ci": [
+        0.6690952104568715,
+        3.1404322634658914
+       ]
+      },
+      "random_more": {
+       "k": 6,
+       "n": 412,
+       "pct": 1.4563106796116505,
+       "ci": [
+        0.6690952104568715,
+        3.1404322634658914
+       ]
+      },
+      "self_swap": {
+       "k": 250,
+       "n": 412,
+       "pct": 60.679611650485434,
+       "ci": [
+        55.885058112436795,
+        65.2768458433002
+       ]
+      },
+      "noop": {
+       "k": 409,
+       "n": 412,
+       "pct": 99.27184466019418,
+       "ci": [
+        97.88126642529464,
+        99.75206318867376
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.36,
+      "natural": 0.24
+     },
+     "retention_ci": {
+      "more": [
+       0.296875,
+       0.425531914893617
+      ],
+      "natural": [
+       0.18726591760299627,
+       0.2979591836734694
+      ]
+     },
+     "control": {
+      "more": 1.4563106796116505,
+      "natural": 1.4563106796116505
+     },
+     "readable": true
+    },
+    "works": {
+     "n": 297,
+     "reads": {
+      "natural": {
+       "k": 38,
+       "n": 297,
+       "pct": 12.794612794612794,
+       "ci": [
+        9.465313431376252,
+        17.074101330412013
+       ]
+      },
+      "more": {
+       "k": 56,
+       "n": 297,
+       "pct": 18.855218855218855,
+       "ci": [
+        14.814955289728424,
+        23.690889646610167
+       ]
+      },
+      "random": {
+       "k": 0,
+       "n": 297,
+       "pct": 0.0,
+       "ci": [
+        0.0,
+        1.2769510599597926
+       ]
+      },
+      "random_more": {
+       "k": 0,
+       "n": 297,
+       "pct": 0.0,
+       "ci": [
+        0.0,
+        1.2769510599597926
+       ]
+      },
+      "self_swap": {
+       "k": 187,
+       "n": 297,
+       "pct": 62.96296296296296,
+       "ci": [
+        57.337999271308284,
+        68.25686526870214
+       ]
+      },
+      "noop": {
+       "k": 297,
+       "n": 297,
+       "pct": 100.0,
+       "ci": [
+        98.7230489400402,
+        100.0
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.2994652406417112,
+      "natural": 0.20320855614973263
+     },
+     "retention_ci": {
+      "more": [
+       0.23529411764705882,
+       0.3675675675675676
+      ],
+      "natural": [
+       0.14619883040935672,
+       0.26666666666666666
+      ]
+     },
+     "control": {
+      "more": 0.0,
+      "natural": 0.0
+     },
+     "readable": true
+    },
+    "people": {
+     "n": 115,
+     "reads": {
+      "natural": {
+       "k": 22,
+       "n": 115,
+       "pct": 19.130434782608695,
+       "ci": [
+        12.986500788825312,
+        27.270109691006667
+       ]
+      },
+      "more": {
+       "k": 34,
+       "n": 115,
+       "pct": 29.565217391304348,
+       "ci": [
+        21.994658625708915,
+        38.45690042432069
+       ]
+      },
+      "random": {
+       "k": 6,
+       "n": 115,
+       "pct": 5.217391304347826,
+       "ci": [
+        2.4128220145076713,
+        10.91719037172745
+       ]
+      },
+      "random_more": {
+       "k": 6,
+       "n": 115,
+       "pct": 5.217391304347826,
+       "ci": [
+        2.4128220145076713,
+        10.91719037172745
+       ]
+      },
+      "self_swap": {
+       "k": 63,
+       "n": 115,
+       "pct": 54.78260869565217,
+       "ci": [
+        45.678262461131865,
+        63.57775563354204
+       ]
+      },
+      "noop": {
+       "k": 112,
+       "n": 115,
+       "pct": 97.3913043478261,
+       "ci": [
+        92.60981308647813,
+        99.10891166983616
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.5396825396825397,
+      "natural": 0.3492063492063492
+     },
+     "retention_ci": {
+      "more": [
+       0.3968253968253968,
+       0.6981132075471698
+      ],
+      "natural": [
+       0.23076923076923078,
+       0.49019607843137253
+      ]
+     },
+     "control": {
+      "more": 5.217391304347826,
+      "natural": 5.217391304347826
+     },
+     "readable": true
+    }
+   },
+   "swaps": 982,
+   "noop_all": 0.9938900203665988,
+   "compare_primary": {
+    "more_helps": {
+     "a_only": 37,
+     "b_only": 7,
+     "p": 5.299581744111492e-06
+    }
+   },
+   "span": {
+    "places_nat": 0.8382581528864409,
+    "places_more": 0.9478819994550002,
+    "primary_nat": 0.7193424517234552,
+    "primary_more": 0.8950699462184628,
+    "hit_more": 0.8992366511144756,
+    "miss_more": 0.8910732724257475
+   },
+   "by_relation": {
+    "pq:author": {
+     "kind": "works",
+     "n": 86,
+     "natural": 13,
+     "more": 17,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 52,
+     "noop": 86
+    },
+    "pq:capital": {
+     "kind": "places",
+     "n": 291,
+     "natural": 165,
+     "more": 183,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 236,
+     "noop": 289
+    },
+    "pq:capital of": {
+     "kind": "places",
+     "n": 34,
+     "natural": 5,
+     "more": 7,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 18,
+     "noop": 33
+    },
+    "pq:composer": {
+     "kind": "works",
+     "n": 59,
+     "natural": 9,
+     "more": 10,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 28,
+     "noop": 59
+    },
+    "pq:country": {
+     "kind": "places",
+     "n": 245,
+     "natural": 70,
+     "more": 77,
+     "random": 3,
+     "random_more": 3,
+     "self_swap": 110,
+     "noop": 245
+    },
+    "pq:director": {
+     "kind": "works",
+     "n": 38,
+     "natural": 4,
+     "more": 9,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 24,
+     "noop": 38
+    },
+    "pq:father": {
+     "kind": "people",
+     "n": 37,
+     "natural": 4,
+     "more": 6,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 18,
+     "noop": 36
+    },
+    "pq:genre": {
+     "kind": "works",
+     "n": 56,
+     "natural": 11,
+     "more": 15,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 32,
+     "noop": 56
+    },
+    "pq:mother": {
+     "kind": "people",
+     "n": 2,
+     "natural": 1,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 2,
+     "noop": 2
+    },
+    "pq:occupation": {
+     "kind": "people",
+     "n": 10,
+     "natural": 0,
+     "more": 2,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 4,
+     "noop": 8
+    },
+    "pq:place of birth": {
+     "kind": "people",
+     "n": 8,
+     "natural": 0,
+     "more": 0,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 3,
+     "noop": 8
+    },
+    "pq:producer": {
+     "kind": "works",
+     "n": 6,
+     "natural": 1,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 5,
+     "noop": 6
+    },
+    "pq:religion": {
+     "kind": "people",
+     "n": 8,
+     "natural": 2,
+     "more": 2,
+     "random": 1,
+     "random_more": 1,
+     "self_swap": 5,
+     "noop": 8
+    },
+    "pq:screenwriter": {
+     "kind": "works",
+     "n": 52,
+     "natural": 0,
+     "more": 4,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 46,
+     "noop": 52
+    },
+    "pq:sport": {
+     "kind": "people",
+     "n": 50,
+     "natural": 15,
+     "more": 23,
+     "random": 5,
+     "random_more": 5,
+     "self_swap": 31,
+     "noop": 50
+    }
+   },
+   "counts": {
+    "both": 2654,
+    "kept": 1119,
+    "nonval": 993,
+    "pool": {
+     "n": 1661,
+     "by_kind": {
+      "other": 757,
+      "people": 483,
+      "places": 350,
+      "works": 71
+     },
+     "by_source": {
+      "counterfact": 1393,
+      "popqa": 268
+     }
+    },
+    "swaps": 982,
+    "case_only_shared": 0
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "swaps": 187,
+     "dropped": 2,
+     "natural": {
+      "n": 802,
+      "by_kind": {
+       "people": 101,
+       "places": 458,
+       "works": 243
+      },
+      "by_source": {
+       "popqa": 802
+      }
+     },
+     "added": {
+      "n": 1659,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 348,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1392,
+       "popqa": 267
+      }
+     },
+     "more_n": 2461,
+     "span_rank": {
+      "natural": 798,
+      "more": 2423
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 282,
+       "1e-04": 798,
+       "1e-06": 798,
+       "min_ratio": 8.139530160988784e-10,
+       "distinct": 800,
+       "noise_ratio": 1.4135034120954515e-07
+      },
+      "more": {
+       "1e-02": 286,
+       "1e-04": 2388,
+       "1e-06": 2423,
+       "min_ratio": 2.3327220155522355e-09,
+       "distinct": 2425,
+       "noise_ratio": 8.166523457475705e-08
+      }
+     },
+     "scale": {
+      "natural": 0.4624500274658203,
+      "more": 0.4571668803691864
+     },
+     "orth_error": {
+      "natural": 0.0008776187896728516,
+      "more": 0.0012978315353393555
+     }
+    },
+    {
+     "fold": 1,
+     "swaps": 212,
+     "dropped": 10,
+     "natural": {
+      "n": 779,
+      "by_kind": {
+       "people": 94,
+       "places": 449,
+       "works": 236
+      },
+      "by_source": {
+       "popqa": 779
+      }
+     },
+     "added": {
+      "n": 1651,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 340,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1384,
+       "popqa": 267
+      }
+     },
+     "more_n": 2430,
+     "span_rank": {
+      "natural": 773,
+      "more": 2397
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 285,
+       "1e-04": 773,
+       "1e-06": 773,
+       "min_ratio": 8.411059626567408e-10,
+       "distinct": 775,
+       "noise_ratio": 1.4591935837415804e-07
+      },
+      "more": {
+       "1e-02": 291,
+       "1e-04": 2369,
+       "1e-06": 2397,
+       "min_ratio": 2.2899153684363682e-09,
+       "distinct": 2399,
+       "noise_ratio": 9.885077645321871e-08
+      }
+     },
+     "scale": {
+      "natural": 0.46207743883132935,
+      "more": 0.457075297832489
+     },
+     "orth_error": {
+      "natural": 0.0008790493011474609,
+      "more": 0.0013113021850585938
+     }
+    },
+    {
+     "fold": 2,
+     "swaps": 179,
+     "dropped": 5,
+     "natural": {
+      "n": 812,
+      "by_kind": {
+       "people": 102,
+       "places": 467,
+       "works": 243
+      },
+      "by_source": {
+       "popqa": 812
+      }
+     },
+     "added": {
+      "n": 1656,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 345,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1388,
+       "popqa": 268
+      }
+     },
+     "more_n": 2468,
+     "span_rank": {
+      "natural": 808,
+      "more": 2434
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 275,
+       "1e-04": 808,
+       "1e-06": 808,
+       "min_ratio": 7.60544960343168e-10,
+       "distinct": 809,
+       "noise_ratio": 1.6037749617225927e-07
+      },
+      "more": {
+       "1e-02": 283,
+       "1e-04": 2398,
+       "1e-06": 2434,
+       "min_ratio": 2.3203059473786425e-09,
+       "distinct": 2435,
+       "noise_ratio": 9.810527501485922e-08
+      }
+     },
+     "scale": {
+      "natural": 0.46179327368736267,
+      "more": 0.456944078207016
+     },
+     "orth_error": {
+      "natural": 0.000901341438293457,
+      "more": 0.0012967586517333984
+     }
+    },
+    {
+     "fold": 3,
+     "swaps": 184,
+     "dropped": 7,
+     "natural": {
+      "n": 806,
+      "by_kind": {
+       "people": 108,
+       "places": 461,
+       "works": 237
+      },
+      "by_source": {
+       "popqa": 806
+      }
+     },
+     "added": {
+      "n": 1654,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 343,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1386,
+       "popqa": 268
+      }
+     },
+     "more_n": 2460,
+     "span_rank": {
+      "natural": 800,
+      "more": 2426
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 277,
+       "1e-04": 800,
+       "1e-06": 800,
+       "min_ratio": 8.809308837953722e-10,
+       "distinct": 802,
+       "noise_ratio": 1.467225132500971e-07
+      },
+      "more": {
+       "1e-02": 285,
+       "1e-04": 2391,
+       "1e-06": 2426,
+       "min_ratio": 2.332945614469395e-09,
+       "distinct": 2428,
+       "noise_ratio": 8.262075823495252e-08
+      }
+     },
+     "scale": {
+      "natural": 0.4613194465637207,
+      "more": 0.4568358063697815
+     },
+     "orth_error": {
+      "natural": 0.0008656978607177734,
+      "more": 0.0013241767883300781
+     }
+    },
+    {
+     "fold": 4,
+     "swaps": 220,
+     "dropped": 9,
+     "natural": {
+      "n": 773,
+      "by_kind": {
+       "people": 95,
+       "places": 445,
+       "works": 233
+      },
+      "by_source": {
+       "popqa": 773
+      }
+     },
+     "added": {
+      "n": 1652,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 341,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1384,
+       "popqa": 268
+      }
+     },
+     "more_n": 2425,
+     "span_rank": {
+      "natural": 768,
+      "more": 2394
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 287,
+       "1e-04": 768,
+       "1e-06": 768,
+       "min_ratio": 7.475335350726198e-10,
+       "distinct": 770,
+       "noise_ratio": 1.37408505906933e-07
+      },
+      "more": {
+       "1e-02": 292,
+       "1e-04": 2369,
+       "1e-06": 2394,
+       "min_ratio": 2.3071853316736224e-09,
+       "distinct": 2396,
+       "noise_ratio": 8.63880345036705e-08
+      }
+     },
+     "scale": {
+      "natural": 0.463575541973114,
+      "more": 0.4574519395828247
+     },
+     "orth_error": {
+      "natural": 0.0008577108383178711,
+      "more": 0.0013021230697631836
+     }
+    }
+   ],
+   "widths": {
+    "donor": 5120,
+    "recipient": 3584
+   },
+   "agreement": {
+    "same_swaps": true,
+    "n": 982,
+    "natural_same": 982,
+    "self_swap_same": 982,
+    "random_same": 982,
+    "noop_same": 982
+   },
+   "compare_groups": {
+    "places": {
+     "a_only": 38,
+     "b_only": 11,
+     "p": 0.00014197068519905542
+    },
+    "primary": {
+     "a_only": 37,
+     "b_only": 7,
+     "p": 5.299581744111492e-06
+    },
+    "works": {
+     "a_only": 24,
+     "b_only": 6,
+     "p": 0.001430906355381012
+    },
+    "people": {
+     "a_only": 13,
+     "b_only": 1,
+     "p": 0.0018310546875
+    }
+   },
+   "span_prediction": {
+    "people_gain": 0.19047619047619047,
+    "works_gain": 0.09625668449197858,
+    "people_readable": true,
+    "people_control_more": 5.217391304347826,
+    "works_compare": {
+     "a_only": 24,
+     "b_only": 6,
+     "p": 0.001430906355381012
+    },
+    "p1": true,
+    "p2": null
+   },
+   "numerically_fixed": false
+  },
+  "qwen7b->qwen14b": {
+   "groups": {
+    "places": {
+     "n": 570,
+     "reads": {
+      "natural": {
+       "k": 283,
+       "n": 570,
+       "pct": 49.64912280701754,
+       "ci": [
+        45.56056634385075,
+        53.7423771862105
+       ]
+      },
+      "more": {
+       "k": 325,
+       "n": 570,
+       "pct": 57.01754385964912,
+       "ci": [
+        52.91978026089873,
+        61.02134913787612
+       ]
+      },
+      "random": {
+       "k": 3,
+       "n": 570,
+       "pct": 0.5263157894736842,
+       "ci": [
+        0.17914969141853976,
+        1.5358880472187424
+       ]
+      },
+      "random_more": {
+       "k": 5,
+       "n": 570,
+       "pct": 0.8771929824561403,
+       "ci": [
+        0.37524429194075815,
+        2.0368499166352665
+       ]
+      },
+      "self_swap": {
+       "k": 376,
+       "n": 570,
+       "pct": 65.96491228070175,
+       "ci": [
+        61.979702920908785,
+        69.73636646130402
+       ]
+      },
+      "noop": {
+       "k": 568,
+       "n": 570,
+       "pct": 99.64912280701755,
+       "ci": [
+        98.72976445875084,
+        99.90372603758124
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.8643617021276596,
+      "natural": 0.7526595744680851
+     },
+     "retention_ci": {
+      "more": [
+       0.8184210526315789,
+       0.9124668435013262
+      ],
+      "natural": [
+       0.7032418952618454,
+       0.8027397260273973
+      ]
+     },
+     "control": {
+      "more": 0.8771929824561403,
+      "natural": 0.5263157894736842
+     },
+     "readable": true
+    },
+    "primary": {
+     "n": 412,
+     "reads": {
+      "natural": {
+       "k": 63,
+       "n": 412,
+       "pct": 15.29126213592233,
+       "ci": [
+        12.137859632297896,
+        19.08595251155687
+       ]
+      },
+      "more": {
+       "k": 116,
+       "n": 412,
+       "pct": 28.155339805825243,
+       "ci": [
+        24.029590081164752,
+        32.68469728210049
+       ]
+      },
+      "random": {
+       "k": 6,
+       "n": 412,
+       "pct": 1.4563106796116505,
+       "ci": [
+        0.6690952104568715,
+        3.1404322634658914
+       ]
+      },
+      "random_more": {
+       "k": 3,
+       "n": 412,
+       "pct": 0.7281553398058253,
+       "ci": [
+        0.24793681132625114,
+        2.1187335747053533
+       ]
+      },
+      "self_swap": {
+       "k": 269,
+       "n": 412,
+       "pct": 65.29126213592232,
+       "ci": [
+        60.57231415275584,
+        69.72768469295849
+       ]
+      },
+      "noop": {
+       "k": 410,
+       "n": 412,
+       "pct": 99.51456310679612,
+       "ci": [
+        98.24750459135896,
+        99.86677738523981
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.4312267657992565,
+      "natural": 0.2342007434944238
+     },
+     "retention_ci": {
+      "more": [
+       0.3701067615658363,
+       0.4942528735632184
+      ],
+      "natural": [
+       0.18490566037735848,
+       0.2872340425531915
+      ]
+     },
+     "control": {
+      "more": 0.7281553398058253,
+      "natural": 1.4563106796116505
+     },
+     "readable": true
+    },
+    "works": {
+     "n": 297,
+     "reads": {
+      "natural": {
+       "k": 42,
+       "n": 297,
+       "pct": 14.141414141414142,
+       "ci": [
+        10.635231834039734,
+        18.563389633204157
+       ]
+      },
+      "more": {
+       "k": 82,
+       "n": 297,
+       "pct": 27.60942760942761,
+       "ci": [
+        22.83533562967035,
+        32.95535289212983
+       ]
+      },
+      "random": {
+       "k": 1,
+       "n": 297,
+       "pct": 0.3367003367003367,
+       "ci": [
+        0.05945909373711849,
+        1.8822936425865813
+       ]
+      },
+      "random_more": {
+       "k": 0,
+       "n": 297,
+       "pct": 0.0,
+       "ci": [
+        0.0,
+        1.2769510599597926
+       ]
+      },
+      "self_swap": {
+       "k": 206,
+       "n": 297,
+       "pct": 69.36026936026936,
+       "ci": [
+        63.89781795499358,
+        74.32827843593107
+       ]
+      },
+      "noop": {
+       "k": 296,
+       "n": 297,
+       "pct": 99.66329966329967,
+       "ci": [
+        98.11770635741344,
+        99.9405409062629
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.39805825242718446,
+      "natural": 0.20388349514563106
+     },
+     "retention_ci": {
+      "more": [
+       0.3253588516746411,
+       0.4682926829268293
+      ],
+      "natural": [
+       0.15023474178403756,
+       0.26108374384236455
+      ]
+     },
+     "control": {
+      "more": 0.0,
+      "natural": 0.3367003367003367
+     },
+     "readable": true
+    },
+    "people": {
+     "n": 115,
+     "reads": {
+      "natural": {
+       "k": 21,
+       "n": 115,
+       "pct": 18.26086956521739,
+       "ci": [
+        12.265283002248902,
+        26.308415096733274
+       ]
+      },
+      "more": {
+       "k": 34,
+       "n": 115,
+       "pct": 29.565217391304348,
+       "ci": [
+        21.994658625708915,
+        38.45690042432069
+       ]
+      },
+      "random": {
+       "k": 5,
+       "n": 115,
+       "pct": 4.3478260869565215,
+       "ci": [
+        1.8711825153428978,
+        9.77591749004242
+       ]
+      },
+      "random_more": {
+       "k": 3,
+       "n": 115,
+       "pct": 2.608695652173913,
+       "ci": [
+        0.8910883301638285,
+        7.390186913521882
+       ]
+      },
+      "self_swap": {
+       "k": 63,
+       "n": 115,
+       "pct": 54.78260869565217,
+       "ci": [
+        45.678262461131865,
+        63.57775563354204
+       ]
+      },
+      "noop": {
+       "k": 114,
+       "n": 115,
+       "pct": 99.1304347826087,
+       "ci": [
+        95.2382104532502,
+        99.84633906476368
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.5396825396825397,
+      "natural": 0.3333333333333333
+     },
+     "retention_ci": {
+      "more": [
+       0.4057971014492754,
+       0.6785714285714286
+      ],
+      "natural": [
+       0.21212121212121213,
+       0.45901639344262296
+      ]
+     },
+     "control": {
+      "more": 2.608695652173913,
+      "natural": 4.3478260869565215
+     },
+     "readable": true
+    }
+   },
+   "swaps": 982,
+   "noop_all": 0.9959266802443992,
+   "compare_primary": {
+    "more_helps": {
+     "a_only": 64,
+     "b_only": 11,
+     "p": 3.108521862394645e-10
+    }
+   },
+   "span": {
+    "places_nat": 0.7987765655182956,
+    "places_more": 0.9584681851822033,
+    "primary_nat": 0.6761241953060465,
+    "primary_more": 0.9197489776946965,
+    "hit_more": 0.9223948444161459,
+    "miss_more": 0.9174502359496223
+   },
+   "by_relation": {
+    "pq:author": {
+     "kind": "works",
+     "n": 86,
+     "natural": 14,
+     "more": 25,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 61,
+     "noop": 86
+    },
+    "pq:capital": {
+     "kind": "places",
+     "n": 291,
+     "natural": 192,
+     "more": 208,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 249,
+     "noop": 291
+    },
+    "pq:capital of": {
+     "kind": "places",
+     "n": 34,
+     "natural": 12,
+     "more": 12,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 14,
+     "noop": 34
+    },
+    "pq:composer": {
+     "kind": "works",
+     "n": 59,
+     "natural": 10,
+     "more": 12,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 34,
+     "noop": 59
+    },
+    "pq:country": {
+     "kind": "places",
+     "n": 245,
+     "natural": 79,
+     "more": 105,
+     "random": 3,
+     "random_more": 5,
+     "self_swap": 113,
+     "noop": 243
+    },
+    "pq:director": {
+     "kind": "works",
+     "n": 38,
+     "natural": 5,
+     "more": 13,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 30,
+     "noop": 38
+    },
+    "pq:father": {
+     "kind": "people",
+     "n": 37,
+     "natural": 8,
+     "more": 6,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 16,
+     "noop": 36
+    },
+    "pq:genre": {
+     "kind": "works",
+     "n": 56,
+     "natural": 5,
+     "more": 18,
+     "random": 1,
+     "random_more": 0,
+     "self_swap": 34,
+     "noop": 55
+    },
+    "pq:mother": {
+     "kind": "people",
+     "n": 2,
+     "natural": 2,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 2,
+     "noop": 2
+    },
+    "pq:occupation": {
+     "kind": "people",
+     "n": 10,
+     "natural": 0,
+     "more": 3,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 7,
+     "noop": 10
+    },
+    "pq:place of birth": {
+     "kind": "people",
+     "n": 8,
+     "natural": 1,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 5,
+     "noop": 8
+    },
+    "pq:producer": {
+     "kind": "works",
+     "n": 6,
+     "natural": 1,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 6,
+     "noop": 6
+    },
+    "pq:religion": {
+     "kind": "people",
+     "n": 8,
+     "natural": 1,
+     "more": 2,
+     "random": 1,
+     "random_more": 0,
+     "self_swap": 3,
+     "noop": 8
+    },
+    "pq:screenwriter": {
+     "kind": "works",
+     "n": 52,
+     "natural": 7,
+     "more": 13,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 41,
+     "noop": 52
+    },
+    "pq:sport": {
+     "kind": "people",
+     "n": 50,
+     "natural": 9,
+     "more": 21,
+     "random": 4,
+     "random_more": 3,
+     "self_swap": 30,
+     "noop": 50
+    }
+   },
+   "counts": {
+    "both": 2654,
+    "kept": 1119,
+    "nonval": 993,
+    "pool": {
+     "n": 1661,
+     "by_kind": {
+      "other": 757,
+      "people": 483,
+      "places": 350,
+      "works": 71
+     },
+     "by_source": {
+      "counterfact": 1393,
+      "popqa": 268
+     }
+    },
+    "swaps": 982,
+    "case_only_shared": 0
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "swaps": 187,
+     "dropped": 2,
+     "natural": {
+      "n": 802,
+      "by_kind": {
+       "people": 101,
+       "places": 458,
+       "works": 243
+      },
+      "by_source": {
+       "popqa": 802
+      }
+     },
+     "added": {
+      "n": 1659,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 348,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1392,
+       "popqa": 267
+      }
+     },
+     "more_n": 2461,
+     "span_rank": {
+      "natural": 799,
+      "more": 2424
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 363,
+       "1e-04": 798,
+       "1e-06": 798,
+       "min_ratio": 7.418452518948015e-10,
+       "distinct": 800,
+       "noise_ratio": 1.2773216440109536e-07
+      },
+      "more": {
+       "1e-02": 391,
+       "1e-04": 2401,
+       "1e-06": 2423,
+       "min_ratio": 2.109566965557974e-09,
+       "distinct": 2425,
+       "noise_ratio": 7.113607836117808e-08
+      }
+     },
+     "scale": {
+      "natural": 1.4936004877090454,
+      "more": 1.5345603227615356
+     },
+     "orth_error": {
+      "natural": 0.0008205175399780273,
+      "more": 0.0012840032577514648
+     }
+    },
+    {
+     "fold": 1,
+     "swaps": 212,
+     "dropped": 10,
+     "natural": {
+      "n": 779,
+      "by_kind": {
+       "people": 94,
+       "places": 449,
+       "works": 236
+      },
+      "by_source": {
+       "popqa": 779
+      }
+     },
+     "added": {
+      "n": 1651,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 340,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1384,
+       "popqa": 267
+      }
+     },
+     "more_n": 2430,
+     "span_rank": {
+      "natural": 774,
+      "more": 2398
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 368,
+       "1e-04": 773,
+       "1e-06": 773,
+       "min_ratio": 7.188777351174735e-10,
+       "distinct": 775,
+       "noise_ratio": 1.339387125653957e-07
+      },
+      "more": {
+       "1e-02": 402,
+       "1e-04": 2380,
+       "1e-06": 2397,
+       "min_ratio": 2.0843196057995783e-09,
+       "distinct": 2399,
+       "noise_ratio": 7.772618459966907e-08
+      }
+     },
+     "scale": {
+      "natural": 1.4998033046722412,
+      "more": 1.537412405014038
+     },
+     "orth_error": {
+      "natural": 0.0008164644241333008,
+      "more": 0.0012465715408325195
+     }
+    },
+    {
+     "fold": 2,
+     "swaps": 179,
+     "dropped": 5,
+     "natural": {
+      "n": 812,
+      "by_kind": {
+       "people": 102,
+       "places": 467,
+       "works": 243
+      },
+      "by_source": {
+       "popqa": 812
+      }
+     },
+     "added": {
+      "n": 1656,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 345,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1388,
+       "popqa": 268
+      }
+     },
+     "more_n": 2468,
+     "span_rank": {
+      "natural": 808,
+      "more": 2434
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 358,
+       "1e-04": 808,
+       "1e-06": 808,
+       "min_ratio": 7.757097186811279e-10,
+       "distinct": 809,
+       "noise_ratio": 1.7092153825615242e-07
+      },
+      "more": {
+       "1e-02": 391,
+       "1e-04": 2410,
+       "1e-06": 2434,
+       "min_ratio": 2.138480059699077e-09,
+       "distinct": 2435,
+       "noise_ratio": 8.666296480441815e-08
+      }
+     },
+     "scale": {
+      "natural": 1.5000889301300049,
+      "more": 1.536712884902954
+     },
+     "orth_error": {
+      "natural": 0.000809788703918457,
+      "more": 0.0012274980545043945
+     }
+    },
+    {
+     "fold": 3,
+     "swaps": 184,
+     "dropped": 7,
+     "natural": {
+      "n": 806,
+      "by_kind": {
+       "people": 108,
+       "places": 461,
+       "works": 237
+      },
+      "by_source": {
+       "popqa": 806
+      }
+     },
+     "added": {
+      "n": 1654,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 343,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1386,
+       "popqa": 268
+      }
+     },
+     "more_n": 2460,
+     "span_rank": {
+      "natural": 801,
+      "more": 2427
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 359,
+       "1e-04": 800,
+       "1e-06": 800,
+       "min_ratio": 7.560915782356403e-10,
+       "distinct": 802,
+       "noise_ratio": 1.3547872868002742e-07
+      },
+      "more": {
+       "1e-02": 392,
+       "1e-04": 2404,
+       "1e-06": 2426,
+       "min_ratio": 2.0764077124368896e-09,
+       "distinct": 2428,
+       "noise_ratio": 7.191665929440205e-08
+      }
+     },
+     "scale": {
+      "natural": 1.5004385709762573,
+      "more": 1.5370410680770874
+     },
+     "orth_error": {
+      "natural": 0.0008099079132080078,
+      "more": 0.001241445541381836
+     }
+    },
+    {
+     "fold": 4,
+     "swaps": 220,
+     "dropped": 9,
+     "natural": {
+      "n": 773,
+      "by_kind": {
+       "people": 95,
+       "places": 445,
+       "works": 233
+      },
+      "by_source": {
+       "popqa": 773
+      }
+     },
+     "added": {
+      "n": 1652,
+      "by_kind": {
+       "other": 757,
+       "people": 483,
+       "places": 341,
+       "works": 71
+      },
+      "by_source": {
+       "counterfact": 1384,
+       "popqa": 268
+      }
+     },
+     "more_n": 2425,
+     "span_rank": {
+      "natural": 769,
+      "more": 2395
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 371,
+       "1e-04": 768,
+       "1e-06": 768,
+       "min_ratio": 7.524171841133409e-10,
+       "distinct": 770,
+       "noise_ratio": 1.30208121618125e-07
+      },
+      "more": {
+       "1e-02": 406,
+       "1e-04": 2380,
+       "1e-06": 2394,
+       "min_ratio": 2.114016073306857e-09,
+       "distinct": 2396,
+       "noise_ratio": 7.596796081088542e-08
+      }
+     },
+     "scale": {
+      "natural": 1.4998393058776855,
+      "more": 1.5372108221054077
+     },
+     "orth_error": {
+      "natural": 0.0008039474487304688,
+      "more": 0.0012357234954833984
+     }
+    }
+   ],
+   "widths": {
+    "donor": 3584,
+    "recipient": 5120
+   },
+   "agreement": {
+    "same_swaps": true,
+    "n": 982,
+    "natural_same": 982,
+    "self_swap_same": 982,
+    "random_same": 982,
+    "noop_same": 982
+   },
+   "compare_groups": {
+    "places": {
+     "a_only": 54,
+     "b_only": 12,
+     "p": 1.6944941229476377e-07
+    },
+    "primary": {
+     "a_only": 64,
+     "b_only": 11,
+     "p": 3.108521862394645e-10
+    },
+    "works": {
+     "a_only": 46,
+     "b_only": 6,
+     "p": 1.0325821975243343e-08
+    },
+    "people": {
+     "a_only": 18,
+     "b_only": 5,
+     "p": 0.010622024536132812
+    }
+   },
+   "span_prediction": {
+    "people_gain": 0.20634920634920634,
+    "works_gain": 0.1941747572815534,
+    "people_readable": true,
+    "people_control_more": 2.608695652173913,
+    "works_compare": {
+     "a_only": 46,
+     "b_only": 6,
+     "p": 1.0325821975243343e-08
+    },
+    "p1": true,
+    "p2": null
+   },
+   "numerically_fixed": false
+  },
+  "qwen14b->qwen1.5b": {
+   "groups": {
+    "places": {
+     "n": 489,
+     "reads": {
+      "natural": {
+       "k": 128,
+       "n": 489,
+       "pct": 26.175869120654397,
+       "ci": [
+        22.47605732061211,
+        30.24708942674038
+       ]
+      },
+      "more": {
+       "k": 151,
+       "n": 489,
+       "pct": 30.879345603271982,
+       "ci": [
+        26.946790513155054,
+        35.10998391497763
+       ]
+      },
+      "random": {
+       "k": 2,
+       "n": 489,
+       "pct": 0.40899795501022496,
+       "ci": [
+        0.11223139042734684,
+        1.4788680622162609
+       ]
+      },
+      "random_more": {
+       "k": 1,
+       "n": 489,
+       "pct": 0.20449897750511248,
+       "ci": [
+        0.0361072877269995,
+        1.1491822657522521
+       ]
+      },
+      "self_swap": {
+       "k": 255,
+       "n": 489,
+       "pct": 52.147239263803684,
+       "ci": [
+        47.720135486776556,
+        56.54086845444917
+       ]
+      },
+      "noop": {
+       "k": 485,
+       "n": 489,
+       "pct": 99.18200408997956,
+       "ci": [
+        97.91582483646314,
+        99.68145591256453
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.592156862745098,
+      "natural": 0.5019607843137255
+     },
+     "retention_ci": {
+      "more": [
+       0.5173745173745173,
+       0.6666666666666666
+      ],
+      "natural": [
+       0.42805755395683454,
+       0.5714285714285714
+      ]
+     },
+     "control": {
+      "more": 0.20449897750511248,
+      "natural": 0.40899795501022496
+     },
+     "readable": true
+    },
+    "primary": {
+     "n": 172,
+     "reads": {
+      "natural": {
+       "k": 19,
+       "n": 172,
+       "pct": 11.046511627906977,
+       "ci": [
+        7.186731318892836,
+        16.608320591462846
+       ]
+      },
+      "more": {
+       "k": 24,
+       "n": 172,
+       "pct": 13.953488372093023,
+       "ci": [
+        9.559231341060952,
+        19.922756993895053
+       ]
+      },
+      "random": {
+       "k": 5,
+       "n": 172,
+       "pct": 2.9069767441860463,
+       "ci": [
+        1.2479266745217172,
+        6.623703246953064
+       ]
+      },
+      "random_more": {
+       "k": 5,
+       "n": 172,
+       "pct": 2.9069767441860463,
+       "ci": [
+        1.2479266745217172,
+        6.623703246953064
+       ]
+      },
+      "self_swap": {
+       "k": 73,
+       "n": 172,
+       "pct": 42.44186046511628,
+       "ci": [
+        35.29968586614049,
+        49.91427942989867
+       ]
+      },
+      "noop": {
+       "k": 171,
+       "n": 172,
+       "pct": 99.4186046511628,
+       "ci": [
+        96.78062096119831,
+        99.89729825700715
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.3287671232876712,
+      "natural": 0.2602739726027397
+     },
+     "retention_ci": {
+      "more": [
+       0.22058823529411764,
+       0.4430379746835443
+      ],
+      "natural": [
+       0.16393442622950818,
+       0.359375
+      ]
+     },
+     "control": {
+      "more": 2.9069767441860463,
+      "natural": 2.9069767441860463
+     },
+     "readable": true
+    },
+    "works": {
+     "n": 119,
+     "reads": {
+      "natural": {
+       "k": 9,
+       "n": 119,
+       "pct": 7.563025210084033,
+       "ci": [
+        4.029678443426152,
+        13.750617482383994
+       ]
+      },
+      "more": {
+       "k": 15,
+       "n": 119,
+       "pct": 12.605042016806722,
+       "ci": [
+        7.789652162425514,
+        19.759321475169568
+       ]
+      },
+      "random": {
+       "k": 2,
+       "n": 119,
+       "pct": 1.680672268907563,
+       "ci": [
+        0.4621078613443866,
+        5.921397400716676
+       ]
+      },
+      "random_more": {
+       "k": 2,
+       "n": 119,
+       "pct": 1.680672268907563,
+       "ci": [
+        0.4621078613443866,
+        5.921397400716676
+       ]
+      },
+      "self_swap": {
+       "k": 49,
+       "n": 119,
+       "pct": 41.1764705882353,
+       "ci": [
+        32.744744181799824,
+        50.16006982257654
+       ]
+      },
+      "noop": {
+       "k": 118,
+       "n": 119,
+       "pct": 99.15966386554622,
+       "ci": [
+        95.39309817174006,
+        99.85150951816306
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.30612244897959184,
+      "natural": 0.1836734693877551
+     },
+     "retention_ci": {
+      "more": [
+       0.18604651162790697,
+       0.4444444444444444
+      ],
+      "natural": [
+       0.0784313725490196,
+       0.2982456140350877
+      ]
+     },
+     "control": {
+      "more": 1.680672268907563,
+      "natural": 1.680672268907563
+     },
+     "readable": true
+    },
+    "people": {
+     "n": 53,
+     "reads": {
+      "natural": {
+       "k": 10,
+       "n": 53,
+       "pct": 18.867924528301888,
+       "ci": [
+        10.585211943149554,
+        31.358716447325026
+       ]
+      },
+      "more": {
+       "k": 9,
+       "n": 53,
+       "pct": 16.9811320754717,
+       "ci": [
+        9.199841772223753,
+        29.22553682373413
+       ]
+      },
+      "random": {
+       "k": 3,
+       "n": 53,
+       "pct": 5.660377358490566,
+       "ci": [
+        1.9436308927314183,
+        15.37044893612632
+       ]
+      },
+      "random_more": {
+       "k": 3,
+       "n": 53,
+       "pct": 5.660377358490566,
+       "ci": [
+        1.9436308927314183,
+        15.37044893612632
+       ]
+      },
+      "self_swap": {
+       "k": 24,
+       "n": 53,
+       "pct": 45.283018867924525,
+       "ci": [
+        32.657368160147456,
+        58.546257353560804
+       ]
+      },
+      "noop": {
+       "k": 53,
+       "n": 53,
+       "pct": 100.0,
+       "ci": [
+        93.24156955469233,
+        100.0
+       ]
+      }
+     },
+     "retention": {
+      "more": 0.375,
+      "natural": 0.4166666666666667
+     },
+     "retention_ci": {
+      "more": [
+       0.18181818181818182,
+       0.5789473684210527
+      ],
+      "natural": [
+       0.2222222222222222,
+       0.6190476190476191
+      ]
+     },
+     "control": {
+      "more": 5.660377358490566,
+      "natural": 5.660377358490566
+     },
+     "readable": false
+    }
+   },
+   "swaps": 661,
+   "noop_all": 0.9924357034795764,
+   "compare_primary": {
+    "more_helps": {
+     "a_only": 8,
+     "b_only": 3,
+     "p": 0.2265625
+    }
+   },
+   "span": {
+    "places_nat": 0.6806890149667463,
+    "places_more": 0.8556109782620686,
+    "primary_nat": 0.5051605372234832,
+    "primary_more": 0.733830388895301,
+    "hit_more": 0.7600388824939728,
+    "miss_more": 0.7337821296283177
+   },
+   "by_relation": {
+    "pq:author": {
+     "kind": "works",
+     "n": 37,
+     "natural": 1,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 17,
+     "noop": 37
+    },
+    "pq:capital": {
+     "kind": "places",
+     "n": 240,
+     "natural": 65,
+     "more": 78,
+     "random": 1,
+     "random_more": 0,
+     "self_swap": 164,
+     "noop": 237
+    },
+    "pq:capital of": {
+     "kind": "places",
+     "n": 32,
+     "natural": 7,
+     "more": 9,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 19,
+     "noop": 32
+    },
+    "pq:composer": {
+     "kind": "works",
+     "n": 29,
+     "natural": 3,
+     "more": 6,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 8,
+     "noop": 29
+    },
+    "pq:country": {
+     "kind": "places",
+     "n": 217,
+     "natural": 56,
+     "more": 64,
+     "random": 1,
+     "random_more": 1,
+     "self_swap": 72,
+     "noop": 216
+    },
+    "pq:director": {
+     "kind": "works",
+     "n": 9,
+     "natural": 0,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 3,
+     "noop": 9
+    },
+    "pq:father": {
+     "kind": "people",
+     "n": 11,
+     "natural": 2,
+     "more": 1,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 4,
+     "noop": 11
+    },
+    "pq:genre": {
+     "kind": "works",
+     "n": 28,
+     "natural": 4,
+     "more": 4,
+     "random": 2,
+     "random_more": 2,
+     "self_swap": 13,
+     "noop": 27
+    },
+    "pq:religion": {
+     "kind": "people",
+     "n": 2,
+     "natural": 2,
+     "more": 2,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 2,
+     "noop": 2
+    },
+    "pq:screenwriter": {
+     "kind": "works",
+     "n": 16,
+     "natural": 1,
+     "more": 3,
+     "random": 0,
+     "random_more": 0,
+     "self_swap": 8,
+     "noop": 16
+    },
+    "pq:sport": {
+     "kind": "people",
+     "n": 40,
+     "natural": 6,
+     "more": 6,
+     "random": 3,
+     "random_more": 3,
+     "self_swap": 18,
+     "noop": 40
+    }
+   },
+   "counts": {
+    "both": 1941,
+    "kept": 753,
+    "nonval": 669,
+    "pool": {
+     "n": 1272,
+     "by_kind": {
+      "other": 624,
+      "people": 344,
+      "places": 266,
+      "works": 38
+     },
+     "by_source": {
+      "counterfact": 1063,
+      "popqa": 209
+     }
+    },
+    "swaps": 661,
+    "case_only_shared": 0
+   },
+   "folds": [
+    {
+     "fold": 0,
+     "swaps": 129,
+     "dropped": 2,
+     "natural": {
+      "n": 538,
+      "by_kind": {
+       "people": 51,
+       "places": 390,
+       "works": 97
+      },
+      "by_source": {
+       "popqa": 538
+      }
+     },
+     "added": {
+      "n": 1270,
+      "by_kind": {
+       "other": 624,
+       "people": 344,
+       "places": 264,
+       "works": 38
+      },
+      "by_source": {
+       "counterfact": 1062,
+       "popqa": 208
+      }
+     },
+     "more_n": 1808,
+     "span_rank": {
+      "natural": 536,
+      "more": 1771
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 204,
+       "1e-04": 536,
+       "1e-06": 536,
+       "min_ratio": 1.8530083023549082e-09,
+       "distinct": 537,
+       "noise_ratio": 7.669525814435474e-08
+      },
+      "more": {
+       "1e-02": 224,
+       "1e-04": 1452,
+       "1e-06": 1536,
+       "min_ratio": 3.10095856548287e-05,
+       "distinct": 1772,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.449586421251297,
+      "more": 0.44070717692375183
+     },
+     "orth_error": {
+      "natural": 0.0003159046173095703,
+      "more": 0.0006847381591796875
+     }
+    },
+    {
+     "fold": 1,
+     "swaps": 151,
+     "dropped": 10,
+     "natural": {
+      "n": 517,
+      "by_kind": {
+       "people": 46,
+       "places": 378,
+       "works": 93
+      },
+      "by_source": {
+       "popqa": 517
+      }
+     },
+     "added": {
+      "n": 1262,
+      "by_kind": {
+       "other": 624,
+       "people": 344,
+       "places": 256,
+       "works": 38
+      },
+      "by_source": {
+       "counterfact": 1053,
+       "popqa": 209
+      }
+     },
+     "more_n": 1779,
+     "span_rank": {
+      "natural": 514,
+      "more": 1749
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 203,
+       "1e-04": 514,
+       "1e-06": 514,
+       "min_ratio": 1.8193057060855722e-09,
+       "distinct": 515,
+       "noise_ratio": 7.5600382842822e-08
+      },
+      "more": {
+       "1e-02": 228,
+       "1e-04": 1454,
+       "1e-06": 1536,
+       "min_ratio": 2.9340149922063574e-05,
+       "distinct": 1750,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.4503740072250366,
+      "more": 0.4406296908855438
+     },
+     "orth_error": {
+      "natural": 0.0003139972686767578,
+      "more": 0.0006841421127319336
+     }
+    },
+    {
+     "fold": 2,
+     "swaps": 115,
+     "dropped": 5,
+     "natural": {
+      "n": 552,
+      "by_kind": {
+       "people": 45,
+       "places": 408,
+       "works": 99
+      },
+      "by_source": {
+       "popqa": 552
+      }
+     },
+     "added": {
+      "n": 1267,
+      "by_kind": {
+       "other": 624,
+       "people": 344,
+       "places": 261,
+       "works": 38
+      },
+      "by_source": {
+       "counterfact": 1058,
+       "popqa": 209
+      }
+     },
+     "more_n": 1819,
+     "span_rank": {
+      "natural": 550,
+      "more": 1786
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 199,
+       "1e-04": 550,
+       "1e-06": 550,
+       "min_ratio": 1.832101470533587e-09,
+       "distinct": 551,
+       "noise_ratio": 7.345290242710689e-08
+      },
+      "more": {
+       "1e-02": 222,
+       "1e-04": 1455,
+       "1e-06": 1536,
+       "min_ratio": 3.348398604430258e-05,
+       "distinct": 1787,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.45019373297691345,
+      "more": 0.44088760018348694
+     },
+     "orth_error": {
+      "natural": 0.0003281831741333008,
+      "more": 0.0006676912307739258
+     }
+    },
+    {
+     "fold": 3,
+     "swaps": 124,
+     "dropped": 7,
+     "natural": {
+      "n": 544,
+      "by_kind": {
+       "people": 49,
+       "places": 398,
+       "works": 97
+      },
+      "by_source": {
+       "popqa": 544
+      }
+     },
+     "added": {
+      "n": 1265,
+      "by_kind": {
+       "other": 624,
+       "people": 344,
+       "places": 259,
+       "works": 38
+      },
+      "by_source": {
+       "counterfact": 1056,
+       "popqa": 209
+      }
+     },
+     "more_n": 1809,
+     "span_rank": {
+      "natural": 541,
+      "more": 1777
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 203,
+       "1e-04": 541,
+       "1e-06": 541,
+       "min_ratio": 1.6835318694674584e-09,
+       "distinct": 542,
+       "noise_ratio": 8.160772324572463e-08
+      },
+      "more": {
+       "1e-02": 226,
+       "1e-04": 1455,
+       "1e-06": 1536,
+       "min_ratio": 3.1851355743128806e-05,
+       "distinct": 1778,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.4493250250816345,
+      "more": 0.4404945373535156
+     },
+     "orth_error": {
+      "natural": 0.00031125545501708984,
+      "more": 0.0006691217422485352
+     }
+    },
+    {
+     "fold": 4,
+     "swaps": 142,
+     "dropped": 7,
+     "natural": {
+      "n": 525,
+      "by_kind": {
+       "people": 45,
+       "places": 382,
+       "works": 98
+      },
+      "by_source": {
+       "popqa": 525
+      }
+     },
+     "added": {
+      "n": 1265,
+      "by_kind": {
+       "other": 624,
+       "people": 344,
+       "places": 259,
+       "works": 38
+      },
+      "by_source": {
+       "counterfact": 1056,
+       "popqa": 209
+      }
+     },
+     "more_n": 1790,
+     "span_rank": {
+      "natural": 522,
+      "more": 1758
+     },
+     "cross_rank": {
+      "natural": {
+       "1e-02": 208,
+       "1e-04": 522,
+       "1e-06": 522,
+       "min_ratio": 1.9477932600153736e-09,
+       "distinct": 523,
+       "noise_ratio": 7.795097189955413e-08
+      },
+      "more": {
+       "1e-02": 231,
+       "1e-04": 1457,
+       "1e-06": 1536,
+       "min_ratio": 3.267304055043496e-05,
+       "distinct": 1759,
+       "noise_ratio": null
+      }
+     },
+     "scale": {
+      "natural": 0.4490707814693451,
+      "more": 0.44032371044158936
+     },
+     "orth_error": {
+      "natural": 0.00030732154846191406,
+      "more": 0.0006514787673950195
+     }
+    }
+   ],
+   "widths": {
+    "donor": 5120,
+    "recipient": 1536
+   },
+   "agreement": {
+    "same_swaps": true,
+    "n": 661,
+    "natural_same": 661,
+    "self_swap_same": 661,
+    "random_same": 661,
+    "noop_same": 661
+   },
+   "compare_groups": {
+    "places": {
+     "a_only": 39,
+     "b_only": 16,
+     "p": 0.002667262382859803
+    },
+    "primary": {
+     "a_only": 8,
+     "b_only": 3,
+     "p": 0.2265625
+    },
+    "works": {
+     "a_only": 7,
+     "b_only": 1,
+     "p": 0.0703125
+    },
+    "people": {
+     "a_only": 1,
+     "b_only": 2,
+     "p": 1.0
+    }
+   },
+   "span_prediction": {
+    "people_gain": -0.041666666666666685,
+    "works_gain": 0.12244897959183673,
+    "people_readable": false,
+    "people_control_more": 5.660377358490566,
+    "works_compare": {
+     "a_only": 7,
+     "b_only": 1,
+     "p": 0.0703125
+    },
+    "p1": null,
+    "p2": false
+   },
+   "numerically_fixed": true
+  }
+ },
+ "run_again": {},
+ "spend_usd": 1.2981,
+ "config_sha256": "b89e9d1d6e49ea6088aa4ce9ea7fb240a5f122c7c49a67d3fb5d157fa82e5810",
+ "code_sha256": {
+  "k8more.py": "a8ddccfcefcd32c734371d0b2e1fa90cec00f0f09e232d2e5f8e7823ab08e9d9",
+  "app.py": "8e4237a97228b6a09fb18b4078cff205a6985cef09e139cdd5d7af7a5c82818a"
+ }
+}

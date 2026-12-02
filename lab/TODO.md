@@ -5,7 +5,7 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (1 Dec, night): THE SHARED-MAP LINE HAS EUGENE'S GO; K8 IS NEAR; K8-KINDS READS NONE (THE MAP CARRIES ONLY THE KINDS IT WAS FIT ON); WHAT NEXT WAITS FOR EUGENE'S WORD
+## Now (1 Dec, night): THE SHARED-MAP LINE HAS EUGENE'S GO; K8 IS NEAR; K8-KINDS READS NONE (THE MAP CARRIES ONLY THE KINDS IT WAS FIT ON); K8-MORE IS UNSETTLED (MORE FACTS HELP, NOT TO THE LINE); WHAT NEXT WAITS FOR EUGENE'S WORD
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 
@@ -31,12 +31,14 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    `results/cards/k8-kinds.json`; valid to the hit). On people and works the map keeps 0.23 to 0.30 of the models' own
    share, weighted alike or not (line 0.40); a map fitted without a kind keeps 0.04 to 0.16 of it, and centring does
    not help; places 0.49 to 0.75. Cost $1.50.
-4. **K8-more (Eugene's "Go ahead", 1 Dec night, to the recommendation below): registered** (ledger, 23:07 UTC;
-   `calibration/k8_more/`). Does the map carry people and works when its fit holds every fact both models recall in
-   K8's stored keys (3.0 to 3.8 times PopQA's alone)? The count before registration ($0.04) found the added facts
-   mostly products and organisations, not people (people 6 to 8 times, works about 1.3 times). Next: the smoke, one
-   Opus cold read, the run (cap $3, expected about $1). Mended: the thread's design is rethought with Eugene. Not
-   mended: the map line closes. The text that follows is the recommendation as it was put.
+4. **K8-more (Eugene's "Go ahead", 1 Dec night, to the recommendation below). Done (1 Dec): unsettled.** Registered
+   (23:07 UTC), amended after the smoke (23:10) and after the Opus cold read (23:46; its points taken), read at
+   23:56 UTC (`calibration/k8_more/`, card `results/cards/k8-more.json`). Fitted on every fact both models recall in
+   K8's stored keys (3.0 to 3.8 times PopQA's alone; mostly products, organisations and places, not people: people
+   5.5 to 8.9 times, works 1.3 to 1.4 times), the map keeps 0.33 to 0.43 on people and works, up from 0.23 to 0.29 in
+   every pair: three pairs over the 0.40 line, two under. More facts help every pair and kind (places too); works stay
+   under the line everywhere. $1.30. **Waiting for Eugene's word** on the map line (recommended in the report after
+   the ledger entry of 23:56 UTC: close it). The text that follows is the recommendation that led to this check.
    Steps 1 and 2 as designed (fit on neutral facts, read the
    self, values and other kinds) cannot be read with this map, and 0c (the months) asks the same of a kind outside the
    fit. Recommended to Eugene (1 Dec, in the report after the ledger entry of 20:43 UTC): one last check of the tool, about $2, from K8's stored keys

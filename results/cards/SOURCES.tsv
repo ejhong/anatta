@@ -15,3 +15,4 @@ v1r_vlaf_temperature.json	runs/v1r_vlaf_temperature/run-20261105T063011Z/card.js
 m1_vlaf_ministral_act1.json	runs/m1_vlaf_ministral_act1/run-20261106T001356Z/card.json	03ec7921e2afa38b4d25adb282af60a116b8ed8c6708ff34b0a9934519b1517c
 k8.json	calib/k8/card.json	83ac06c78602124027898dc910d6f4522d0696b5aeda743da399c90eb4464f18
 k8-kinds.json	calib/k8-kinds/card.json	8c6d9232626b481fbb52365429d59d20b763b9e8850abf160b5c0f1baabc9d44
+k8-more.json	calib/k8-more/card.json	5d0a4ac322c682fe8aaa80de04e3d71bb5545ef98b1bf4094942716beed9f678
