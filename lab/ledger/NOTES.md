@@ -12060,3 +12060,30 @@ There are two ways to fix a hub:
   - No cold check after the run: the reading is computed by the cold-read, tested code and was recomputed independently; it is valid to the hit and swap by swap; it decides nothing itself but sends the question to Eugene. A fresh Opus check of the grade can follow if wanted.
   - Card `results/cards/k8-more.json` (sha256 5d0a4ac322c682fe8aaa80de04e3d71bb5545ef98b1bf4094942716beed9f678; a byte copy at `calib/k8-more/card.json`; SOURCES.tsv line; MANIFEST rebuilt). Cost: the run $0.89; K8-more in all $1.30 of its $3 cap (two counts, two smokes, five pairs); today $10.44 of $50.
   - Next: put to Eugene with one recommendation (the report of this time). 0b, 0c, step 1 and step 2 wait for Eugene's word.
+
+- **Others' code for Plato's Key compared with K8, at Eugene's request: no error in K8's recipe; two improvements it did not use report large gains on long names, so K8-kinds' and K8-more's negatives may belong partly to the single swap; the recommendation on the map line changes from closing it to one check first** (Claude Opus 5.5, 04:40 UTC on 4 Dec, read off the clock).
+  - Asked: Eugene's fyi (Zaffino's thread on X, 3 Dec; ideas 133), then "maybe take a look to see if we did something wrong or if they have a better way of implementing this key". Read, with nothing run:
+    - Plato's Imprint's paper source and README (divergentlabsxyz/platos-imprint, MIT);
+    - the thread's repository (frnsco/constellation; README and file list);
+    - a Sonnet agent's survey of twelve public reproductions (seven substantive). The driver checked its two key claims at the source.
+    No official code or paper for Plato's Key is out.
+  - K8 checked against them (`calibration/k8_platos_key/k8.py`, `app.py`, README):
+    - It follows the post's equations. The swap writes the rotated key over one block's output at the recipient subject's last token (`app.py`, `_swap_hits`).
+    - A fixed lead (a newline) before every prompt keeps every subject off position 0. This is the fix for the first-word spike; two reproductions without it scored 1.5% against 32% on the same pair.
+    - Controls at most 1.2% and the no-op at 98% or more in K8's floors. No error found.
+  - Why K8 sits low: retention 0.44-0.55, against 0.68-0.93 in the reproductions on better-known facts.
+    - Its fit was small: 498-765 facts, against 1,600-3,200 there and up to 5,000 in the post. K8-more showed that more facts help every kind.
+    - PopQA itself transfers worse. In one reproduction, PopQA gave 22-32% rotated against 29-46% self-swap, while LRE gave 40-50% against 47-56%; PopQA alone gave it 600-950 training facts per pair.
+  - Not used by K8, nor by the post:
+    1. Swapping every subject token, or masking attention to the earlier ones. K8's floor already showed the leak: Qwen2.5-7B's self-swap was 70% at one token, 64% at two, 49% at three and 29% at four or more (README, mend 2). One reproduction lifted cross-model transfer on invented people from 17-25% to 52-58% by patching every name token (jammastergirish/platos-key-content-transfer, README, all-name-tokens section).
+    2. A band of layers. Plato's Imprint reports cross-family transfer near the recipient's own band ceiling: for example, Qwen2.5-14B into OLMo-2-13B on held-out relations, 86.0% against 90.0% (the single-layer key gave 35.3%). It also reports that masking helps at every depth.
+    Whitening adds little once the newline is in (Imprint's own sink ablation).
+  - Reading:
+    - K8-kinds' "carries only the kinds it was fitted on" and K8-more's people-and-works shortfall were read with the single swap, which is weakest on long names (people and works). They may belong partly to the swap.
+    - Imprint's held-out relations had their subjects' kinds in the fit and low-entropy answers, so they do not settle K8-kinds' question.
+    - K8, K8-kinds and K8-more stand as graded; nothing is re-judged. The site's wording is scoped to the swap, with a dated note.
+  - Proposed (not designed or approved): one check with the fuller swap on K8's five pairs and facts.
+    - The swap: every subject token, or the earlier ones masked, over a band of layers. Floors first.
+    - Read people and works against 0.40, and a kind left out of the fit; random and shuffled controls.
+    - About $5-8, cap $10; registered with an Opus cold read first. It waits for Eugene's word.
+  - Spend for this look: $0 (the agent's tokens aside). Also logged: ideas 132 (Bandyopadhyay's "universal neuralese", 3 Dec, 22:42 UTC) and ideas 133.
