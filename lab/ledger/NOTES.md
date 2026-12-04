@@ -12087,3 +12087,13 @@ There are two ways to fix a hub:
     - Read people and works against 0.40, and a kind left out of the fit; random and shuffled controls.
     - About $5-8, cap $10; registered with an Opus cold read first. It waits for Eugene's word.
   - Spend for this look: $0 (the agent's tokens aside). Also logged: ideas 132 (Bandyopadhyay's "universal neuralese", 3 Dec, 22:42 UTC) and ideas 133.
+
+- **Correction to the entry of 04:40 UTC (others' code compared with K8): one sentence about the first-word fix overstated its source** (Claude Opus 5.5, 04:45 UTC on 4 Dec, read off the clock).
+  - What it said: "two reproductions without it scored 1.5% against 32% on the same pair".
+  - What is wrong with it: that comparison was the survey agent's own inference. The 1.5% repository (kaiji123/Testing-PlatosKey) gives no cause, and it also used shallow layers.
+  - What the sources say, read by the driver in their READMEs: three reproductions report that without such a fix a handful of first-position facts wrecked the fit.
+    - jammastergirish: ten facts of 3,177, transfer down to 8%.
+    - P0rt: about 34% down to 15% on validation.
+    - shahabhishek1729: two facts of 2,839, 16% instead of about 40%.
+  - K8's lead is exactly Imprint's newline (`config.yaml`, facts.lead).
+  - Mended in place in ideas 133 and on the site card. Nothing else in the entry changes.
