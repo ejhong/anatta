@@ -5,7 +5,7 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (4 Dec, 04:40 UTC): THE SHARED-MAP LINE HAS EUGENE'S GO; K8 IS NEAR; K8-KINDS READS NONE AND K8-MORE IS UNSETTLED, BOTH WITH THE POST'S SINGLE SWAP; OTHERS' CODE REPORTS A FULLER SWAP CARRIES MUCH MORE ON LONG NAMES (IDEAS 133); RECOMMENDED: ONE CHECK WITH THE FULLER SWAP BEFORE CLOSING; WAITS FOR EUGENE'S WORD
+## Now (8 Dec, 21:00 UTC): THE SHARED-MAP LINE HAS EUGENE'S GO; K8 IS NEAR; K8-KINDS READS NONE AND K8-MORE IS UNSETTLED, BOTH WITH THE POST'S SINGLE SWAP; OTHERS' CODE REPORTS A FULLER SWAP CARRIES MUCH MORE ON LONG NAMES (IDEAS 133); A MAP FOUND WITH NO PAIRS (IDENTIFIABLE KEY, IDEAS 134) FITS ON NAMES OF EVERY KIND; RECOMMENDED: ONE CHECK, TWO MAPS EACH WITH BOTH SWAPS, BEFORE CLOSING; WAITS FOR EUGENE'S WORD
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 
@@ -42,8 +42,13 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    compared with K8 at Eugene's request. No error was found in K8. But swapping every subject token (or masking the
    earlier ones) over a band of layers, which K8 and the post did not do, reports large gains on long names. So the
    recommendation now is one check with that fuller swap first, on K8's five pairs and facts, read on people, works and
-   a kind left out of the fit: about $5 to $8, cap $10, registered with an Opus cold read first. The text that follows
-   is the recommendation that led to this check.
+   a kind left out of the fit: about $5 to $8, cap $10, registered with an Opus cold read first. **Widened on 8 Dec**
+   (ledger, 21:02 UTC; ideas 134), after Eugene's link to Identifiable Key (Yujia Zheng; MIT code, kunwuz/ikey):
+   the same rotation found with no paired facts, from each model's states for 100,000 or more names it writes itself,
+   of every kind. On K8's own five Qwen2.5 pairs (CounterFact, the single swap) its author's table shows it matching a
+   paired fit. The check now has two maps (K8's paired fit; iKey's, with K8's test subjects left out of its names),
+   each read with the single and the fuller swap: about $10 to $15, cap $20, on Modal, registered with an Opus cold
+   read first. The text that follows is the recommendation that led to this check.
    Steps 1 and 2 as designed (fit on neutral facts, read the
    self, values and other kinds) cannot be read with this map, and 0c (the months) asks the same of a kind outside the
    fit. Recommended to Eugene (1 Dec, in the report after the ledger entry of 20:43 UTC): one last check of the tool, about $2, from K8's stored keys

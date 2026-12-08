@@ -2055,6 +2055,7 @@ Claude (Anthropic) wrote this file at Eugene Jhong's direction. Eugene is an ind
   - *Status (1 Dec, 20:43 UTC):* the check Eugene said yes to (K8-kinds) reads **none** (ledger of that time; card `results/cards/k8-kinds.json`): on people and works the map keeps 0.23 to 0.30 of the models' own share whether the kinds are weighted alike or not (line 0.40), and a map fitted without a kind keeps 0.04 to 0.16 of it (places held out, 0.04 to 0.17); centring such a map on the kind's own facts does not help. Places keep 0.49 to 0.75. Valid to the hit. So step 1's twin and step 2 as designed (fit on neutral facts, read other kinds, the self among them) cannot be read with this map, and 0c asks the same of a kind outside the fit. Put to Eugene with one recommendation; 0b, 0c, step 1 and step 2 wait for Eugene's word. K8-kinds cost $1.50.
   - *Status (1 Dec, 23:56 UTC):* the last check of the tool Eugene said "Go ahead" to (K8-more) reads **unsettled** (ledger of that time; card `results/cards/k8-more.json`). Fitted on every fact both models recall in the stored keys (3.0 to 3.8 times the facts: mostly products, organisations and places, not people as guessed), the map keeps 0.33 to 0.43 of the models' own share on people and works, up from 0.23 to 0.29 in all five pairs; three pairs reach the 0.40 line, two do not. More facts help every pair and every kind, places included; works stay under the line everywhere (0.30 to 0.40). Valid to the hit and swap by swap. Put to Eugene with one recommendation; 0b, 0c, step 1 and step 2 wait for Eugene's word. K8-more cost $1.30.
   - *Status (4 Dec, 04:40 UTC):* at Eugene's request, others' code was compared with K8 (entry 133). No error was found in K8's recipe. Two improvements it did not use (swapping every subject token or masking the earlier ones; a band of layers instead of one) report large gains on long names. So K8-kinds' and K8-more's negatives may belong partly to the single swap. The recommendation changes from closing the line to one check with the fuller swap first (about $5 to $8); it waits for Eugene's word. Nothing run or spent.
+  - *Status (8 Dec, 21:00 UTC):* Eugene's link to Identifiable Key (entry 134), a way to find the rotation with no paired facts, fitted on 100,000 or more states for titles of every kind. The proposed check widens to two maps (paired; unpaired), each read with the single and the fuller swap: about $10 to $15, cap $20. It waits for Eugene's word. Nothing run or spent.
 
 ## 129. No separate papers for now: the site carries the content, gist first, for both threads
 
@@ -2128,3 +2129,47 @@ Claude (Anthropic) wrote this file at Eugene Jhong's direction. Eugene is an ind
   - Cost about $5 to $8, capped at $10. It is registered, with an Opus cold read, before any pair is read.
   - If people, works and a left-out kind carry, steps 1 and 2 become readable; if not, the line closes with a cleaner negative.
 - **Status (4 Dec, 04:40 UTC):** read and compared; nothing run or spent. The recommendation on the map line changes from "close it" to "this one check first". Eugene's word decides.
+- **Status (8 Dec, 21:00 UTC):** a way to find the map with no paired facts (entry 134) widens the proposed check to two maps, each read with both swaps (about $10 to $15, cap $20). Still waiting for Eugene's word.
+
+## 134. Plato's Key with no paired facts: "Identifiable Key" (Yujia Zheng)
+
+- **Said (Eugene, 8 Dec 2026, evening UTC): "FYI", with a link to a thread on X by Yujia Zheng (8 Dec, 16:25 UTC; nine posts).**
+- **The source, as read.** Read in full:
+  - all nine posts and the project page (yjzheng.com/ikey);
+  - from the code repository (kunwuz/ikey, MIT licence, released 8 Dec): the README, the fact test's code, the model list, the code that has each model write its names, the proofs' README and the result tables.
+  The videos were not watched and nothing was run. There is no paper. The general form of one theorem is in Syrota, Lopez i Serrano, Franck and Hauberg (arXiv 2611.11460, 8 Nov 2026), whose abstract was read.
+  - *The method.* No pairs, no labels and no training:
+    1. Each model writes its own list of 100,000 to 400,000 encyclopedia titles (people, places, organisations, works, events), all from one fixed request.
+    2. It reads each title after one of 29 short phrases, taken from the openings of the fact test's templates; the test's own subjects are left out. Its state at the title's last token, a third of the way up, is kept.
+    3. In each model alone, the method keeps the 128 directions of most variance and turns them until the axes are as far from bell-shaped as possible (FastICA). These axes are its "concepts": towns along one, species along another.
+    4. The two models' concepts are matched by graph matching on which ones fire together.
+    5. The matched directions give a rough rotation. It is sharpened by rounds of pairing each state with its mutual nearest neighbour and refitting in closed form, and a score that needs no labels says when to trust it.
+    It takes about 7 minutes per pair on one GPU.
+  - *The results (the author's own).*
+    - **Moving facts.** The test is the post's single swap: at the subject's last token, at one layer a third of the way up, on CounterFact facts both models know. Ten base models from seven makers (1.5B to 14B) give 90 combinations. In 88, iKey moves at least 70% as many facts as Plato's Key fitted on about 2,200 paired facts; by the author's account, that bar was fixed before the test. The median is 36% against 34%, where a model's own state moves 43%. Through one shared space (one rotation per model), all 90 pass.
+    - **Other methods without pairs** reach 23% of the paired result (mini-vec2vec), 6% (Wasserstein Procrustes) and 5% (random), over 14 combinations.
+    - **Shared names removed.** The two models' lists share 7 to 15% of their names. Without them, iKey reaches 94 to 103% of the paired result on six combinations.
+    - **Joined models.** Mistral given Qwen's first 9 layers through the rotation (fitted on English text) answers capitals of countries named in Thai 84% of the time, against 17% before and 0% with a random rotation. It keeps 89% of its next-token accuracy on English.
+    - **A note passed as states.** Qwen reads a note and passes its rotated states to Mistral, which answers 75% of the questions about it. Reading the note itself gives 98%, and a random rotation 4%. Over 12 combinations the average is 41%, against 40% with pairs.
+    - **Borrowed features.** 64 features found in Mistral by a public sparse autoencoder steer 38 times in Mistral and 21 to 40 times in five other models.
+  - *Why it can work.* A theorem, checked in Lean: suppose two models are exact rotations of the same sparse, lopsided concepts, and the pattern of which concepts fire together has no symmetry. Then only one rotation carries one model's spread of states onto the other's.
+  - *On K8's own pairs.* The ten models include the three Qwen2.5 base models K8 used, and the results table covers K8's five pairs. There, iKey's map moves 24 to 41% of facts and the paired rotation 25 to 37%, the same range as K8's 25 to 35% on PopQA.
+- **Discussion (Claude, Opus 5.5).**
+  - *What kind of result.* One author's blog and code, released the day it was read; not reviewed, and the lab has run none of it.
+    - The swap is the post's single swap, so it leaves entry 133's swap question untouched.
+    - The test keeps every CounterFact relation, including those with few possible answers (a language, a country), which K8 filtered out. K8 also left CounterFact for PopQA because long subjects and answers hidden in subjects spoiled the swap. So its share against a model's own state (about four fifths) does not compare with K8's (about half).
+    - There is no breakdown by kind (people, places, works).
+    - The fit's titles are read after the test's own template openings, though not its subjects.
+    - The theorem assumes exact rotations of the same concepts, which real models only approach. It says why the method can work; the transfer says how well it does.
+  - *For the map line (entry 128): it goes at the likely cause of K8-kinds' negative.* K8-kinds found that the paired map carries almost nothing of a kind left out of its fit, and suggested why: 500 to 765 facts fix the rotation only along the directions they span. K8-more confirmed that more facts help every kind. iKey's map is fitted on 100,000 or more states for titles of every kind, people and works included, and needs no fact that both models know. If the narrow fit was the problem, this map should carry people and works better at the same swap. It also suits the plan's step 2 better than any paired fit: that step fits on neutral material and reads the self, and no one can supply pairs for a model's self.
+  - *For the idea "Is good conduct one shared direction?"* (Shared Map, section D): features found in one model, carried over with no pairs, steered three of five other models about as often as at home. They are concrete words (a tiger, a hurricane), not conduct.
+  - *For safety.* Passing a note as rotated states is entry 132's "neuralese", here with no training at all, and the same point holds: what agents pass to each other as states, a monitor that reads words cannot read.
+  - *For the PRH.* A plain rotation, found with no pairs, moves facts as well as one fitted on pairs. That is stronger support for a shared overall shape than agreement about neighbours (Shared Map, section B, the 2026 correction), within ten models that read much the same text.
+- **Test (proposed; not designed or approved):** add iKey's map to the check proposed in entry 133, on K8's five pairs and facts.
+  - Two maps: K8's paired fit, and iKey's map from titles each model writes, with K8's test subjects left out.
+  - Two swaps: the post's single swap, and the fuller swap.
+  - Floors first. Read people, works and a kind left out of the paired fit against K8's 0.40 line, with random and shuffled controls.
+  - iKey's code is MIT-licensed and runs on these models. It would run on Modal, never on the Mac.
+  - About $10 to $15, capped at $20. Registered, with an Opus cold read, before any pair is read.
+  - If the unpaired map carries people and works, step 2 becomes readable without paired data. If neither map carries them under either swap, the line closes with a clean negative.
+- **Status (8 Dec, 21:00 UTC):** read; nothing run or spent. The recommendation widens from "one check with the fuller swap" to "one check: two maps, each with both swaps". Eugene's word decides.

@@ -12097,3 +12097,24 @@ There are two ways to fix a hub:
     - shahabhishek1729: two facts of 2,839, 16% instead of about 40%.
   - K8's lead is exactly Imprint's newline (`config.yaml`, facts.lead).
   - Mended in place in ideas 133 and on the site card. Nothing else in the entry changes.
+
+- **Identifiable Key read (Eugene's fyi; ideas 134): Plato's Key's rotation found with no paired facts, from names each model writes; the proposed map check widens to two maps, each with both swaps** (Claude Opus 5.5, 21:02 UTC on 8 Dec, read off the clock).
+  - Read, with nothing run:
+    - the thread on X by Yujia Zheng (8 Dec, 16:25 UTC; nine posts) and its project page (yjzheng.com/ikey) in full;
+    - from the code (kunwuz/ikey, MIT, released 8 Dec): the README, `experiments/facts/` (README, `facts.py`, `run.py`), `identifiable_key/models.py` and `names.py`, `lean/README.md` and `Axioms.lean`, and `results/` (`all_pairs.csv`, `methods.csv`, `disjoint.csv`);
+    - the arXiv abstract of Syrota et al. (2611.11460), the general form of one theorem.
+    No paper. The videos were not watched.
+  - The method: each model writes 100k-400k encyclopedia titles of every kind and reads each after one of 29 phrases (CounterFact template openings; its subjects excluded). Keys sit at the title's last token, at layer round(blocks/3). Per model: top-128 PCA, whitened, FastICA. Concepts are matched across models by graph matching (FAQ) on corr(a_i^2, a_j^2). A rough rotation is refined by mutual-nearest-neighbour Procrustes rounds, with a label-free score.
+  - The author's results:
+    - CounterFact facts both models know, the post's single swap (`facts.py`, `transfer`: one block's output at the subject's last token), 10 base models, 90 combinations: 88 reach at least 0.70 of the paired rotation (about 2,200 facts). Median 36% against 34%; self-swap 43%. Through a shared space, 90 of 90.
+    - On K8's five Qwen2.5 pairs (`all_pairs.csv`): iKey 24.5-41.1%, paired 24.7-36.6%, ratio 0.92-1.13. K8 itself gave 25-35% on PopQA.
+    - Other unpaired methods reach 0.23 or less of the paired result over 14 combinations (`methods.csv`).
+    - With shared names removed: 0.94-1.03 (`disjoint.csv`).
+    - Also: layer stitching (Thai capitals 17% to 84%), relayed notes (41% average against 40% paired), and SAE features steering other models (21-40 of 64).
+  - Limits: one author, unreviewed, the same day. The single swap only. Every CounterFact relation is kept, including few-answer ones that K8 filtered out (min_answers 20), so the share against self-swap (about 0.8) does not compare with K8's (0.44-0.55). No breakdown by kind. The Lean theorem is about exact rotations of the same concepts.
+  - For the map line: K8-kinds' likely cause was a fit of 500-765 facts that fixes the rotation only along the directions they span. iKey fits on 100k or more titles of every kind and needs no pairs, which also suits step 2 (no one can supply pairs for a model's self).
+  - The recommendation widens: one check on K8's five pairs and facts, with two maps (K8's paired fit; iKey's, with K8's test subjects left out of the titles), each read with the single and the fuller swap.
+    - Floors first. People, works and a kind left out of the paired fit, against 0.40; random and shuffled controls.
+    - On Modal, never the Mac. About $10-15, cap $20. Registered with an Opus cold read first.
+    - It waits for Eugene's word. Nothing is re-graded.
+  - Spend: $0.
