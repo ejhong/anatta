@@ -162,11 +162,34 @@ def test_config_lists_match_the_module():
     assert KC["reads"] == {s: list(KB.READS[s]) for s in KB.SWAPS}
     assert set(KC["decision"]["meaning"]) == {"unpaired_and_left_out", "unpaired", "left_out", "in_fit", "none",
                                              "unsettled", "invalid", "incomplete"}
-    assert KC["fuller"]["chosen"] is None  # written by the rule after the floors, never before
     assert KC["rules"]["retention"] == KINDS_C["rules"]["retention"]
     assert KC["rules"]["min_pairs"] == KINDS_C["rules"]["min_pairs"]
     assert KC["rules"]["chance_max"] == KINDS_C["rules"]["chance_max"]
     assert KC["cost"]["cap_usd"] <= 20.0
+
+
+def test_chosen_is_the_rules_on_the_floor_records():
+    """fuller.chosen was written after the floors (11 Dec), before any name or map: each recipient model's band and
+    stride from the config's candidates, no fault; where the floor records are on this machine, exactly what the rule
+    gives on them (app._chosen_ok checks the same before every later stage)."""
+    from anatta import config
+
+    ch = KC["fuller"]["chosen"]
+    assert set(ch) == set(MODELS)
+    for v in ch.values():
+        assert v["band"] in KC["fuller"]["bands"] and v["stride"] in KC["fuller"]["strides"] and v["faults"] == []
+    root = config.load().results_root / "calib" / "k8-both"
+    files = {m: root / f"floor-{m}.json" for m in MODELS}
+    if not all(f.exists() for f in files.values()):
+        pytest.skip("the floor records are not on this machine")
+    fl = KC["floor"]
+    for m, f in files.items():
+        r = json.loads(f.read_text())
+        c = KB.choose_fuller(r["table"], KC["fuller"]["bands"], KC["fuller"]["stride_tolerance"])
+        faults = KB.floor_faults(r["at_chosen"]["noop_agree"], r["at_chosen"]["random"]["pct"],
+                                 r["mask_check"]["identical"], agree_min=fl["noop_agree_min"],
+                                 random_max=fl["random_max"], identical_min=fl["mask_check"]["identical_min"])
+        assert {"band": c["band"], "stride": c["stride"], "faults": faults} == ch[m], m
 
 
 def test_amended_settings():
@@ -309,6 +332,7 @@ def test_straddles():
 
 def test_expected_fuller():
     kc = copy.deepcopy(KC)
+    kc["fuller"]["chosen"] = None  # as before the floors
     with pytest.raises(KeyError):
         KB.expected_fuller(kc, "qwen7b", 28)
     kc["fuller"]["chosen"] = {"qwen7b": {"band": [0.2, 0.85], "stride": 4, "faults": []},

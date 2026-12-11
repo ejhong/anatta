@@ -120,7 +120,11 @@ fuller:
   strides: [1, 2, 4]          # write every layer of the band, every second or every fourth from its first layer, and
                               # always its last (k8both.stride_layers), so a band keeps its extent
   stride_tolerance: 3.0       # points: the sparsest stride whose self-swap is within this of stride 1's is taken
-  chosen: null                # per recipient model {band, stride, faults}, written by the rule from the floors
+  chosen:                     # written from choose's output (results chosen-20261211T015113Z.json), 11 Dec, ~01:52 UTC
+    qwen1.5b: {band: [0.05, 0.9], stride: 4, faults: []}
+    qwen14b: {band: [0.1, 0.85], stride: 4, faults: []}
+    qwen7b: {band: [0.0, 0.85], stride: 2, faults: []}
+                              # per recipient model {band, stride, faults}, written by the rule from the floors
                               # (app.py::choose, from floor-*.json) and committed before any map is fit; the names,
                               # iKey and pair stages will not run on null, nor on an entry that differs from what the
                               # rule gives on the floor records (app._chosen_ok recomputes it). faults not empty: the

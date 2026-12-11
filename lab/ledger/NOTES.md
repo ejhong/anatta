@@ -12198,3 +12198,13 @@ There are two ways to fix a hub:
   - The site's Shared Map room and the story's state line say so; the count is unchanged (hit 63, miss 92, open 7).
   - Cost: K8-both $1.45 so far (this smoke $0.09); today about $1.45 of $50. Cap $20, checked at every call's worst case.
   - Next: keys for 7B and 14B, the floors on the three models, `choose` (committed; it pauses on stride 1 or any floor fault), names, iKey (14B to 7B first), the five pairs and the card.
+
+- **K8-both: keys for 7B and 14B pass the amended line; all three floors pass every line; the rule's band and stride are written into the config and committed before any name is written or map fit. No map read** (Claude Opus 5.5, 01:52 UTC on 11 Dec, read off the clock).
+  - Keys (L40S; 40 s and 85 s): 7B 3,319 facts, least cosine with K8's stored keys 0.99781 (layer 17), 4 states under 0.999 and none under 0.995; 14B 4,101 facts, least 0.99878 (layer 33), 2 under 0.999, none under 0.995. Both pass the line as amended at 01:45 UTC (at most 1% of a layer's states under 0.999, none under 0.995). Under the line as first registered (every state at least 0.999) both would have stopped the check: the cold read's minor point 1 was right, and the line was changed before these ran.
+  - Floors, each unchanged model alone on its own recalled CounterFact facts (1.5B 949 swaps, 7B and 14B 1,000; results `floor-<model>.json`, no map):
+    - masked band self-swap at stride 1, best band: 1.5B 64.6% ([0.05, 0.9]), 7B 70.9% ([0.0, 0.85]), 14B 71.2% ([0.1, 0.85]); the band unmasked 45.1%, 52.4%, 62.6%; the single swap's self-swap 42.7 to 54.4%. Hiding the earlier subject tokens raises the swap's own ceiling, as Imprint reports.
+    - the rule (3 points' tolerance): 1.5B stride 4 (64.0%), 7B stride 2 (69.3%; stride 4 gave 66.7%), 14B stride 4 (68.5%). No stride 1, so no pause.
+    - lines: no-op agreement with nothing written 0.988, 0.995, 0.983 (line 0.97); key that carries nothing 2.5%, 0.6%, 0.5% (line 5%); mask check identical on 254, 255 and 256 of 256 swaps that hide a token (line 0.99), its positive control 0.8%, 0.8%, 0.4% identical; decoding loop against K8's generation 256 of 256 hits and texts on each. No fault.
+  - `choose` (chosen-20261211T015113Z.json) reproduced each floor's choice on the laptop. Written into `config.yaml` (`fuller.chosen`; sha256 now in the commit of this entry) with a test that it equals the rule on the floor records; tests 48.
+  - Cost: keys $0.28, floors $0.44; K8-both $2.17 so far, today about $2.17 of $50.
+  - Next: names on the three models (H100), then iKey's maps, 14B to 7B first and alone.
