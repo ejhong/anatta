@@ -5,7 +5,7 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (8 Dec, 21:00 UTC): THE SHARED-MAP LINE HAS EUGENE'S GO; K8 IS NEAR; K8-KINDS READS NONE AND K8-MORE IS UNSETTLED, BOTH WITH THE POST'S SINGLE SWAP; OTHERS' CODE REPORTS A FULLER SWAP CARRIES MUCH MORE ON LONG NAMES (IDEAS 133); A MAP FOUND WITH NO PAIRS (IDENTIFIABLE KEY, IDEAS 134) FITS ON NAMES OF EVERY KIND; RECOMMENDED: ONE CHECK, TWO MAPS EACH WITH BOTH SWAPS, BEFORE CLOSING; WAITS FOR EUGENE'S WORD
+## Now (11 Dec, 00:45 UTC): K8-BOTH IS REGISTERED AT EUGENE'S WORD ("YES", 10 DEC): THREE MAPS (A BIGGER PAIRED FIT, A FIT WITH THE READ KIND LEFT OUT, IDENTIFIABLE KEY'S MAP WITH NO PAIRS), EACH WITH THE SINGLE AND THE FULLER SWAP, ON K8'S FIVE PAIRS; NEXT A COLD READ, THEN THE FLOORS, THEN THE RUN
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 
@@ -58,6 +58,18 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    subject, not a kind with hundreds of facts). 0b (Llama-3.1-8B into Qwen2.5-7B) would calibrate places across
    makers only. Nothing paid without Eugene's word. For the next calibration's code (from K8's grade check): label
    each result by its own record, and no silent pass when a record is missing (done in K8-kinds).
+5. **K8-both (Eugene's "Yes", 10 Dec, to the check in item 4). Registered** (ledger, 00:45 UTC on 11 Dec;
+   `calibration/k8_both/`, its README says each part). Smokes done ($1.36): iKey's own example passes in the image,
+   the decoding loop matches K8's generation token for token, and one design fault was mended before registering (the
+   fuller swap's no-op hid tokens, so it measured the mask instead of the write). Steps, each checked against the one
+   before:
+   1. A fresh Opus cold read of the registration and code; amendments with a ledger line, before any paid stage.
+   2. `keys --models qwen7b,qwen14b`, `floors`, `choose`; write `fuller.chosen` into the config and commit. If the rule
+      picks stride 1 for any model, pause for Eugene (the cap would not hold). If a floor misses, mend with a ledger
+      line before any map.
+   3. `names`, `ikey`, `main` (the five pairs, then the card `results/cards/k8-both.json`).
+   4. Ledger, notebook, SIGHTINGS (not an explore step: a registered check), the ideas' status lines, the site, then
+      the report to Eugene. Cap $20; estimate $14 to $19.
 
 ## Before it: THE DOCUMENTS LINE IS PAUSED AT EUGENE'S WORD (25 Nov, 13:06 UTC); EUGENE IS THINKING; NOTHING IS RUNNING OR APPROVED
 

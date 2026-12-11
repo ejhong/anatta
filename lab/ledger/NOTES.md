@@ -12118,3 +12118,47 @@ There are two ways to fix a hub:
     - On Modal, never the Mac. About $10-15, cap $20. Registered with an Opus cold read first.
     - It waits for Eugene's word. Nothing is re-graded.
   - Spend: $0.
+
+- **K8-both registered: does a shared map carry people and works under a fuller swap, or when the map is found with no paired facts at all? Three maps, each read with two swaps, on K8's five pairs. Nothing read yet** (Claude Opus 5.5, 00:45 UTC on 11 Dec, read off the clock).
+  - Why: Eugene's "Yes" (10 Dec, in the session) to the check recommended on 8 Dec (ledger, 21:02 UTC; ideas 133 and 134; TODO item 4): about $10 to $15, cap $20, on Modal, registered with an Opus cold read first. If the map found with no pairs carries people and works, step 2 can be tested without paired data. If no map carries them under either swap, the map line closes with a clean negative.
+  - Spec `calibration/k8_both/config.yaml` (sha256 e25598fa5aa58809f8edb0ffee3fcf18f170994b8d2e330948c3337967205734). Code `k8both.py` (c9a2a6b1469f8ae97346579121d47720dc6380d546ec846e0d80a9880e033f72) and `app.py` (fbf47e42d9846e330f5e5a018dd1a7b796b6f340e4a43ebd802fa5ca4ac5debb), on the commit of this entry; `README.md` says each part.
+    - K8, K8-kinds and K8-more stay frozen: their pure modules are imported and their helpers copied unchanged (the tests compare them).
+    - Identifiable Key (Yujia Zheng; kunwuz/ikey, MIT, commit 65dc736) is copied unchanged into `vendor/` with its licence and a notice. It runs on Modal only, never on the Mac; the laptop's tests never import it.
+  - Design: K8's five Qwen2.5 base pairs at K8's graded layers, each on the GPU type K8 graded it on, and K8-kinds' swaps (642, 642, 982, 982 and 661; sha256 checked before any read).
+    - Maps: K8-more's bigger fit (deciding); K8-kinds' held-out fit (a kind never in the fit); iKey's map, found with no paired facts from 100,000 names each model writes itself, K8's subjects left out. Each has its own random rotation (same means and scale) as its control. K8-kinds' natural fit is read under the single swap as an anchor only.
+    - Swaps: the post's single swap (K8's own `_swap_hits` on K8's stored keys). And Plato's Imprint's fuller swap (Vernij, 30 Nov; MIT): the recipient's earlier subject tokens are hidden from every query at every layer and through decoding, with positions computed first. The mapped key is written at the subject's last token over a band of layers, each paired with the donor layer at the same depth. Decoding is greedy, by a loop of this check's own, scored by K8's answer match.
+    - Floors first, each unchanged model alone, on up to 1,000 swaps among its own recalled CounterFact facts (no read swaps these):
+      - the masked self-swap at Imprint's five bands, then strides 2 and 4 at the best band; a fixed rule picks band and stride (3 points' tolerance);
+      - lines at the choice: the no-op (own keys written back over the band, nothing hidden) at least 0.95, and a key that carries nothing at most 5%. A model that misses either is not read under the fuller swap;
+      - the decoding loop must agree with K8's generation on 99% of 256 swaps.
+      - The choice is committed before any name is written or any map fit. If the rule picks stride 1 (every layer) for any model, the check pauses for Eugene.
+    - Rules: K8-kinds', unchanged.
+      - Retention is a map's hits over the self-swap's on the same swaps, under the same swap; a group is readable at 30 self-swap hits.
+      - Per map and swap, on people and works together, over the five pairs: chance limited (own control pooled over 5%), not read, carries at match (4 of 5 pairs at 0.50), carries at near (0.40), does not carry (4 under 0.40), or split.
+    - The reading, from the six outcomes (`k8both.line_reading`):
+      - unpaired: iKey's map carries under a swap;
+      - left_out: the held-out fit carries under a swap under which the bigger fit carries too;
+      - both of these;
+      - in_fit: only the bigger fit carries;
+      - none: all six do not carry, and the map line closes;
+      - unsettled: anything else, put to Eugene with the numbers.
+      - Beside the reading, never deciding: each map under the fuller swap against the single (`kinds.better`), and iKey's map against the bigger fit under each swap. Places, relations, the floors' table and iKey's scores by layer are described.
+    - Validity (`k8both.pair_validity`):
+      - under the single swap, the natural, held-out, self-swap and bigger-fit reads give back K8-kinds' and K8-more's hits within max(3, 1% of the swaps), and agree with their records swap by swap on 95%;
+      - no-ops at least 0.97 (single) and 0.95 (fuller); the fuller cells as the floors chose them; swaps, inputs, shipped files and GPU type as recorded.
+      - An invalid or incomplete record prints only its status and why. A failed pair is run again once, after a ledger line.
+  - Smokes before this entry, read as nothing, on Qwen2.5-1.5B. No map's hits were printed or looked at.
+    - selftest: iKey's own example in the image; a world with structure is trusted (score 0.44), a shapeless one is not (0.00).
+    - keys (ap-dSjPQk0MWDmCQBle6d1STe; the main run's own extraction for this model): 2,395 facts, 28 layers, least cosine with K8's stored keys 0.99932 (line 0.999).
+    - floor, 64 swaps (last run ap-gHcH4aaSDYfSxUOQwnUz4y): the decoding loop agreed with K8's generation on 64 of 64 hits and 64 of 64 continuations, token for token. No floor fault.
+    - names (ap-skhDZQ1mBrUX3FvsngIlVb): 33,000 written, 115 dropped by the norm rule, 30,000 kept.
+    - iKey (ap-BlV3FPJ6FBIEWyuFkCJ61C): the model into itself on 8,000 states scores 1.0 at every layer, as it must; a search took about 14 s.
+    - pair (ap-TideFsrl9TigIuWXoFAJ2e): the model into itself, 64 swaps, 17 reads, no-ops 1.0 under both swaps, 43 s.
+  - Mended after the smokes, before this entry (README, "Mended after the smoke"):
+    1. The fuller swap's no-op had been written with the earlier subject tokens hidden. It gave back 40 of 64, beside a masked self-swap of 42 of 64: the mask's cost, not the write's. It is now written with nothing hidden, as K8's no-op is, on the floor and in every pair (62 of 64; the same facts with nothing written, 61 of 64). The hidden version is described on the floor. K8's own floors on these facts gave single-layer no-ops of 97.7 to 100% over 384 swaps, so the 0.95 line has margin.
+    2. The floor's chance line moved from 3% (K8's) to 5%, the rules' own chance line. This was prompted by the smoke's 2 of 64 (3.1%), too few swaps to read either way.
+    3. iKey's search is now called through its public function; its package rebinds the name `align`, so the first call failed.
+    4. The path guard refused every write on Modal's volume, and the smoke entrypoints went on after a failed call. Both are mended.
+  - Tests: 33 for this check, free and offline.
+  - Cost: estimate about $14 to $19 (smokes $1.36; keys under $1; floors $1 to $2; names about $2.5; iKey's maps $4 to $9; pairs $2.5 to $3.5). Cap $20, checked at every call's worst case (its timeout plus 90 s). Today $1.36 of $50.
+  - Next: one fresh Opus cold read of this registration and its code; amendments before any stage after the smokes. Then keys for 7B and 14B, the floors, the choice (committed), names, iKey's maps, the five pairs and the card.
