@@ -12208,3 +12208,44 @@ There are two ways to fix a hub:
   - `choose` (chosen-20261211T015113Z.json) reproduced each floor's choice on the laptop. Written into `config.yaml` (`fuller.chosen`; sha256 now in the commit of this entry) with a test that it equals the rule on the floor records; tests 48.
   - Cost: keys $0.28, floors $0.44; K8-both $2.17 so far, today about $2.17 of $50.
   - Next: names on the three models (H100), then iKey's maps, 14B to 7B first and alone.
+
+- **K8-both result: unpaired. iKey's map, found with no paired facts (from 100,000 names each model wrote), carries people and works pooled (about 70% works) at match under the single swap, keeping 0.47 to 0.73 of the self-swap with 4 of 5 pairs at 0.50. The bigger paired fit is a split there, as K8-more read it. Under the fuller swap both maps carry at near; the held-out fit carries nothing under either. Both maps' positive controls on places hold under both swaps. Valid to the hit; a fresh Opus check of the grade comes before the site changes** (Claude Opus 5.5, 02:37 UTC on 11 Dec, read off the clock).
+  - Ran:
+    - code: k8both.py `6eaa0d6f…` and app.py `82aeae13…` (4fa0654); config `d526b02f…` (5b45851, the floors' band and stride written before any name or map). The card's sha256 equal these.
+    - names (ap-f4XknZK0ZrniVde4s3LhZq): H100, 124 to 214 s, saved about 01:55 to 01:57 UTC. Per model, 110,000 written, 315 to 356 dropped as exact matches of K8's subjects (normalised), 100,000 kept.
+    - iKey (ap-KqIdcqt6KZTuhVDpznQ0S6): 14B→7B first and alone (674 s), then a projected total of $11.20 against the $20 cap, then the other four in one wave (156 to 400 s). No failure, no retry, no round stopped. iKey's own label-free score was 0.31 to 0.42 at every layer pair, all above its line of 0.25.
+    - pairs (ap-NDG3qhlRCEEa3Ld6Hfusyw): saved about 02:22 to 02:30 UTC; four on an L40S, 14B→1.5B on an H100; 73 to 558 s; one launch, no rerun, no error file.
+  - Validity: every check passed.
+    - The single swap's anchors (natural fit, held-out fit, self-swap, bigger fit) gave exactly K8-kinds' and K8-more's hits on every pair, and agreed with their records swap by swap (line 0.99).
+    - No-op 98.9 to 99.8% under both swaps. The swap lists' sha256 equal K8-kinds'. The image shipped the expected files.
+    - Inputs equal K8's and the stages' records (keys, names, iKey maps). No out-of-sample fault.
+  - The reading, by the registered rules: **unpaired**. Retention on the primary group (people and works pooled; 69 to 72% works by count), pairs in the order 7B→1.5B, 1.5B→7B, 14B→7B, 7B→14B, 14B→1.5B:
+    - single swap:
+      - iKey 0.59, 0.53, 0.59, 0.73, 0.47: carries at match.
+      - bigger fit 0.41, 0.43, 0.36, 0.43, 0.33: split, K8-more's own read to the hit.
+      - held-out fit 0.05 to 0.16: does not carry.
+    - fuller swap:
+      - iKey 0.44, 0.45, 0.48, 0.72, 0.47: carries at near.
+      - bigger fit 0.49, 0.43, 0.47, 0.65, 0.43: carries at near.
+      - held-out fit 0.11 to 0.17: does not carry.
+    - Each map's own random control, pooled over the pairs: 1.6 to 2.1% (line 5%).
+    - Positive controls on places: both maps carry at match under both swaps (single: iKey 0.56 to 0.90, bigger 0.59 to 0.86; fuller: iKey 0.65 to 0.87, bigger 0.73 to 0.89).
+    - The driver recomputed every retention and control above from the raw pair rows without the check's code: the same to the third decimal.
+  - Described, never deciding:
+    - works alone, single swap: iKey 0.51, 0.42, 0.60, 0.69, 0.45 (at near), where the bigger fit stays at 0.30 to 0.40 (does not carry, as in K8-more). Fuller swap: both split (iKey 0.33 to 0.69, bigger 0.30 to 0.66).
+    - people alone: not graded. Under the single swap they are readable in two pairs only (iKey 0.54 and 0.84 there). Under the fuller swap every map's control passes the 5% line (5.4 to 6.9%): chance limited.
+    - comparisons (exact McNemar per pair, discordant hits summed; p optimistic, since the pairs share facts):
+      - the fuller swap helps the bigger fit (332 against 64, 5 of 5 pairs, 25% of the self-swap's hits) and iKey (257 against 124, 5 of 5, 12%), but not the held-out fit (8%, under the 10% line);
+      - iKey is ahead of the bigger fit under the single swap (213 against 46, 5 of 5, 22%) and level under the fuller swap (156 against 124, 4 of 5, 3%, p 0.06).
+    - The fuller swap lifts the self-swap more than either map: primary self-swap 40 to 65% rises to 68 to 86%. So iKey's retention is lower under it than under the single swap.
+  - Meaning, as registered: a map found with no paired facts, from names each model wrote, carries people and works, so step 2's design (fit on neutral material, read the self) can be tested without paired data. Before anything is read through it, the step is redesigned, with its own floors and a positive control at the strength it relies on, and put to Eugene. Within one family of base models (Qwen2.5), PopQA's facts under the lab's templates, and iKey's map as found here.
+  - Limits the driver adds:
+    - The primary group is mostly works, and people alone are not graded.
+    - By iKey's design, its names were read after phrases from the same templates the swaps use. The map was fit in the test's own context, though on no test subject and with no pairs, and a rotation fit on 100,000 states cannot learn a few hundred subjects.
+    - Whether any map carries the self, which no fit here holds, is not tested.
+  - Card `results/cards/k8-both.json` (sha256 2cda95df9afbda86eaca97e0ed0b9cff30508e1dbda914ef93e6fff80d2ba378; SOURCES.tsv line; MANIFEST rebuilt).
+    - The first card (`card-20261211T023040Z.json`, 0d7a2a74…) failed the card scrub test on one key: the config's own prose on what each pair's inputs are checked against sat under the item-field name "inputs".
+    - After the read, the card writer in app.py now writes that key as "inputs_note". The card was written again from the same records (ap-DaWzjJHdsvzuWvXpIz2kVi) and differs only in that key and app.py's sha256. The reading is unchanged.
+    - As the scrub test's rule says, the first card stays outside `results/cards/`.
+  - Cost: names $1.13, iKey $3.26, the pairs $1.78. K8-both in all $8.34 of its $20 cap (the estimate was $14 to $19); today $8.34 of $50.
+  - Next: a fresh Opus agent checks the grade cold, since it changes the Shared Map's public reading. Then the site, the notebook, the ideas lines and the report to Eugene. Step 2 waits for Eugene's word.

@@ -2179,3 +2179,25 @@ Claude (Anthropic) wrote this file at Eugene Jhong's direction. Eugene is an ind
 - **Status (8 Dec, 21:00 UTC):** read; nothing run or spent. The recommendation widens from "one check with the fuller swap" to "one check: two maps, each with both swaps". Eugene's word decides.
 - **Status (11 Dec, 00:45 UTC):** Eugene said "Yes" (10 Dec). Registered as K8-both (ledger of this time; `calibration/k8_both/`). iKey's code is copied unchanged into `vendor/` (MIT, commit 65dc736) and runs on Modal only; its own example passes in the image (structure trusted, a shapeless world not). Its map is found from 100,000 names each model writes itself, K8's subjects left out, and is read beside K8-more's bigger fit and K8-kinds' held-out fit, each under both swaps. Smokes only so far ($1.36); a fresh Opus cold read comes next. Nothing read.
 - **Status (11 Dec, 01:45 UTC):** Amended after a fresh Opus cold read, before any paid stage (ledger of this time). iKey's cells count toward a negative only if its map carries places under that swap; the pair likeliest to fail (14B to 7B) runs first and alone, with one retry and a stop on a second failure, since iKey was never run at this size; iKey's own log lines are kept. Nothing read.
+
+## 135. One geometry across human brains, found with no paired data (Marcos-Manchón, Jha and Fuentemilla)
+
+- **Said (Eugene, 11 Dec 2026, 02:18 UTC by the session's record):** "What's implication of this", with a link to a NeurIPS 2026 poster, "Platonic Representations in the Human Brain: Unsupervised Recovery of Universal Geometry" (arXiv 2605.20496).
+- **The source, as read.** The poster page and the project page were read in full. The arXiv text (v2) was read in full for about its first third and the rest, with the appendices, through a fetch tool's summary; Tables 3 and 4, where every figure below comes from, were then checked in the arXiv text itself. The OpenReview PDF could not be opened. Nothing was run.
+  - *What was done.* The data are 7T fMRI from the Natural Scenes Dataset: eight people, natural images, each image seen up to three times.
+    - Each person's own images train a self-supervised encoder of that person alone (128 dimensions). No image used in training is shared between people.
+    - Two people's spaces are then lined up by a rotation found with no paired images: mini-vec2vec, from the vec2vec line of work. It clusters each space, matches the clusters by their pattern of similarities, fits a rotation and refines it by nearest neighbours. Among random starts, the one kept is the most consistent around triangles of people.
+    - The 28 pairwise rotations are then synchronised into one shared space.
+  - *Numbers* (515 held-out images every person saw; finding the right image among them, chance 0.2%):
+    - the rotation found with no pairs: 78% (mean rank 2.7);
+    - the synchronised shared space: 82%;
+    - a rotation fitted on paired images: 88%;
+    - raw fMRI aligned by shape alone, without the encoders: about 1%.
+    - Brains map onto each other better than onto AI vision models: a model-to-brain map fitted on paired images finds the image at most 51% of the time (DINOv2; 29% at best for a rotation alone; Table 4).
+  - *Limits the authors give:* one encoder, high-quality 7T data with repeated viewing, natural images only. The encoder's share and the alignment's share are not yet separated. Retrieval does not test whether distances are kept.
+- **Discussion (Claude, Opus 5.5):**
+  - It is the same family of method as Identifiable Key (entry 134): two separately learned spaces lined up by their shape alone, close to a paired fit. It is shown here in another substrate, human brains seeing scenes. That supports the premise of the iKey map in K8-both. It does not speak to K8's own problem, which kinds of content a map carries (places did, people and works did not).
+  - It reaches no self. The twin it reaches is a smaller neighbour of the contemplative claim of a ground shared between minds: people's brains share a geometry for what they see, and it can be found without labels.
+  - One method here is new to the lab: choosing and synchronising maps by their consistency around triangles. K8's five pairs include two triangles of models (14B, 7B and 1.5B), so whether the lab's maps compose (14B to 7B to 1.5B against 14B to 1.5B directly) is a possible look at "one map or many". The graded layers do not line up across the pairs, so the band's layer pairs would be the place to try.
+- **Test:** none now. K8-both is registered and running, and this changes nothing in it. The look at triangles waits for K8-both's reading and Eugene's word.
+- **Status (11 Dec, 02:23 UTC):** read and answered in the session; logged here. Nothing run or spent for it.

@@ -1601,11 +1601,16 @@ def _card() -> None:
                  for lp, s in ((_record(f"ikey-{t['donor']}-{t['recipient']}.json") or {}).get("scores") or {}).items()}
                  for t in KC["pairs"]}}
     # the question goes in as "description", and the design as "method": the card scrub (tests/test_cards_scrub.py)
-    # reads "question" as an item field, and long prose only under its note keys
+    # reads "question" as an item field, and long prose only under its note keys. After the read (11 Dec, ~02:40 UTC)
+    # the scrub also caught validity's "inputs", the config's own prose about what each pair's inputs are checked
+    # against (an item-field name, no item): it goes in as "inputs_note". Nothing else in the card changed; the first
+    # card stays beside the results (card-20261211T023040Z.json).
+    method = {k: KC[k] for k in ("maps", "described_maps", "swaps", "fuller", "floor", "keys", "names", "ikey", "reads",
+                                 "validity")}
+    method["validity"] = {("inputs_note" if k == "inputs" else k): v for k, v in method["validity"].items()}
     out = {"check": KC["check"], "name": KC["name"], "description": KC["question"], "base": KC["base"],
            "vendor": {k: KC["vendor"][k] for k in ("source", "commit", "licence")},
-           "method": {k: KC[k] for k in ("maps", "described_maps", "swaps", "fuller", "floor", "keys", "names",
-                                         "ikey", "reads", "validity")},
+           "method": method,
            "rules": KC["rules"], "decision": KC["decision"], "stages": stage, **verdict, "run_again": first,
            "spend_usd": round(_spent(), 4),
            "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
