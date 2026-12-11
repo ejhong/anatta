@@ -12162,3 +12162,39 @@ There are two ways to fix a hub:
   - Tests: 33 for this check, free and offline.
   - Cost: estimate about $14 to $19 (smokes $1.36; keys under $1; floors $1 to $2; names about $2.5; iKey's maps $4 to $9; pairs $2.5 to $3.5). Cap $20, checked at every call's worst case (its timeout plus 90 s). Today $1.36 of $50.
   - Next: one fresh Opus cold read of this registration and its code; amendments before any stage after the smokes. Then keys for 7B and 14B, the floors, the choice (committed), names, iKey's maps, the five pairs and the card.
+
+- **K8-both amended after the Opus cold read, before any paid stage: "none" could not happen as registered (it needed K8-more's own split read to come back "does not carry"); now it admits that split and counts only where each map carries places under both swaps. Each floor also checks that hidden tokens change nothing. Nothing read** (Claude Opus 5.5, 01:45 UTC on 11 Dec, read off the clock).
+  - The cold read: one fresh Opus agent, read-only, about 00:50 to 01:25 UTC, on commit 4a8bc9d; filed unedited as `lab/ledger/checks/2026-12-11-k8-both-registration-opus-check.md`. Verdict: one blocker in the decision rule, five should-fix points, nine minor ones; the code otherwise does what the README says.
+  - Grades, each checked at its source:
+    - A, "none" unreachable (blocker): **true**. `k8both.line_reading` needed all six cells "does not carry", and one cell (single swap, bigger fit) is K8-more's own read, graded split (29/70, 36/83, 90/250, 116/269, 24/73), which validity requires to come back. The likeliest negative would have read "unsettled", against what the README, the ledger and ideas 133 and 134 said. Mended: "none" when no cell carries, that cell is split or does not carry, the other five do not carry, and B's controls hold.
+    - B, no positive control for the new instruments: **true**. No read showed that the fuller swap with a map, or iKey's map, carries anything; places were only described. Mended: places (which the paired map carries at match) are the control. The bigger fit and the iKey map must each carry places (match or near) under both swaps for "none"; a failed control reads "unsettled" and is named on the card.
+    - C, nothing checks the mask: **true**. The equivalence check and the no-ops run with nothing hidden. Mended: on each floor, the masked band self-swap is read twice on 256 swaps, the second time with the hidden tokens' ids replaced by " the"; of the swaps that hide a token, 99% must give identical continuations. Its positive control, described: the same replacement with nothing hidden and nothing written. Also described per pair: subjects whose first token also holds template characters.
+    - D, the floor's no-op line at its own ceiling: **true**. The smoke gave 62/64 against 61/64 with nothing written. The registration's margin argument cited K8's single-layer floor on other facts. Mended: the no-op must agree swap by swap with nothing written on 97% of the swaps, and any floor fault pauses the check for Eugene.
+    - E, iKey not run at this size and no rule for its failure: **true** (refine.py's 16,384-cluster round cannot run on the smoke's 16,000 states, so no smoke search ran its last rounds). The reader's time guess (15 to 25 minutes a pair, over an hour if a search fails): **cannot tell** before it runs. Mended:
+      - 14B to 7B runs first and alone. From its time the rest is projected, and the check pauses if the projection with the pairs passes the cap.
+      - One retry after a ledger line, with a two-hour timeout if the first timed out; a second failure stops the check with no reading.
+      - iKey's own log lines and the rounds stopped on an error are kept.
+    - F, two silent passes: **true** (both). Mended:
+      - every stage after the keys enforces the keys line (`k8both.keys_faults`);
+      - before names, iKey and the pairs, the config's chosen band and stride must equal what the rule gives on the floor records, and the floors must have read the keys stage's files.
+    - Minor points:
+      - **Partly.** 1 (the keys margin): 1.5B passed at 0.99932 on L40S; 7B and 14B are untested. The line is now a share: at most 1% of a layer's states under 0.999, none under 0.995. The 1.5B record passes as before (none under 0.999).
+      - **True**, each mended:
+        - 2: agreement raised from 95% to 99% (K8-more gave K8-kinds' reads back on every swap of all five pairs);
+        - 3: the README now says why there is no shuffled control (it needs paired rows; K8 and K8-kinds read one for the natural fit only);
+        - 4: the "none" meaning now says iKey was fit at K8's layers and the band;
+        - 5: in_fit no longer covers a held-out fit carrying where the bigger fit does not (now unsettled);
+        - 6: the comparisons' pooled p is said to be optimistic (shared swaps); they never decided;
+        - 7: each card is also saved with a stamp;
+        - 8: the floors' keys and iKey's names are checked against their stages, and the 1.5B keys' provenance is disclosed (checked by content);
+        - 9: the estimate's top, $19, is above the approved $10 to $15. Told to Eugene in the report.
+      - **Cannot tell** before the run: the suspected higher chance under the fuller swap. It is added to the power note.
+  - A floor smoke on the amended code (qwen1.5b, 64 swaps, ap-n802Dhz8qiuvHRAVe0od1u), read as nothing:
+    - decoding loop against K8's generation: 64 of 64 hits and texts;
+    - no-op agreement with nothing written: 0.984, line 0.97;
+    - mask check: 61 of 61 swaps that hide a token gave identical continuations, line 0.99; its positive control (tokens seen, nothing written) left 1 of 61 identical, so the check can see a leak;
+    - key that carries nothing: 2 of 64; no fault.
+  - Spec `calibration/k8_both/config.yaml` (sha256 50753721ee23cdfd91b55356a28327fd676c1c4e6ba165d3eb6ef962a9de7fe9). Code `k8both.py` (6eaa0d6f9e028f6e56dc6e1bbd3318b43397376b1e68515e24a108a920ce1a36) and `app.py` (82aeae1356d77065b6fe47194d344a5575c3ff11bcd7f199056e198770ee1d3e): the files the smoke ran, on the commit of this entry. README section "Amended after the cold read". Tests: 47, free and offline.
+  - The site's Shared Map room and the story's state line say so; the count is unchanged (hit 63, miss 92, open 7).
+  - Cost: K8-both $1.45 so far (this smoke $0.09); today about $1.45 of $50. Cap $20, checked at every call's worst case.
+  - Next: keys for 7B and 14B, the floors on the three models, `choose` (committed; it pauses on stride 1 or any floor fault), names, iKey (14B to 7B first), the five pairs and the card.

@@ -169,6 +169,25 @@ def test_config_lists_match_the_module():
     assert KC["cost"]["cap_usd"] <= 20.0
 
 
+def test_amended_settings():
+    """The settings the amendment after the cold read (11 Dec) added or changed."""
+    order = [tuple(x) for x in KC["ikey"]["order"]]
+    assert sorted(order) == sorted((t["donor"], t["recipient"]) for t in KC["pairs"]) and len(set(order)) == 5
+    assert order[0] == ("qwen14b", "qwen7b")  # the pair likeliest to fail goes first
+    assert KC["validity"]["agreement_min"] == 0.99
+    assert KC["floor"]["noop_agree_min"] == 0.97 and "noop_min" not in KC["floor"]
+    assert KC["floor"]["mask_check"] == {"n": 256, "token": " the", "identical_min": 0.99}
+    assert KC["keys"]["cosine"] == {"line": 0.999, "max_share_under": 0.01, "floor": 0.995}
+    assert KC["cost"]["pause_on_floor_fault"] and KC["cost"]["pause_on_stride_1"]
+    assert KC["cost"]["timeout_s"]["ikey_retry"] > KC["cost"]["timeout_s"]["ikey"]
+    assert "controls" in KC["decision"] and KB.KNOWN == ("single", "more") and KB.CONTROL_MAPS == ("more", "ikey")
+    # K8-more graded its own read of the bigger fit on the primary group split, and its places at match: the reason
+    # 'none' admits a split there and the reason places are the positive control
+    more_card = json.loads((REPO / "results" / "cards" / "k8-more.json").read_text())
+    assert more_card["outcomes"]["primary"]["more"] == "split"
+    assert more_card["outcomes"]["places"]["more"] == "carries at match"
+
+
 # ------------------------------------------------------------------------------------------------------------ layers
 
 
@@ -250,11 +269,42 @@ def test_choose_fuller_rule():
 def test_floor_faults():
     f = KC["floor"]
     assert f["random_max"] == KC["rules"]["chance_max"]  # the floor's chance line is the rules' own
-    assert KB.floor_faults(0.96, 2.0, noop_min=f["noop_min"], random_max=f["random_max"]) == []
-    assert KB.floor_faults(0.95, 5.0, noop_min=f["noop_min"], random_max=f["random_max"]) == []
-    assert len(KB.floor_faults(0.94, 2.0, noop_min=f["noop_min"], random_max=f["random_max"])) == 1
-    assert len(KB.floor_faults(0.99, 5.1, noop_min=f["noop_min"], random_max=f["random_max"])) == 1
-    assert len(KB.floor_faults(float("nan"), float("nan"), noop_min=f["noop_min"], random_max=f["random_max"])) == 2
+    lines = dict(agree_min=f["noop_agree_min"], random_max=f["random_max"],
+                 identical_min=f["mask_check"]["identical_min"])
+    assert KB.floor_faults(0.98, 2.0, 1.0, **lines) == []
+    assert KB.floor_faults(0.97, 5.0, 0.99, **lines) == []
+    assert len(KB.floor_faults(0.96, 2.0, 1.0, **lines)) == 1
+    assert len(KB.floor_faults(0.99, 5.1, 1.0, **lines)) == 1
+    assert len(KB.floor_faults(0.99, 2.0, 0.98, **lines)) == 1
+    assert len(KB.floor_faults(float("nan"), float("nan"), float("nan"), **lines)) == 3
+    assert len(KB.floor_faults(None, 2.0, None, **lines)) == 2
+
+
+def test_keys_faults():
+    line = KC["keys"]["cosine"]
+    ok = {"n_layers": 28, "below_line": 3, "under_line_share": {"9": 0.004, "11": 0.0}, "under_floor": 0}
+    assert KB.keys_faults(ok, 28, line) == []
+    assert len(KB.keys_faults(ok, 48, line)) == 1
+    assert len(KB.keys_faults(dict(ok, under_line_share={"9": 0.011}), 28, line)) == 1
+    assert len(KB.keys_faults(dict(ok, under_floor=1), 28, line)) == 1
+    assert len(KB.keys_faults(dict(ok, under_line_share={}), 28, line)) == 1  # a missing number is a fault
+    # a record from before the amendment (qwen1.5b's) has only the count under the line
+    old = {"n_layers": 28, "below_line": 0, "min_cosine": {"9": 0.9993}}
+    assert KB.keys_faults(old, 28, line) == []
+    assert len(KB.keys_faults(dict(old, below_line=1), 28, line)) == 1
+    assert KB.keys_faults(None, 28, line) == ["no record"]
+
+
+def test_straddles():
+    prompt = "\nQ: Who wrote (Moby Dick)?"
+    s0 = prompt.index("Moby")
+    offsets = [(0, 1), (1, 3), (3, 9), (9, 13), (13, 19), (19, 24), (24, 26)]  # " (Moby" holds the bracket
+    assert KB.straddles(prompt, offsets, 4, s0)
+    offsets = [(0, 1), (1, 3), (3, 9), (9, 13), (13, 15), (15, 19), (19, 24), (24, 26)]  # " (" then "Moby"
+    assert not KB.straddles(prompt, offsets, 5, s0)
+    plain = "\nQ: Who wrote Moby Dick?"
+    offsets = [(0, 1), (1, 3), (3, 7), (7, 13), (13, 18), (18, 23)]  # " Moby": only a space before the subject
+    assert not KB.straddles(plain, offsets, 4, plain.index("Moby"))
 
 
 def test_expected_fuller():
@@ -355,7 +405,8 @@ def _record(t, kc, *, works=None, places=60, self_k=80, noop=True, fuller_read=T
                           **{f"{x}_same": len(rows) for x in KB.AGREE}},
             "inputs": {"facts_sha256": b["facts_sha256"], "keys_sha256": b["keys_sha256"],
                        "keys_all_sha256": {m: f"keys-{m}" for m in MODELS},
-                       "ikey_sha256": f"ikey-{t['donor']}-{t['recipient']}"}}
+                       "ikey_sha256": f"ikey-{t['donor']}-{t['recipient']}"},
+            "ikey": {"n_fit": 80000, "names_sha256": {m: f"names-{m}" for m in {t["donor"], t["recipient"]}}}}
 
 
 def _kc(**kw):
@@ -374,8 +425,9 @@ def _records(kc, **kw):
     return {f"{t['donor']}->{t['recipient']}": _record(t, kc, **kw) for t in kc["pairs"]}
 
 
-STAGES = {"keys": {m: f"keys-{m}" for m in MODELS},
-          "ikey": {f"{t['donor']}->{t['recipient']}": f"ikey-{t['donor']}-{t['recipient']}" for t in KC["pairs"]}}
+STAGES = {"keys": {m: f"keys-{m}" for m in MODELS}, "names": {m: f"names-{m}" for m in MODELS},
+          "ikey": {f"{t['donor']}->{t['recipient']}": f"ikey-{t['donor']}-{t['recipient']}" for t in KC["pairs"]},
+          "keys_ok": {m: True for m in MODELS}}
 
 
 def test_read_pair_by_swap():
@@ -393,26 +445,57 @@ def test_read_pair_by_swap():
     assert not u["primary"]["readable"] and not u["primary"]["read"] and u["primary"]["reads"] == {}
 
 
+NO = "does not carry"
+PLACES = {s: {m: "carries at match" for m in KB.MAPS} for s in KB.SWAPS}  # every positive control holds
+
+
+def _cells(single=None, fuller=None, base=NO):
+    out = {s: {m: base for m in KB.MAPS} for s in KB.SWAPS}
+    out["single"].update(single or {})
+    out["fuller"].update(fuller or {})
+    return out
+
+
 @pytest.mark.parametrize("prim, want", [
-    ({s: {m: "does not carry" for m in KB.MAPS} for s in KB.SWAPS}, "none"),
-    ({"single": {"more": "does not carry", "held_out": "does not carry", "ikey": "carries at near"},
-      "fuller": {"more": "split", "held_out": "does not carry", "ikey": "does not carry"}}, "unpaired"),
-    ({"single": {"more": "does not carry", "held_out": "does not carry", "ikey": "does not carry"},
-      "fuller": {"more": "carries at match", "held_out": "carries at near", "ikey": "split"}}, "left_out"),
-    ({"single": {"more": "does not carry", "held_out": "does not carry", "ikey": "carries at match"},
-      "fuller": {"more": "carries at match", "held_out": "carries at near", "ikey": "split"}}, "unpaired_and_left_out"),
+    (_cells(), "none"),
+    # as amended after the cold read: the single swap's bigger fit is K8-more's own read, graded split
+    (_cells(single={"more": "split"}), "none"),
+    (_cells(single={"more": "not read"}), "unsettled"),
+    (_cells(fuller={"more": "split"}), "unsettled"),
+    (_cells(single={"ikey": "carries at near"}, fuller={"more": "split"}), "unpaired"),
+    (_cells(fuller={"more": "carries at match", "held_out": "carries at near", "ikey": "split"}), "left_out"),
+    (_cells(single={"ikey": "carries at match"}, fuller={"more": "carries at match", "held_out": "carries at near",
+                                                         "ikey": "split"}), "unpaired_and_left_out"),
     # the held-out fit carrying where the bigger fit does not is K8-kinds' warning, not left_out
-    ({"single": {"more": "does not carry", "held_out": "carries at near", "ikey": "does not carry"},
-      "fuller": {"more": "does not carry", "held_out": "does not carry", "ikey": "does not carry"}}, "unsettled"),
-    ({"single": {"more": "carries at near", "held_out": "does not carry", "ikey": "does not carry"},
-      "fuller": {"more": "does not carry", "held_out": "carries at near", "ikey": "does not carry"}}, "in_fit"),
-    ({"single": {"more": "does not carry", "held_out": "does not carry", "ikey": "does not carry"},
-      "fuller": {"more": "not read", "held_out": "not read", "ikey": "not read"}}, "unsettled"),
-    ({"single": {"more": "does not carry", "held_out": "does not carry", "ikey": "chance limited"},
-      "fuller": {"more": "does not carry", "held_out": "does not carry", "ikey": "does not carry"}}, "unsettled"),
+    (_cells(single={"held_out": "carries at near"}), "unsettled"),
+    (_cells(single={"more": "carries at near"}), "in_fit"),
+    # as amended: a held-out fit carrying anywhere, with the bigger fit carrying under the other swap only, is
+    # not in_fit's meaning (no fit without the kind carries)
+    (_cells(single={"more": "carries at near"}, fuller={"held_out": "carries at near"}), "unsettled"),
+    (_cells(fuller={m: "not read" for m in KB.MAPS}), "unsettled"),
+    (_cells(single={"ikey": "chance limited"}), "unsettled"),
 ])
 def test_line_reading(prim, want):
-    assert KB.line_reading(prim) == want
+    assert KB.line_reading(prim, PLACES) == want
+
+
+@pytest.mark.parametrize("swap, m", [(s, m) for s in KB.SWAPS for m in KB.CONTROL_MAPS])
+def test_none_needs_every_positive_control(swap, m):
+    """As amended after the cold read: 'none' only if the bigger fit and the iKey map each carry places under both
+    swaps; a failed control leaves the reading unsettled. The held-out fit has no control of its own."""
+    for got in ("does not carry", "split", "not read", "chance limited"):
+        places = copy.deepcopy(PLACES)
+        places[swap][m] = got
+        assert KB.line_reading(_cells(single={"more": "split"}), places) == "unsettled"
+        assert not KB.positive_controls(places)[KB.hit_key(swap, m)]
+    places = copy.deepcopy(PLACES)
+    places[swap]["held_out"] = "does not carry"
+    assert KB.line_reading(_cells(), places) == "none"
+    places[swap][m] = "carries at near"
+    assert KB.line_reading(_cells(), places) == "none"
+    # a positive reading needs no control
+    places[swap][m] = "does not carry"
+    assert KB.line_reading(_cells(single={"ikey": "carries at near"}), places) == "unpaired"
 
 
 def test_assess_none():
@@ -423,7 +506,19 @@ def test_assess_none():
     assert v["reading"] == "none" and v["meaning"] == kc["decision"]["meaning"]["none"]
     assert v["outcomes"]["single"]["places"]["more"] == "carries at match"
     assert v["outcomes"]["fuller"]["places"]["ikey"] == "carries at match"
+    assert v["controls"] == {KB.hit_key(s, m): True for s in KB.SWAPS for m in KB.CONTROL_MAPS}
     assert not v["comparisons"]["swap_helps_ikey"]["holds"] and v["comparisons"]["swap_helps_ikey"]["pairs"] == 5
+
+
+@pytest.mark.parametrize("read", ["single/ikey", "fuller/ikey", "fuller/more"])
+def test_assess_failed_positive_control_is_unsettled(read):
+    """As amended after the cold read: a map that does not carry places under a swap (here 20 of 80, 0.25) leaves a
+    negative unsettled, and the card names the control."""
+    kc = _kc()
+    v = KB.assess(kc, _records(kc, shift={read: -40}), stages=STAGES)
+    assert v["status"] == "read" and v["primary"] == {s: {m: "does not carry" for m in KB.MAPS} for s in KB.SWAPS}
+    assert v["reading"] == "unsettled" and not v["controls"][read]
+    assert sum(not x for x in v["controls"].values()) == 1
 
 
 def test_assess_unpaired_and_comparisons():
@@ -515,12 +610,12 @@ def test_assess_invalid_and_incomplete_show_nothing_else():
     bad[first]["rows"] = bad[first]["rows"][1:] + bad[first]["rows"][:1]  # out of order, the record's sha kept
     v = KB.assess(kc, bad, stages=STAGES)
     assert v["status"] == "invalid" and any("not K8-kinds'" in w for w in v["why"])
-    for read in KB.AGREE:
+    for read in KB.AGREE:  # the line is 0.99 as amended after the cold read (0.95 as registered)
         bad = _records(kc)
-        bad[first]["agreement"][f"{read}_same"] = 189  # 0.945 of 200
+        bad[first]["agreement"][f"{read}_same"] = 197  # 0.985 of 200
         assert KB.assess(kc, bad, stages=STAGES)["status"] == "invalid", read
         ok = _records(kc)
-        ok[first]["agreement"][f"{read}_same"] = 190
+        ok[first]["agreement"][f"{read}_same"] = 198
         assert KB.assess(kc, ok, stages=STAGES)["status"] == "read", read
     for ag in (None, {"same_swaps": {"kinds": True, "more": False}}):
         bad = _records(kc)
@@ -539,6 +634,16 @@ def test_assess_invalid_and_incomplete_show_nothing_else():
         bad = _records(kc)
         bad[first]["inputs"][where] = val
         assert KB.assess(kc, bad, stages=STAGES)["status"] == "invalid", where
+    # as amended after the cold read: iKey's maps fit on the names stage's files, and every keys record in its line
+    bad = _records(kc)
+    bad[first]["ikey"]["names_sha256"] = {m: "x" for m in bad[first]["ikey"]["names_sha256"]}
+    assert KB.assess(kc, bad, stages=STAGES)["status"] == "invalid"
+    bad = _records(kc)
+    del bad[first]["ikey"]
+    assert KB.assess(kc, bad, stages=STAGES)["status"] == "invalid"
+    for m in MODELS:
+        v = KB.assess(kc, _records(kc), stages=dict(STAGES, keys_ok=dict(STAGES["keys_ok"], **{m: False})))
+        assert v["status"] == "invalid" and any("keys record" in w for w in v["why"]), m
     assert KB.assess(kc, _records(kc), stages=None)["status"] == "read"  # stages unchecked when not given
     r = _records(kc)
     r[first] = None

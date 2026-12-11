@@ -396,26 +396,28 @@ def _spans(tok, facts: list[dict], ids) -> dict[int, tuple[int, int]]:
 
 
 def _decode_texts(model, tok, prompts: list[str], new: int, spans: list[tuple[int, int]], writes: dict,
-                  hidden: bool):
+                  hidden: bool, replace_id: int | None = None):
     """One batch, greedy, left-padded, with a loop of this check's own in place of model.generate, so that tokens can be
     hidden (Imprint's mask) without moving any position: the earlier subject tokens of each row (k8both.hide_range on
     its unpadded span) are zeroed in the attention mask for the prompt's pass and every decoding step, and the rotary
     positions are computed first (_positions). writes {layer: [rows, d]}: written over the output of each block at the
     subject's last token during the prompt's pass (the hooks registered by the caller read ctx). The batch's new tokens
     as K8's (_generate's rule, passed in); a row that has given an end token is padded from then on, and the loop stops
-    when every row has, as generate does. Returns the decoded texts, special tokens skipped."""
+    when every row has, as generate does. replace_id (the floor's mask check only): those same tokens' ids replaced by
+    this one, hidden or not. Returns the decoded texts, special tokens skipped."""
     import torch
 
     enc = tok(prompts, return_tensors="pt", padding=True).to("cuda")
-    ids, pad = enc["input_ids"], enc["attention_mask"]
+    ids, pad = enc["input_ids"].clone(), enc["attention_mask"]
     t = ids.shape[1]
     lens = pad.sum(1).tolist()
     att = pad.clone()
-    if hidden:
-        for j, (n, (first, last)) in enumerate(zip(lens, spans)):
-            lo, hi = KB.hide_range(first, last)
-            if hi > lo:
-                att[j, t - n + lo:t - n + hi] = 0
+    for j, (n, (first, last)) in enumerate(zip(lens, spans)):
+        lo, hi = KB.hide_range(first, last)
+        if hi > lo and hidden:
+            att[j, t - n + lo:t - n + hi] = 0
+        if hi > lo and replace_id is not None:
+            ids[j, t - n + lo:t - n + hi] = replace_id
     pos = _positions(pad)
     eos = model.generation_config.eos_token_id
     eos = torch.tensor(eos if isinstance(eos, (list, tuple)) else [eos], device="cuda")
@@ -440,11 +442,13 @@ def _decode_texts(model, tok, prompts: list[str], new: int, spans: list[tuple[in
 
 
 def _decode(model, tok, facts: list[dict], swaps: list[tuple[int, int]], writes: dict, spans: dict, hidden: bool,
-            expect_donor: bool = True) -> list[bool]:
+            expect_donor: bool = True, replace_id: int | None = None, texts: bool = False) -> list:
     """For each (recipient fact, donor fact) swap, in K8's batches: writes[layer][row] over the output of each block
     `layer` at the recipient subject's last token during the prompt's pass, the earlier subject tokens hidden or not,
     greedy decoding (_decode_texts), and K8's match against the donor fact's answer (expect_donor) or the recipient's
-    own (the no-op). With nothing hidden and one layer written this is K8's _swap_hits (checked on every floor)."""
+    own (the no-op). With nothing hidden and one layer written this is K8's _swap_hits (checked on every floor).
+    replace_id and texts (the floor's mask check only): the earlier subject tokens' ids replaced, and the continuations
+    returned in place of the hits."""
     import torch
 
     ctx = {}
@@ -474,8 +478,8 @@ def _decode(model, tok, facts: list[dict], swaps: list[tuple[int, int]], writes:
             ctx["vec"] = {layer: v[s:s + b] for layer, v in writes.items()}
             longest = max(len(tok(" " + a)["input_ids"]) for w in want for a in _forms(w))
             new = min(g["max_new_tokens_cap"], longest + g["max_new_tokens_extra"])
-            texts = _decode_texts(model, tok, prompts, new, [spans[r] for r, _ in chunk], writes, hidden)
-            hits += [_match(x, w) for x, w in zip(texts, want)]
+            got = _decode_texts(model, tok, prompts, new, [spans[r] for r, _ in chunk], writes, hidden, replace_id)
+            hits += got if texts else [_match(x, w) for x, w in zip(got, want)]
     finally:
         for h in handles:
             h.remove()
@@ -559,13 +563,16 @@ def k_keys(model_key: str) -> dict:
     del got
     spans = _spans(tok, facts, ids)
     row8 = {i: n for n, i in enumerate(k8k["ids"])}
-    cos, below = {}, 0
+    line = KC["keys"]["cosine"]
+    cos, share, below, under_floor = {}, {}, 0, 0
     for layer in k8k["grid"]:
         a = keys[layer].float()
         c = k8k["keys"][layer][[row8[i] for i in ids]].float()
         v = (a * c).sum(1) / (a.norm(dim=1) * c.norm(dim=1)).clamp_min(1e-30)
         cos[layer] = float(v.min())
-        below += int((v < KC["keys"]["min_cosine"]).sum())
+        share[layer] = float((v < line["line"]).float().mean())
+        below += int((v < line["line"]).sum())
+        under_floor += int((v < line["floor"]).sum())
     path = _mine(f"keys_all/{model_key}.pt")
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"model": model_key, "rev": k8k["rev"], "n_layers": n_layers, "ids": ids,
@@ -573,6 +580,7 @@ def k_keys(model_key: str) -> dict:
     runs_vol.commit()
     return {"model": model_key, "n_layers": n_layers, "hidden": model.config.hidden_size, "facts": len(facts),
             "usable": len(usable), "ids": len(ids), "min_cosine": cos, "below_line": below,
+            "under_line_share": share, "under_floor": under_floor, "shipped": _shipped(),
             "subject_tokens": dict(sorted(Counter(min(spans[i][1] - spans[i][0] + 1, 6) for i in ids).items())),
             "sha256": _sha(path), "bytes": path.stat().st_size, "k8_keys_sha256": _sha(f"{OUT}/{TAG}/keys/{model_key}.pt"),
             "versions": _versions(), "gpu": torch.cuda.get_device_name(0), "seconds": time.time() - t0}
@@ -637,18 +645,38 @@ def k_floor(model_key: str, n_swaps: int) -> dict:
         mu = own(floor_ids, layer).mean(0)
         return K.apply_map({"mu_a": mu, "mu_b": mu, "R": rot, "s": 1.0}, own(donors, layer))
 
-    # the no-op checks the write, as K8's does: its own keys written back over the band, nothing hidden; described
-    # beside it, the same keys with the earlier subject tokens hidden (what the mask alone costs), and the same facts
-    # with nothing written or hidden, in these batches (the no-op's own ceiling)
-    at_chosen = {"noop": _pct(band_read(layers, hidden=False, keys_of=lambda lyr: own(recips, lyr),
-                                        expect_donor=False)),
+    # the no-op checks the write, as K8's does: its own keys written back over the band, nothing hidden, judged swap by
+    # swap against the same facts with nothing written or hidden, in these batches (amended after the cold read);
+    # described beside it, the same keys with the earlier subject tokens hidden (what the mask alone costs)
+    noop = band_read(layers, hidden=False, keys_of=lambda lyr: own(recips, lyr), expect_donor=False)
+    plain = _decode(model, tok, facts, swaps, {}, spans, hidden=False, expect_donor=False)
+    at_chosen = {"noop": _pct(noop), "nothing_written": _pct(plain),
+                 "noop_agree": sum(a == b for a, b in zip(noop, plain)) / len(swaps),
                  "noop_hidden": _pct(band_read(layers, keys_of=lambda lyr: own(recips, lyr), expect_donor=False)),
-                 "nothing_written": _pct(_decode(model, tok, facts, swaps, {}, spans, hidden=False,
-                                                 expect_donor=False)),
                  "random": _pct(band_read(layers, keys_of=nothing)),
                  "unmasked": _pct(band_read(layers, hidden=False))}
-    faults = KB.floor_faults(at_chosen["noop"]["pct"] / 100.0, at_chosen["random"]["pct"],
-                             noop_min=fl["noop_min"], random_max=fl["random_max"])
+    # the mask check (amended after the cold read): a hidden token must change nothing. The masked band self-swap read
+    # twice, the second time with the hidden tokens' ids replaced; and, its positive control, described, the same
+    # replacement with nothing hidden and nothing written, which should change many continuations
+    mc = fl["mask_check"]
+    rid = tok(mc["token"], add_special_tokens=False)["input_ids"]
+    if len(rid) != 1:
+        raise RuntimeError(f"the mask check's token is {len(rid)} tokens, not one")
+    sub = swaps[:mc["n"]]
+    some = [j for j, (r, _) in enumerate(sub) if KB.hide_range(*spans[r])[1] > KB.hide_range(*spans[r])[0]]
+    w = {layer: own([d for _, d in sub], layer) for layer in layers}
+
+    def same(x, y):
+        return sum(x[j] == y[j] for j in some) / len(some) if some else float("nan")
+
+    masked = [_decode(model, tok, facts, sub, w, spans, True, replace_id=r, texts=True) for r in (None, rid[0])]
+    seen = [_decode(model, tok, facts, sub, {}, spans, False, expect_donor=False, replace_id=r, texts=True)
+            for r in (None, rid[0])]
+    mask_check = {"n": len(sub), "hiding": len(some), "token_id": rid[0], "identical": same(*masked),
+                  "identical_unmasked_nothing_written": same(*seen)}
+    faults = KB.floor_faults(at_chosen["noop_agree"], at_chosen["random"]["pct"], mask_check["identical"],
+                             agree_min=fl["noop_agree_min"], random_max=fl["random_max"],
+                             identical_min=mc["identical_min"])
     receives = sorted({t["lb"] for t in KC["pairs"] if t["recipient"] == model_key})
     idx = {r: spans[r][1] for r in recips}
     single = {lb: _pct(_swap_hits(model, tok, facts, swaps, lb, own(donors, lb), idx)) for lb in receives}
@@ -672,7 +700,7 @@ def k_floor(model_key: str, n_swaps: int) -> dict:
         ours = _decode_texts(model, tok, prompts, new, [spans[r] for r, _ in chunk], {}, False)
         same_text += sum(x == y for x, y in zip(theirs, ours))
     return {"model": model_key, "n_layers": n_layers, "swaps": len(swaps), "table": table, "chosen": chosen,
-            "layers": layers, "at_chosen": at_chosen, "faults": faults, "single": single,
+            "layers": layers, "at_chosen": at_chosen, "mask_check": mask_check, "faults": faults, "single": single,
             "equivalence": {"n": len(eq), "layer": lb0, "same_hits": same_hits, "agree": same_hits / max(1, len(eq)),
                             "hits_loop": sum(mine), "hits_k8": sum(k8s), "same_text": same_text},
             "generation_config": {k: v for k, v in model.generation_config.to_dict().items() if not k.startswith("_")},
@@ -780,7 +808,12 @@ def _ikey_fit(a, b, n_fit: int, start: dict | None) -> dict:
     """iKey's map from states a (donor) to b (recipient), numpy float16 arrays in iKey's order. start None: iKey's own
     search (align.align). Else iKey's own sharpening started from start's rotation (config ikey.band): the centres and
     scale of this layer pair's clouds, refine.refine with FINE, max_rounds 10, patience 2; the start kept if no round
-    beats it. Returns the map (R float16, as iKey saves it), its score, route, held-out rate and seconds."""
+    beats it. Returns the map (R float16, as iKey saves it), its score, route, held-out rate and seconds, with iKey's
+    own progress lines (config ikey.log: numbers and error messages only) and the count of rounds refine stopped on an
+    error."""
+    import contextlib
+    import io
+
     import numpy as np
     import torch
 
@@ -789,17 +822,25 @@ def _ikey_fit(a, b, n_fit: int, start: dict | None) -> dict:
     from identifiable_key import refine as rf     # the name `align` from the module align.py to the function)
 
     t0 = time.time()
+
+    def logged(lines):
+        return {"log": lines[-200:], "stopped": sum(" stopped: " in x or " failed: " in x for x in lines)}
+
     if start is None:
-        m = search(a, b, n_fit=n_fit, seeds=tuple(KC["ikey"]["seeds"]), verbose=False)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):  # align's verbose log prints its lines; refine's go through it
+            m = search(a, b, n_fit=n_fit, seeds=tuple(KC["ikey"]["seeds"]), verbose=True)
         return {"R": m.R.astype(np.float16), "centre_a": m.centre_a.astype(np.float32),
                 "centre_b": m.centre_b.astype(np.float32), "scale": float(m.scale), "score": float(m.score),
                 "route": f"search ({m.info.get('route')})", "found_rate": float(m.info.get("found_rate", float("nan"))),
-                "kept": list(m.info.get("kept", [])), "seconds": time.time() - t0}
+                "kept": list(m.info.get("kept", [])), **logged(buf.getvalue().splitlines()),
+                "seconds": time.time() - t0}
     full, ca, cb, scale = _clouds(a, b, n_fit)
     r0 = torch.as_tensor(np.asarray(start["R"], dtype=np.float32), device=rf.DEVICE)
     st = rf.State(r0, ca, cb, scale, rf.top_axes(full.xa, ca, min(256, full.da)))
     first = (round(rf.found_rate(full, r0, ca, cb), 4), st)
-    got = rf.refine(full, st, rf.FINE, max_rounds=10, patience=2)
+    lines = []
+    got = rf.refine(full, st, rf.FINE, max_rounds=10, patience=2, log=lambda *x: lines.append(" ".join(map(str, x))))
     best = got if got[1] is not None and got[0] > first[0] else first
     s = best[1]
     score = round(rf.confidence(full, s.R, s.centre_a, s.centre_b), 4)
@@ -810,7 +851,7 @@ def _ikey_fit(a, b, n_fit: int, start: dict | None) -> dict:
     return {"R": cpu(s.R).astype(np.float16), "centre_a": cpu(s.centre_a).astype(np.float32),
             "centre_b": cpu(s.centre_b).astype(np.float32), "scale": float(s.scale), "score": float(score),
             "route": "sharpened" if best is got else "start kept", "found_rate": float(best[0]),
-            "kept": [full.na, full.nb], "seconds": time.time() - t0}
+            "kept": [full.na, full.nb], **logged(lines), "seconds": time.time() - t0}
 
 
 @app.function(gpu=KC["ikey"]["gpu"], cpu=float(COST["cores"]), memory=MEM, volumes=WRITABLE, timeout=TIMEOUT["ikey"])
@@ -988,6 +1029,9 @@ def k_pair(donor: str, recipient: str, la: int, lb: int, n_limit: int | None = N
         spans = {i: (ar["first"][arow_r[i]], ar["last"][arow_r[i]]) for i in set(recips)}
         if any(spans[i][1] != idx_r[i] for i in spans):
             raise RuntimeError("the every-layer keys' subject tokens are not K8's")
+        fz["straddle"] = sum(KB.straddles(facts[i]["prompt"], tok(facts[i]["prompt"], return_offsets_mapping=True)[
+            "offset_mapping"], spans[i][0], KB.subject_chars(facts[i])[0]) for i in spans if spans[i][1] > spans[i][0])
+        fz["recipients"] = len(spans)
         writes = {}
         for a, b in zip(fz["donor_layers"], fz["layers"]):
             vec, log = mapped(ad, arow_d, ar, arow_r, a, b, ar["keys"][b].shape[1], natural=False)
@@ -1144,13 +1188,47 @@ def _need(names: list[str], what: str) -> list[dict]:
     return recs
 
 
+def _keys_faults() -> dict[str, list[str]]:
+    """Each model's keys record against the keys line (k8both.keys_faults; amended after the cold read)."""
+    return {m: KB.keys_faults(_record(f"keys-{m}.json"), N_LAYERS[m], KC["keys"]["cosine"]) for m in _models()}
+
+
+def _keys_ok(what: str) -> None:
+    bad = {m: w for m, w in _keys_faults().items() if w}
+    if bad:
+        raise SystemExit(f"stop before {what}: keys records outside their line or missing: {bad}")
+
+
+def _choice(r: dict) -> dict:
+    """The rule on one floor record, from its own reads (k8both.choose_fuller and floor_faults)."""
+    fl = KC["floor"]
+    c = KB.choose_fuller(r["table"], KC["fuller"]["bands"], KC["fuller"]["stride_tolerance"])
+    faults = KB.floor_faults(r["at_chosen"]["noop_agree"], r["at_chosen"]["random"]["pct"],
+                             r["mask_check"]["identical"], agree_min=fl["noop_agree_min"],
+                             random_max=fl["random_max"], identical_min=fl["mask_check"]["identical_min"])
+    return {"band": c["band"], "stride": c["stride"], "faults": faults}
+
+
 def _chosen_ok(what: str) -> None:
+    """Before names, iKey and the pairs (amended after the cold read): the keys records pass their line; config
+    fuller.chosen is written and equals what the rule gives on the floor records, whose keys files are the keys stage's;
+    the check pauses on stride 1 and on any floor fault."""
+    _keys_ok(what)
     ch = KC["fuller"].get("chosen") or {}
     if any(m not in ch for m in {t["recipient"] for t in KC["pairs"]}):
         raise SystemExit(f"stop before {what}: config fuller.chosen is not written (choose, then commit)")
+    for r in _need([f"floor-{m}.json" for m in _models()], what):
+        m = r["model"]
+        if m in ch and {k: ch[m].get(k) for k in ("band", "stride", "faults")} != _choice(r):
+            raise SystemExit(f"stop before {what}: config fuller.chosen for {m} is not what the rule gives on its floor")
+        if r.get("keys_all_sha256") != (_record(f"keys-{m}.json") or {}).get("sha256"):
+            raise SystemExit(f"stop before {what}: {m}'s floor read keys other than the keys stage's")
     if COST["pause_on_stride_1"] and any(v.get("stride") == 1 and not v.get("faults") for v in ch.values()):
         raise SystemExit(f"stop before {what}: the floors chose stride 1; the check pauses for Eugene's word "
                          "(config cost.pause_on_stride_1)")
+    if COST["pause_on_floor_fault"] and any(v.get("faults") for v in ch.values()):
+        raise SystemExit(f"stop before {what}: a floor missed a line; the check pauses for Eugene's word "
+                         "(config cost.pause_on_floor_fault)")
 
 
 def _band_lb(recipient: str, n_layers: int, tag: str) -> list[int]:
@@ -1185,13 +1263,11 @@ def keys(models: str = "qwen1.5b,qwen7b,qwen14b"):
         if r is None:
             stop.append(f"{m}: the call failed")
             continue
-        line = "ok" if r["below_line"] == 0 else f"BELOW THE LINE ({r['below_line']} states)"
+        why = KB.keys_faults(r, N_LAYERS[r["model"]], KC["keys"]["cosine"])
         print(f"{m}: {r['ids']} facts, {r['n_layers']} layers; least cosine with K8's keys by grid layer "
-              f"{ {k: round(v, 5) for k, v in r['min_cosine'].items()} }: {line}; subject tokens {r['subject_tokens']}")
-        if r["below_line"]:
-            stop.append(f"{m}: {r['below_line']} states under the cosine line")
-        if N_LAYERS[r["model"]] != r["n_layers"]:
-            stop.append(f"{r['model']} has {r['n_layers']} layers, not {N_LAYERS[r['model']]}")
+              f"{ {k: round(v, 5) for k, v in r['min_cosine'].items()} }, {r['below_line']} states under the line, "
+              f"{r.get('under_floor')} under the floor: {why or 'ok'}; subject tokens {r['subject_tokens']}")
+        stop += [f"{m}: {w}" for w in why]
     if stop:
         raise SystemExit("stop: " + "; ".join(stop))
 
@@ -1209,8 +1285,9 @@ def smoke_floor():
         raise SystemExit("stop: the floor smoke failed")
     print(json.dumps({"swaps": r["swaps"], "rows": len(r["table"]), "layers_by_row": [x["layers"] for x in r["table"]],
                       "equivalence": r["equivalence"], "chosen": r["chosen"],
-                      "at_chosen": {k: f"{v['k']}/{v['n']}" for k, v in r["at_chosen"].items()},
-                      "faults": r["faults"], "seconds": r["seconds"]}, indent=1))
+                      "at_chosen": {k: (f"{v['k']}/{v['n']}" if isinstance(v, dict) else round(v, 4))
+                                    for k, v in r["at_chosen"].items()},
+                      "mask_check": r["mask_check"], "faults": r["faults"], "seconds": r["seconds"]}, indent=1))
     if r["equivalence"]["agree"] < KC["floor"]["equivalence"]["min_agree"]:
         raise SystemExit("stop: the decoding loop does not agree with K8's reads")
 
@@ -1218,7 +1295,7 @@ def smoke_floor():
 @app.local_entrypoint()
 def floors():
     """The floors on the three unchanged models (config floor); the rule's choice is shown, and written by choose."""
-    _need([f"keys-{m}.json" for m in _models()], "floors")
+    _keys_ok("floors")
     todo = [m for m in _models() if _record(f"floor-{m}.json") is None]
     p = _waves([{"label": f"floor-{m}", "gpu": KC["floor"]["gpu"], "timeout": TIMEOUT["floor"],
                  "spawn": (lambda m=m: k_floor.spawn(m, KC["floor"]["n_swaps"])), "file": f"floor-{m}.json"}
@@ -1227,11 +1304,12 @@ def floors():
         if r:
             print(f"{r['model']} ({r['swaps']} swaps): masked self-swap by band and stride: "
                   + "; ".join(f"{x['band']} s{x['stride']} {x['pct']:.1f}%" for x in r["table"]))
-            print(f"  rule: {r['chosen']}; at it: no-op {r['at_chosen']['noop']['pct']:.1f}% (hidden "
-                  f"{r['at_chosen']['noop_hidden']['pct']:.1f}%; nothing written "
-                  f"{r['at_chosen']['nothing_written']['pct']:.1f}%), random "
+            print(f"  rule: {r['chosen']}; at it: no-op {r['at_chosen']['noop']['pct']:.1f}% (agrees with nothing "
+                  f"written, {r['at_chosen']['nothing_written']['pct']:.1f}%, on {r['at_chosen']['noop_agree']:.3f} of "
+                  f"the swaps; hidden {r['at_chosen']['noop_hidden']['pct']:.1f}%), random "
                   f"{r['at_chosen']['random']['pct']:.1f}%, unmasked {r['at_chosen']['unmasked']['pct']:.1f}%; "
-                  f"faults {r['faults']}; single self-swap {({k: round(v['pct'], 1) for k, v in r['single'].items()})}; "
+                  f"mask check {r['mask_check']}; faults {r['faults']}; single self-swap "
+                  f"{({k: round(v['pct'], 1) for k, v in r['single'].items()})}; "
                   f"equivalence {r['equivalence']['agree']:.3f} (text {r['equivalence']['same_text']}/"
                   f"{r['equivalence']['n']})")
 
@@ -1242,15 +1320,14 @@ def choose():
     floor_faults and the equivalence line, saves chosen-<stamp>.json and prints the block for config fuller.chosen."""
     fl = KC["floor"]
     out, stop = {}, []
+    _keys_ok("choose")
     for r in _need([f"floor-{m}.json" for m in _models()], "choose"):
-        c = KB.choose_fuller(r["table"], KC["fuller"]["bands"], KC["fuller"]["stride_tolerance"])
-        faults = KB.floor_faults(r["at_chosen"]["noop"]["pct"] / 100.0, r["at_chosen"]["random"]["pct"],
-                                 noop_min=fl["noop_min"], random_max=fl["random_max"])
-        if c["band"] != r["chosen"]["band"] or c["stride"] != r["chosen"]["stride"] or faults != r["faults"]:
-            stop.append(f"{r['model']}: the laptop's rule {c, faults} differs from the floor's {r['chosen'], r['faults']}")
+        c = _choice(r)
+        if c["band"] != r["chosen"]["band"] or c["stride"] != r["chosen"]["stride"] or c["faults"] != r["faults"]:
+            stop.append(f"{r['model']}: the laptop's rule {c} differs from the floor's {r['chosen'], r['faults']}")
         if r["equivalence"]["agree"] < fl["equivalence"]["min_agree"]:
             stop.append(f"{r['model']}: the decoding loop agrees with K8's reads on {r['equivalence']['agree']:.3f}")
-        out[r["model"]] = {"band": c["band"], "stride": c["stride"], "faults": faults}
+        out[r["model"]] = c
     _save(f"chosen-{_stamp()}.json", {"chosen": out, "stop": stop})
     if stop:
         raise SystemExit("stop: " + "; ".join(stop))
@@ -1259,6 +1336,8 @@ def choose():
         print(f"    {m}: {{band: {v['band']}, stride: {v['stride']}, faults: {v['faults']}}}")
     if any(v["stride"] == 1 and not v["faults"] for v in out.values()) and COST["pause_on_stride_1"]:
         print("stride 1 chosen: the check pauses here for Eugene's word (config cost.pause_on_stride_1)")
+    if any(v["faults"] for v in out.values()) and COST["pause_on_floor_fault"]:
+        print("a floor missed a line: the check pauses here for Eugene's word (config cost.pause_on_floor_fault)")
 
 
 @app.local_entrypoint()
@@ -1327,22 +1406,86 @@ def names():
                   f"{r['kept']} kept ({r['seconds']:.0f} s)")
 
 
-@app.local_entrypoint()
-def ikey():
-    """iKey's maps for the five pairs (config ikey); each map's score, route and time are printed."""
-    _chosen_ok("ikey")
-    _need([f"names-{m}.json" for m in _models()], "ikey")
-    todo = [t for t in KC["pairs"] if _record(f"ikey-{t['donor']}-{t['recipient']}.json") is None]
-    p = _waves([{"label": f"ikey-{t['donor']}-{t['recipient']}", "gpu": KC["ikey"]["gpu"],
-                 "timeout": TIMEOUT["ikey"],
-                 "spawn": (lambda t=t: k_ikey.spawn(t["donor"], t["recipient"], t["la"], t["lb"],
-                                                    _band_lb(t["recipient"], N_LAYERS[t["recipient"]], "main"),
-                                                    "main", KC["ikey"]["n_fit"])),
-                 "file": f"ikey-{t['donor']}-{t['recipient']}.json"} for t in todo])
+def _ikey_pairs() -> list[dict]:
+    """The five pairs in config ikey.order (the first runs alone)."""
+    by = {(t["donor"], t["recipient"]): t for t in KC["pairs"]}
+    order = [by[tuple(x)] for x in KC["ikey"]["order"]]
+    if sorted(map(id, order)) != sorted(map(id, KC["pairs"])):
+        raise SystemExit("config ikey.order does not name the five pairs once each")
+    return order
+
+
+def _ikey_name(t: dict) -> str:
+    return f"ikey-{t['donor']}-{t['recipient']}"
+
+
+def _ikey_job(t: dict, timeout: float, retry: bool = False) -> dict:
+    n = _ikey_name(t)
+    band = _band_lb(t["recipient"], N_LAYERS[t["recipient"]], "main")
+    return {"label": n + ("-retry" if retry else ""), "gpu": KC["ikey"]["gpu"], "timeout": timeout, "file": n + ".json",
+            "spawn": (lambda: k_ikey.with_options(timeout=int(timeout)).spawn(
+                t["donor"], t["recipient"], t["la"], t["lb"], band, "main", KC["ikey"]["n_fit"]))}
+
+
+def _show_ikey(p: dict) -> None:
     for name, r in p.items():
         if r:
-            print(f"{name}: " + "; ".join(f"{k} {v['score']:.3f} ({v['route']}, {v['seconds']:.0f} s)"
-                                          for k, v in r["scores"].items()))
+            print(f"{name}: " + "; ".join(f"{k} {v['score']:.3f} ({v['route']}, {v['seconds']:.0f} s, "
+                                          f"{v.get('stopped')} stopped)" for k, v in r["scores"].items()))
+
+
+@app.local_entrypoint()
+def ikey(retry: str = ""):
+    """iKey's maps for the five pairs (config ikey, as amended after the cold read): the first pair in ikey.order alone;
+    then, unless the cost projected from its time would pass the cap (a pause for Eugene), the rest in waves. A pair
+    whose call failed is not launched again here: `ikey --retry <donor>-<recipient>` runs it once more, alone, after a
+    ledger line, with the longer timeout if the first ended at its timeout; a second failure stops the check."""
+    _chosen_ok("ikey")
+    _need([f"names-{m}.json" for m in _models()], "ikey")
+    res, pairs = _results(), _ikey_pairs()
+
+    def failed(t):
+        return sorted(res.glob(f"{_ikey_name(t)}-error-*.json")) + sorted(res.glob(f"{_ikey_name(t)}-retry-error-*.json"))
+
+    if retry:
+        t = next((x for x in pairs if f"{x['donor']}-{x['recipient']}" == retry), None)
+        if t is None:
+            raise SystemExit(f"no pair {retry}")
+        started = res / f"{_ikey_name(t)}-retry-started.json"
+        if _record(f"{_ikey_name(t)}.json") is not None or not failed(t):
+            raise SystemExit("only a pair whose call failed is run again")
+        if started.exists():
+            raise SystemExit("an iKey pair is run again at most once: a second failure stops the check (config "
+                             "ikey.run_again)")
+        timed_out = any("timeout" in json.loads(f.read_text())["error"].lower() for f in failed(t))
+        timeout = TIMEOUT["ikey_retry"] if timed_out else TIMEOUT["ikey"]
+        _save(started.name, {"pair": retry, "timeout": timeout, "at": _stamp()})
+        _show_ikey(_waves([_ikey_job(t, timeout, retry=True)]))
+        return
+    stopped = [_ikey_name(t) for t in pairs if _record(f"{_ikey_name(t)}.json") is None and failed(t)]
+    if stopped:
+        raise SystemExit(f"stop: {stopped} failed; after a ledger line, `ikey --retry <donor>-<recipient>` runs a pair "
+                         "once more (config ikey.run_again)")
+    first = pairs[0]
+    if _record(f"{_ikey_name(first)}.json") is None:
+        p = _waves([_ikey_job(first, TIMEOUT["ikey"])])
+        _show_ikey(p)
+        if p[_ikey_name(first)] is None:
+            raise SystemExit("stop: the first iKey pair failed (config ikey.run_again)")
+    r0 = _record(f"{_ikey_name(first)}.json")
+    todo = [t for t in pairs[1:] if _record(f"{_ikey_name(t)}.json") is None]
+
+    def size(t):
+        return 1 + len(_band_lb(t["recipient"], N_LAYERS[t["recipient"]], "main"))
+
+    per = (r0["seconds"] + 90.0) / 3600.0 * _rate(KC["ikey"]["gpu"]) / size(first)
+    projected = _spent() + sum(per * size(t) for t in todo) + COST["pairs_usd_top"]
+    print(f"iKey: the first pair took {r0['seconds']:.0f} s; projected total with the rest and the pairs "
+          f"${projected:.2f} (cap ${COST['cap_usd']:.2f})")
+    if todo and projected > COST["cap_usd"]:
+        raise SystemExit("stop: the projection passes the cap; the check pauses for Eugene's word (config "
+                         "ikey.run_again)")
+    _show_ikey(_waves([_ikey_job(t, TIMEOUT["ikey"]) for t in todo]))
 
 
 def _pair_file(t: dict, rerun: bool = False) -> str:
@@ -1406,11 +1549,13 @@ def _own() -> dict:
 
 
 def _stages() -> dict:
-    """The sha256 the keys and iKey stages recorded for their files (k8both.pair_validity checks each pair's inputs)."""
+    """The sha256 the keys, names and iKey stages recorded for their files, and whether each keys record passes its
+    line (k8both.pair_validity checks each pair's inputs against these; names and keys_ok added after the cold read)."""
     k = {m: (_record(f"keys-{m}.json") or {}).get("sha256") for m in _models()}
+    n = {m: (_record(f"names-{m}.json") or {}).get("sha256") for m in _models()}
     i = {f"{t['donor']}->{t['recipient']}": (_record(f"ikey-{t['donor']}-{t['recipient']}.json") or {}).get("sha256")
          for t in KC["pairs"]}
-    return {"keys": k, "ikey": i}
+    return {"keys": k, "names": n, "ikey": i, "keys_ok": {m: not w for m, w in _keys_faults().items()}}
 
 
 def _agreement(p: dict) -> dict:
@@ -1442,15 +1587,19 @@ def _card() -> None:
         if records[name] is not None:
             records[name]["agreement"] = _agreement(records[name])
     verdict = KB.assess(KC, records, own, stages)
-    stage = {"keys": {m: {k: (_record(f"keys-{m}.json") or {}).get(k) for k in ("ids", "min_cosine", "below_line",
-                                                                                  "sha256")} for m in _models()},
+    stage = {"keys": {m: {k: (_record(f"keys-{m}.json") or {}).get(k)
+                          for k in ("ids", "min_cosine", "below_line", "under_line_share", "under_floor", "sha256")}
+                      for m in _models()},
              "floors": {m: {k: (_record(f"floor-{m}.json") or {}).get(k)
-                            for k in ("swaps", "table", "chosen", "at_chosen", "faults", "single", "equivalence")}
+                            for k in ("swaps", "table", "chosen", "at_chosen", "mask_check", "faults", "single",
+                                      "equivalence")}
                         for m in _models()},
              "names": {m: {k: (_record(f"names-{m}.json") or {}).get(k) for k in ("written", "dropped_by_norm", "kept",
                                                                                    "sha256")} for m in _models()},
-             "ikey": {f"{t['donor']}->{t['recipient']}": (_record(f"ikey-{t['donor']}-{t['recipient']}.json") or {}
-                                                          ).get("scores") for t in KC["pairs"]}}
+             "ikey": {f"{t['donor']}->{t['recipient']}": {  # iKey's own log lines stay in the stage record
+                 lp: {k: v for k, v in s.items() if k != "log"}
+                 for lp, s in ((_record(f"ikey-{t['donor']}-{t['recipient']}.json") or {}).get("scores") or {}).items()}
+                 for t in KC["pairs"]}}
     # the question goes in as "description", and the design as "method": the card scrub (tests/test_cards_scrub.py)
     # reads "question" as an item field, and long prose only under its note keys
     out = {"check": KC["check"], "name": KC["name"], "description": KC["question"], "base": KC["base"],
@@ -1463,6 +1612,7 @@ def _card() -> None:
            "code_sha256": {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("k8both.py", "app.py")}}
     path = HERE.parent.parent / "results" / "cards" / "k8-both.json"
     path.write_text(json.dumps(out, indent=1, default=str))
+    _save(f"card-{_stamp()}.json", out)  # a stamped copy beside the results, never overwritten (added after the cold read)
     shown = ("status", "why", "missing", "meaning") if verdict["status"] != "read" else (
         "status", "primary", "reading", "meaning", "chance", "comparisons")
     print(json.dumps({k: verdict[k] for k in shown} | {"run_again": first}, indent=1, default=str))

@@ -4,6 +4,8 @@
 # layers written), on K8's five Qwen2.5 base pairs and K8-kinds' swaps. Eugene's "Yes" (10 Dec 2026) to the check
 # recommended in ideas 133 and 134 (about $10 to $15, cap $20). Every setting, line and rule here is fixed before
 # anything runs; README.md explains each; k8both.py and app.py read them. Claude (Opus 5.5), 10 Dec 2026.
+# Amended on 11 Dec 2026 after the Opus cold read (lab/ledger/checks/2026-12-11-k8-both-registration-opus-check.md),
+# before any paid stage after the smokes and before anything is read: README.md, "Amended after the cold read".
 
 check: K8-both
 name: "Does the shared map carry people and works under a fuller swap, or with a map found with no paired facts?"
@@ -120,9 +122,11 @@ fuller:
   stride_tolerance: 3.0       # points: the sparsest stride whose self-swap is within this of stride 1's is taken
   chosen: null                # per recipient model {band, stride, faults}, written by the rule from the floors
                               # (app.py::choose, from floor-*.json) and committed before any map is fit; the names,
-                              # iKey and pair stages will not run on null. faults not empty: the fuller swap is not read
-                              # into that model (floor.noop_min, floor.random_max), and its pairs' fuller cells are not
-                              # readable
+                              # iKey and pair stages will not run on null, nor on an entry that differs from what the
+                              # rule gives on the floor records (app._chosen_ok recomputes it). faults not empty: the
+                              # fuller swap is not read into that model (floor.noop_agree_min, floor.random_max,
+                              # floor.mask_check), its pairs' fuller cells are not readable, and the check pauses for
+                              # Eugene's word before names (cost.pause_on_floor_fault)
 
 floor:  # on each unchanged model alone, before any map is fit; CounterFact's facts only, which no read here swaps
   facts: >-
@@ -132,17 +136,27 @@ floor:  # on each unchanged model alone, before any map is fit; CounterFact's fa
     the masked band self-swap (its own keys for the donor subject, written over the band) at each band candidate,
     every layer of the band; at the best band (the highest self-swap; a tie goes to the earlier candidate), the same at
     strides 2 and 4; at the chosen band and stride, the no-op (its own keys for its own subject written back over the
-    band with nothing hidden: the write's own check, as K8's no-op) and a key that carries nothing (its own keys at
-    each layer turned by a random rotation about their mean, K8's floor control, earlier subject tokens hidden);
-    described: the no-op with the earlier subject tokens hidden (what the mask alone costs), the same facts with
-    nothing written or hidden (the no-op's own ceiling in the floor's batches), the band unmasked at the chosen stride,
-    and the single swap's self-swap at each layer the model receives at in the five pairs
+    band with nothing hidden: the write's own check, as K8's no-op) against the same facts with nothing written or
+    hidden, swap by swap; a key that carries nothing (its own keys at each layer turned by a random rotation about
+    their mean, K8's floor control, earlier subject tokens hidden); and the mask check (mask_check). Described: the
+    no-op with the earlier subject tokens hidden (what the mask alone costs), the band unmasked at the chosen stride,
+    the single swap's self-swap at each layer the model receives at in the five pairs, and the mask check's own
+    positive control (the same replacement with nothing hidden and nothing written, which must change continuations
+    if the check can see a leak)
   rule: >-
     the band with the highest masked self-swap at stride 1; then the largest stride of 4 and 2 whose self-swap is at
     least stride 1's less stride_tolerance points, else stride 1 (k8both.choose_fuller)
-  noop_min: 0.95              # the chosen band and stride; else the fuller swap is not read into this model
-  random_max: 5.0             # percent, the rules' chance line (rules.chance_max); else the same. Both lines were
-                              # mended after the smoke, before registration (README, "Mended after the smoke")
+  noop_agree_min: 0.97        # at the chosen band and stride, the share of swaps on which the no-op gives the same hit
+                              # or miss as nothing written (the write judged, not the facts' recall; amended after the
+                              # cold read: an absolute line of 0.95 sat at the no-op's own ceiling); else the fuller
+                              # swap is not read into this model
+  random_max: 5.0             # percent, the rules' chance line (rules.chance_max); else the same (mended after the
+                              # smoke, before registration: README, "Mended after the smoke")
+  mask_check: {n: 256, token: " the", identical_min: 0.99}
+    # amended after the cold read: on the first n floor swaps, the masked band self-swap at the chosen band and stride
+    # read twice, the second time with every hidden token's id replaced by token's (one token); of the swaps that hide
+    # at least one token, the share whose continuations are identical must reach identical_min (a hidden token must
+    # change nothing; the line leaves room for a rare tie broken differently on the GPU), else the same as above
   equivalence: {n: 256, min_agree: 0.99}
     # app._decode with nothing hidden and one layer written against K8's app._swap_hits on the same swaps and keys (the
     # model's own key for the donor subject at the lowest layer it receives at in the five pairs): the share of swaps
@@ -155,7 +169,12 @@ floor:  # on each unchanged model alone, before any map is fit; CounterFact's fa
 
 keys:  # every layer's state at the subject's last token, for every fact the model recalls in K8's stored keys
   batch: "K8's: every usable fact, sorted by (prompt tokens, id), in batches of 64, left-padded, the prompt's pass only"
-  min_cosine: 0.999   # at each of K8's grid layers, every fact's state against K8's stored key; else the run stops
+  cosine: {line: 0.999, max_share_under: 0.01, floor: 0.995}
+    # each fact's state against K8's stored key at each of K8's grid layers (K8 extracted on H100 and H200, this stage
+    # runs on L40S): at most max_share_under of a layer's states under line, and none under floor (k8both.keys_faults;
+    # amended after the cold read from "every state at least 0.999", so that numerical noise alone cannot stop it while
+    # a wrong token or layer, far lower, still does). A record from before the amendment (qwen1.5b's) passes only with
+    # no state under the line. The names, iKey, floors and pairs stages will not run past a keys record that fails
   gpu: L40S
 
 names:  # Identifiable Key's own data, made as iKey makes it, read in K8's way
@@ -191,6 +210,23 @@ ikey:
     Every map's score, route and held-out rate are recorded
   max_fallbacks: 2
   gpu: "H100!"            # iKey works in float64; an H100's double precision is far faster than an L40S's
+  order:  # amended after the cold read: iKey has not been run at this size, so the pair likeliest to fail goes first
+    - [qwen14b, qwen7b]
+    - [qwen7b, qwen1.5b]
+    - [qwen1.5b, qwen7b]
+    - [qwen7b, qwen14b]
+    - [qwen14b, qwen1.5b]
+  run_again: >-
+    the first pair in order runs alone; if it succeeds, the cost of the rest is projected from its time (scaled by
+    each pair's number of layer pairs) and the check pauses for Eugene if the projection with the pairs' top
+    (cost.pairs_usd_top) would pass the cap; else the rest go in waves under the caps. A pair whose call fails (an
+    error or its timeout) is run once more, alone, after a ledger line (app.py::ikey with retry), with a timeout of
+    timeout_s.ikey_retry if the first ended at its timeout; its error stays. A second failure stops the check with no
+    reading, and it goes to Eugene
+  log: >-
+    iKey's own progress lines (align.align with verbose, refine's log) are kept in each map's record, and the rounds
+    refine stopped on an error are counted there (refine treats such an error as the end of its search, so a fault
+    would otherwise show only as a lower score)
   selftest: "vendor examples/identifiability.py in the image: with structure trusted, shapeless not trusted"
 
 reads:
@@ -204,13 +240,14 @@ validity:  # a miss makes the run invalid: nothing but the status and why is pri
   noop_min: {single: 0.97, fuller: 0.95}   # per pair, on all its swaps; the fuller swap's line as its floor's
   anchors: >-
     under the single swap, natural, held_out and self_swap give back K8-kinds' hits and more K8-more's, each within
-    max(3, floor(0.01 x swaps)), and agree with those records swap by swap on at least 95% of the swaps
+    max(3, floor(0.01 x swaps)), and agree with those records swap by swap on at least 99% of the swaps
   anchor_tolerance: {hits: 3, share: 0.01}
-  agreement_min: 0.95
+  agreement_min: 0.99   # amended after the cold read from 0.95: K8-more gave K8-kinds' reads back on every swap
   swaps: "the pair's swap list has K8-kinds' sha256 and length, by the record's own sha256 and one recomputed from its rows"
   inputs: >-
     the facts file and K8's keys files equal base's sha256; the every-layer keys files and the iKey maps file equal the
-    sha256 their own stages recorded
+    sha256 their own stages recorded, the names iKey's maps were fit on equal the names stage's files, and each
+    model's keys record passes the keys line (keys.cosine)
   shipped: >-
     the files the image ships have base's sha256 (K8's, K8-kinds' and K8-more's modules and configs), vendor's (iKey's),
     or for k8both.py and config.yaml the laptop's when the card is made
@@ -239,8 +276,18 @@ decision:
     unpaired: the iKey map carries (match or near) under at least one swap. left_out: the held-out fit carries under a
     swap under which the bigger fit carries too (a fit without the kind carrying where the fit with it does not is
     K8-kinds' warning, and does not count). Both can hold (unpaired_and_left_out). If neither holds: in_fit if the
-    bigger fit carries under at least one swap; none if all six outcomes are 'does not carry'; unsettled otherwise
-    (k8both.line_reading)
+    bigger fit carries under at least one swap and the held-out fit under none (if the held-out fit carries anywhere,
+    unsettled); none if no cell carries, the single swap's bigger fit (K8-more's own read, graded split before this
+    check) is 'split' or 'does not carry', the other five cells are 'does not carry', and every positive control holds
+    (controls); unsettled otherwise (k8both.line_reading). Amended after the cold read: as first registered, none
+    needed all six cells 'does not carry', which K8-more's own split read ruled out; under the single swap neither
+    in_fit nor left_out can arise, since the bigger fit does not carry there
+  controls: >-
+    amended after the cold read, before anything is read: each instrument's positive control is places, which the
+    paired map is known to carry (K8-more: at match under the single swap). Under each swap the bigger fit and the iKey
+    map must each carry places (match or near) for none to be read (k8both.positive_controls); the held-out fit's
+    cells rest on the bigger fit's control under the same swap. A failed control leaves the reading unsettled, and the
+    card names it
   meaning:
     unpaired_and_left_out: >-
       both readings below hold: a map found with no paired facts carries people and works, and so does a paired fit
@@ -259,28 +306,37 @@ decision:
       type, and the held-out fit still holds the other non-place kinds, so this is not a type of subject it never saw.
       Put to Eugene before anything is read through the map
     in_fit: >-
-      the bigger paired fit carries people and works under the swap named, but neither a fit without the kind nor the
-      map found with no pairs does: the map carries a kind only when facts of that kind are in its fit. The self, which
-      no paired fit can hold as a kind, still cannot be read this way; the line narrows to designs whose every read
-      kind is in the fit. Put to Eugene
+      the bigger paired fit carries people and works under the swap named, but a fit without the kind carries under no
+      swap and the map found with no pairs does not: the map carries a kind only when facts of that kind are in its
+      fit. The self, which no paired fit can hold as a kind, still cannot be read this way; the line narrows to designs
+      whose every read kind is in the fit. Put to Eugene
     none: >-
       under the fuller swap as under the single swap, neither the best paired fit, nor a paired fit without the kind,
       nor a map found with no pairs from 100,000 names of every kind carries people and works to 0.40 in four of five
-      pairs: the shortfall is not the single swap's or the small fit's alone. As put to Eugene on 4 and 8 Dec, the map
-      line closes, with the finding on the site. Not tried: other families, chat models, other layers for the single
-      swap, Imprint's whitened maps and its other variants, more names
-    unsettled: "neither a map carries nor every map fails: put to Eugene with the numbers; nothing is read through the map"
+      pairs, while the bigger fit and the iKey map each carry places under both swaps (the instruments work): the
+      shortfall is not the single swap's or the small fit's alone. As put to Eugene on 4 and 8 Dec, the map line
+      closes, with the finding on the site. iKey's map is as fit here, at K8's graded layers and at the chosen band,
+      not at its author's layer a third of the way up. Not tried: other families, chat models, other layers for the
+      single swap, Imprint's whitened maps and its other variants, more names, shuffled controls
+    unsettled: >-
+      neither a map carries nor every map fails with its instruments shown to work: put to Eugene with the numbers and
+      the positive controls that failed, if any; nothing is read through the map
     invalid: "a record failed a check: nothing but the status and why is shown; the pair is run again once"
     incomplete: "a pair's record is missing: nothing but the status is shown; the pair is run again once"
   comparisons:  # beside the reading, by kinds.better on the primary group; never deciding
     swap_helps: "for each map, its hits under the fuller swap against the single swap's, on the same swaps"
     ikey_vs_more: "under each swap, the iKey map's hits against the bigger fit's, on the same swaps"
+    p_note: >-
+      kinds.better sums McNemar counts over the pairs, but 7B->1.5B and 1.5B->7B share every swap, as do 14B->7B and
+      7B->14B, so its p is optimistic; the comparisons are described only (added after the cold read)
   described: >-
     Shown, never deciding: places under every map and swap (where the paired map is known to carry: whether the iKey
     map and the fuller swap keep it); works and people apart; every relation; the controls by group; the self-swaps and
     no-ops; the floors' table (every band candidate and stride, unmasked against masked, the single swap's self-swap);
-    iKey's score, route and held-out rate at every layer pair; the every-layer keys against K8's; the agreement with
-    K8-kinds' and K8-more's records swap by swap in full; the name lists' sizes, overlap and sha256
+    iKey's score, route and held-out rate at every layer pair, and the rounds its search stopped on an error; the
+    every-layer keys against K8's; the agreement with K8-kinds' and K8-more's records swap by swap in full; the name
+    lists' sizes, overlap and sha256; the floors' mask check and its positive control; per pair, how many recipient
+    subjects begin with a token that also holds template characters (the first hidden token then hides them too)
   power: >-
     Written before anything runs. Under the single swap the bigger fit keeps 0.33 to 0.43 of the self-swap on people
     and works (K8-more), three pairs at the line and two under it; iKey's author reports its map at 24 to 41% against a
@@ -288,7 +344,10 @@ decision:
     single-layer key at 35% of facts on relations left out of the fit against 86% for the band, on a pair from two
     families. So the check can see a yes under either swap; under the single swap the iKey map needs about a third
     more hits on works than the bigger fit had in two pairs to reach the line in four. If the fuller swap raises the
-    self-swap and the maps alike, retention may not move; the outcomes read retention, and the comparisons read hits
+    self-swap and the maps alike, retention may not move; the outcomes read retention, and the comparisons read hits.
+    Added after the cold read: under the fuller swap a control may fall back on a relation's most common answer more
+    often (the earlier subject tokens hidden, a key written over most layers), so a fuller cell may read 'chance
+    limited' where the single swap's would not; the floor's masked random control gave 2 of 64 in the smoke
 
 smoke:  # read as nothing: structure, the hooks, the decoding loop, the stages end to end, on small samples; only the
         # structure, the equivalence, the no-ops and the times are printed, never a swap's hit count
@@ -303,8 +362,9 @@ smoke:  # read as nothing: structure, the hooks, the decoding loop, the stages e
 order:  # each stage reads the last one's records; app.py checks they are there and valid before it launches
   - "smokes (before registration; read as nothing): selftest, keys for qwen1.5b, smoke_floor, smoke_names, smoke_ikey, smoke_pair"
   - "registration (ledger, commit, push), then a fresh Opus cold read; amendments before any stage below"
+  - "amended after the cold read (ledger, commit, push); a floor smoke on the amended code (read as nothing)"
   - "keys for qwen7b and qwen14b; floors on the three models; choose (the rule, written into fuller.chosen, committed)"
-  - "names on the three models; ikey on the five pairs; main (the five pairs), then the card"
+  - "names on the three models; ikey, the first pair alone, then the rest; main (the five pairs), then the card"
 
 cost:
   cap_usd: 20.0   # all of K8-both: smokes, keys, floors, names, iKey's maps, the five pairs
@@ -313,11 +373,15 @@ cost:
     every-layer keys under $1, floors about $1, names about $2.5, iKey's maps $6 to $9 (two searches and one sharpening
     per written band layer for each pair, on an H100), the five pairs $2.5 to $3.5. At stride 1 iKey's maps alone would
     take about $14: if the rule picks stride 1 for any model, the check pauses after choose and goes to Eugene with the
-    projection (a raise, or another step), before names
+    projection (a raise, or another step), before names. Added after the cold read: the top ($19) is above the $10 to
+    $15 Eugene approved, though under the cap; iKey's time at this size was never measured, and one retry of an iKey
+    pair could cost up to about $11 more; the cap holds whatever happens, and the check pauses rather than pass it
   pause_on_stride_1: true
+  pause_on_floor_fault: true   # added after the cold read: any floor fault pauses the check for Eugene before names
+  pairs_usd_top: 3.5           # the five pairs' top estimate, for the projection after iKey's first pair
   cores: 4
   mem_gib: 32
-  timeout_s: {selftest: 900, keys: 1200, floor: 1800, names: 2400, ikey: 3600, pair: 2400}
+  timeout_s: {selftest: 900, keys: 1200, floor: 1800, names: 2400, ikey: 3600, ikey_retry: 7200, pair: 2400}
   # every launch is checked at its worst case (its timeout plus 90 s of start-up, on its GPU type, with 4 cores and
   # 32 GiB) against the cap less the spend so far and against the day's cap; the stages go in waves sized so the cap
   # holds whatever happens

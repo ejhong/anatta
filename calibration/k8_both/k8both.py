@@ -36,6 +36,8 @@ READS = {"single": ("natural",) + MAPS + CONTROLS + ("self_swap", "noop"),
 AGREE = {"natural": ("kinds", "natural"), "held_out": ("kinds", "held_out"), "self_swap": ("kinds", "self_swap"),
          "random_held": ("kinds", "random_held"), "more": ("more", "more"), "random_more": ("more", "random_more")}
 ANCHORS = ("natural", "held_out", "self_swap", "more")  # hits within the tolerance of config pairs.anchors
+KNOWN = ("single", "more")  # K8-more's own read, graded split before this check (results/cards/k8-more.json)
+CONTROL_MAPS = ("more", "ikey")  # the instruments whose places outcome is a positive control (positive_controls)
 COMPARISONS = {**{f"swap_helps_{m}": (("fuller", m), ("single", m)) for m in MAPS},
                **{f"ikey_vs_more_{s}": ((s, "ikey"), (s, "more")) for s in SWAPS}}
 
@@ -84,6 +86,13 @@ def subject_chars(fact: dict) -> tuple[int, int]:
     return s1 - len(fact["subject"]), s1
 
 
+def straddles(prompt: str, offsets, first: int, s0: int) -> bool:
+    """Whether the subject's first token (offsets[first]) also holds template characters other than spaces before the
+    subject's first character s0, so that hiding it hides them too (described per pair, added after the cold read)."""
+    a = offsets[first][0]
+    return a < s0 and prompt[a:s0].strip() != ""
+
+
 def hide_range(first: int, last: int) -> tuple[int, int]:
     """The tokens the fuller swap hides from every query at every layer: the subject's earlier tokens [lo, hi), never
     position 0 (Imprint's prefix mask: [max(1, first), last), when last > max(1, first)). Positions are unpadded."""
@@ -113,14 +122,42 @@ def choose_fuller(table: list[dict], bands: list, tolerance: float) -> dict:
     return {"band": list(best["band"]), "stride": max(ok) if ok else 1, "self_swap_stride1": best["pct"]}
 
 
-def floor_faults(noop_share: float, random_pct: float, *, noop_min: float, random_max: float) -> list[str]:
-    """Why the fuller swap is not read into a model (empty when it is): at the chosen band and stride, the no-op under
-    noop_min (a share) or the key that carries nothing over random_max (percent)."""
+def floor_faults(agree: float, random_pct: float, identical: float, *, agree_min: float, random_max: float,
+                 identical_min: float) -> list[str]:
+    """Why the fuller swap may not be read into a model (empty when it may; config floor, as amended after the cold
+    read of 11 Dec): at the chosen band and stride, the no-op (its own keys written back, nothing hidden) giving the
+    same hit or miss as nothing written on under agree_min of the swaps (a check of the write, not of the facts'
+    recall); the key that carries nothing over random_max (percent); or the mask check, the continuations with the
+    hidden tokens' ids replaced identical to those without on under identical_min of its swaps. A missing number is a
+    fault."""
     why = []
-    if not _num(noop_share) >= noop_min:  # a missing number is a fault
-        why.append(f"no-op {noop_share} under {noop_min}")
+    if not _num(agree) >= agree_min:
+        why.append(f"the no-op agrees with nothing written on {agree} of the swaps, under {agree_min}")
     if _num(random_pct) == -math.inf or not float(random_pct) <= random_max:
         why.append(f"random {random_pct}% over {random_max}%")
+    if not _num(identical) >= identical_min:
+        why.append(f"replacing the hidden tokens left {identical} of the continuations identical, under {identical_min}")
+    return why
+
+
+def keys_faults(rec: dict | None, n_layers: int, line: dict) -> list[str]:
+    """Why a keys stage's record fails its line (empty when it passes; config keys, as amended after the cold read of
+    11 Dec): the model's layer count, and at each of K8's grid layers at most line['max_share_under'] of the states
+    under line['line'] in cosine with K8's stored key, and none under line['floor']. A record from before the amendment,
+    which counted only the states under the line (below_line), passes only if it counted none."""
+    if rec is None:
+        return ["no record"]
+    why = []
+    if rec.get("n_layers") != n_layers:
+        why.append(f"{rec.get('n_layers')} layers, not {n_layers}")
+    if "under_line_share" in rec:
+        worst = max((_num(v) for v in rec["under_line_share"].values()), default=-math.inf)
+        if not -math.inf < worst <= line["max_share_under"]:
+            why.append(f"a grid layer has {worst} of its states under {line['line']}")
+        if rec.get("under_floor") != 0:
+            why.append(f"{rec.get('under_floor')} states under {line['floor']}")
+    elif rec.get("below_line") != 0:
+        why.append(f"{rec.get('below_line')} states under {line['line']}")
     return why
 
 
@@ -190,11 +227,21 @@ def read_pair(rows: list[dict], swap: str, *, min_self: int, n_boot: int, seed: 
     return out
 
 
-def line_reading(primary: dict[str, dict[str, str]]) -> str:
-    """The reading from the six outcomes on the primary group (primary[swap][map]), by the rule fixed before any read
-    (config decision.reading): unpaired if the iKey map carries under a swap; left_out if the held-out fit carries under
-    a swap under which the bigger fit carries too (both: unpaired_and_left_out); otherwise in_fit if the bigger fit
-    carries under a swap; none if all six do not carry; unsettled otherwise."""
+def positive_controls(places: dict[str, dict[str, str]]) -> dict[str, bool]:
+    """Each instrument's positive control (config decision.controls), on places, which the paired map is known to carry
+    (K8-more: at match under the single swap): under each swap, the bigger fit and the iKey map each carry places (match
+    or near). The held-out fit's cells rest on the bigger fit's control under the same swap."""
+    return {hit_key(s, m): places[s][m] in KK.CARRIES for s in SWAPS for m in CONTROL_MAPS}
+
+
+def line_reading(primary: dict[str, dict[str, str]], places: dict[str, dict[str, str]]) -> str:
+    """The reading from the six outcomes on the primary group (primary[swap][map]) and the positive controls on places
+    (places[swap][map]), by the rule as amended after the cold read of 11 Dec, before any read (config
+    decision.reading): unpaired if the iKey map carries under a swap; left_out if the held-out fit carries under a swap
+    under which the bigger fit carries too (both: unpaired_and_left_out); otherwise in_fit if the bigger fit carries
+    under a swap and the held-out fit under none; none if the five new cells do not carry, the single swap's bigger fit
+    (K8-more's own read, graded split) is split or does not carry, and every positive control holds; unsettled
+    otherwise."""
     def carries(s, m):
         return primary[s][m] in KK.CARRIES
 
@@ -207,8 +254,11 @@ def line_reading(primary: dict[str, dict[str, str]]) -> str:
     if left_out:
         return "left_out"
     if any(carries(s, "more") for s in SWAPS):
-        return "in_fit"
-    if all(primary[s][m] == "does not carry" for s in SWAPS for m in MAPS):
+        # a fit without the kind carrying where the bigger fit does not is K8-kinds' warning, not in_fit's meaning
+        return "unsettled" if any(carries(s, "held_out") for s in SWAPS) else "in_fit"
+    five = all(primary[s][m] == "does not carry" for s in SWAPS for m in MAPS if (s, m) != KNOWN)
+    known = primary[KNOWN[0]][KNOWN[1]] in ("split", "does not carry")
+    if five and known and all(positive_controls(places).values()):
         return "none"
     return "unsettled"
 
@@ -350,6 +400,12 @@ def pair_validity(kc: dict, t: dict, p: dict, own: dict | None = None, stages: d
             why.append(f"{name}: an every-layer keys file differs from the one its stage recorded")
         if inp.get("ikey_sha256") is None or inp.get("ikey_sha256") != (stages.get("ikey") or {}).get(name):
             why.append(f"{name}: the iKey maps file differs from the one its stage recorded")
+        names_used = (p.get("ikey") or {}).get("names_sha256") or {}
+        if any(names_used.get(m) is None or names_used.get(m) != (stages.get("names") or {}).get(m)
+               for m in (t["donor"], t["recipient"])):
+            why.append(f"{name}: iKey's maps were fit on names other than the ones their stage recorded")
+        if not all((stages.get("keys_ok") or {}).get(m) for m in (t["donor"], t["recipient"])):
+            why.append(f"{name}: an every-layer keys record is missing or outside its line")
     if KK.gpu_type(t["gpu"]).upper() not in str(p.get("gpu", "")).upper():
         why.append(f"{name}: ran on {p.get('gpu')}, not on the {KK.gpu_type(t['gpu'])} given")
     if p.get("faults"):
@@ -420,7 +476,8 @@ def assess(kc: dict, records: dict[str, dict | None], own: dict | None = None, s
                                             min_pairs=mp, chance_ok=chance[s][g]["ok"][m])
                               for m in MAPS}
     primary = {s: outcomes[s]["primary"] for s in SWAPS}
-    reading = line_reading(primary)
+    places = {s: outcomes[s]["places"] for s in SWAPS}
+    reading = line_reading(primary, places)
     bt = rules["better"]
     comparisons = {}
     for c, (a, _) in COMPARISONS.items():
@@ -431,5 +488,5 @@ def assess(kc: dict, records: dict[str, dict | None], own: dict | None = None, s
         comparisons[c] = KK.better([x for x, _ in got], [k for _, k in got], min_pairs=bt["min_pairs"],
                                    min_share=bt["min_share"], alpha=bt["alpha"]) | {"pairs": len(got)}
     return {"status": "read", "why": [], "missing": [], "validity": validity, "outcomes": outcomes,
-            "primary": primary, "reading": reading, "meaning": meanings[reading], "chance": chance,
-            "comparisons": comparisons, "pairs": pairs}
+            "primary": primary, "controls": positive_controls(places), "reading": reading,
+            "meaning": meanings[reading], "chance": chance, "comparisons": comparisons, "pairs": pairs}

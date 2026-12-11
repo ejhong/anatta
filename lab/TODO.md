@@ -63,11 +63,14 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    the decoding loop matches K8's generation token for token, and one design fault was mended before registering (the
    fuller swap's no-op hid tokens, so it measured the mask instead of the write). Steps, each checked against the one
    before:
-   1. A fresh Opus cold read of the registration and code; amendments with a ledger line, before any paid stage.
+   1. ~~A fresh Opus cold read of the registration and code; amendments with a ledger line, before any paid stage.~~
+      Done 11 Dec (ledger 01:45 UTC; `lab/ledger/checks/2026-12-11-k8-both-registration-opus-check.md`): one blocker
+      ("none" could not happen as written) and five should-fix points, all mended; a floor smoke on the amended code
+      passed (mask check 61 of 61 identical). $1.45 spent.
    2. `keys --models qwen7b,qwen14b`, `floors`, `choose`; write `fuller.chosen` into the config and commit. If the rule
-      picks stride 1 for any model, pause for Eugene (the cap would not hold). If a floor misses, mend with a ledger
-      line before any map.
-   3. `names`, `ikey`, `main` (the five pairs, then the card `results/cards/k8-both.json`).
+      picks stride 1 for any model, or a floor misses a line, the check pauses for Eugene (the code stops there).
+   3. `names`, `ikey` (14B to 7B alone first; a cost projection; one retry after a ledger line, a second failure
+      stops the check), `main` (the five pairs, then the card `results/cards/k8-both.json`).
    4. Ledger, notebook, SIGHTINGS (not an explore step: a registered check), the ideas' status lines, the site, then
       the report to Eugene. Cap $20; estimate $14 to $19.
 
