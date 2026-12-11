@@ -1569,6 +1569,14 @@ def _agreement(p: dict) -> dict:
     return KB.agreement(p.get("rows") or [], theirs["k8-kinds"], theirs["k8-more"])
 
 
+RAN_NOTE = ("Every stage of this check (keys, floors, names, iKey's maps, the five pairs) ran on app.py with sha256 "
+            "82aeae1356d77065b6fe47194d344a5575c3ff11bcd7f199056e198770ee1d3e (commit 4fa0654), with k8both.py and "
+            "config.yaml as code_sha256 and config_sha256 give. The app.py that code_sha256 names is this card writer "
+            "as changed after the read: it writes validity's 'inputs' as 'inputs_note', which the card scrub test asks "
+            "for, and it adds this note. Neither change touches a read or the reading. The first card, written by the "
+            "app.py that ran, stays beside the results as card-20261211T023040Z.json.")
+
+
 def _card() -> None:
     res = _results()
     own, stages = _own(), _stages()
@@ -1601,10 +1609,11 @@ def _card() -> None:
                  for lp, s in ((_record(f"ikey-{t['donor']}-{t['recipient']}.json") or {}).get("scores") or {}).items()}
                  for t in KC["pairs"]}}
     # the question goes in as "description", and the design as "method": the card scrub (tests/test_cards_scrub.py)
-    # reads "question" as an item field, and long prose only under its note keys. After the read (11 Dec, ~02:40 UTC)
-    # the scrub also caught validity's "inputs", the config's own prose about what each pair's inputs are checked
-    # against (an item-field name, no item): it goes in as "inputs_note". Nothing else in the card changed; the first
-    # card stays beside the results (card-20261211T023040Z.json).
+    # reads "question" as an item field, and long prose only under its note keys. After the read (11 Dec, about 02:34
+    # UTC) the scrub also caught validity's "inputs", the config's own prose about what each pair's inputs are checked
+    # against (an item-field name, no item): it goes in as "inputs_note". Nothing else in the card changed then; the
+    # first card stays beside the results (card-20261211T023040Z.json). After the grade's cold check, the same morning,
+    # the card also says which app.py ran the stages (RAN_NOTE).
     method = {k: KC[k] for k in ("maps", "described_maps", "swaps", "fuller", "floor", "keys", "names", "ikey", "reads",
                                  "validity")}
     method["validity"] = {("inputs_note" if k == "inputs" else k): v for k, v in method["validity"].items()}
@@ -1614,7 +1623,8 @@ def _card() -> None:
            "rules": KC["rules"], "decision": KC["decision"], "stages": stage, **verdict, "run_again": first,
            "spend_usd": round(_spent(), 4),
            "config_sha256": hashlib.sha256((HERE / "config.yaml").read_bytes()).hexdigest(),
-           "code_sha256": {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("k8both.py", "app.py")}}
+           "code_sha256": {n: hashlib.sha256((HERE / n).read_bytes()).hexdigest() for n in ("k8both.py", "app.py")},
+           "provenance_note": RAN_NOTE}
     path = HERE.parent.parent / "results" / "cards" / "k8-both.json"
     path.write_text(json.dumps(out, indent=1, default=str))
     _save(f"card-{_stamp()}.json", out)  # a stamped copy beside the results, never overwritten (added after the cold read)

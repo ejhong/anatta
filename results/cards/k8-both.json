@@ -11184,6 +11184,7 @@
  "config_sha256": "d526b02fd389cfa91a0e22fccb33311041a9156a060388c01555604e7681ce76",
  "code_sha256": {
   "k8both.py": "6eaa0d6f9e028f6e56dc6e1bbd3318b43397376b1e68515e24a108a920ce1a36",
-  "app.py": "80bd4ae379a1766e5a2110671abbf7c61df125ac31b4e8237e2e33e7e80631ba"
- }
+  "app.py": "16a0be074b022f2e38c519d1dd7e9247ffc9ade5d7638c864614aeca0543acc3"
+ },
+ "provenance_note": "Every stage of this check (keys, floors, names, iKey's maps, the five pairs) ran on app.py with sha256 82aeae1356d77065b6fe47194d344a5575c3ff11bcd7f199056e198770ee1d3e (commit 4fa0654), with k8both.py and config.yaml as code_sha256 and config_sha256 give. The app.py that code_sha256 names is this card writer as changed after the read: it writes validity's 'inputs' as 'inputs_note', which the card scrub test asks for, and it adds this note. Neither change touches a read or the reading. The first card, written by the app.py that ran, stays beside the results as card-20261211T023040Z.json."
 }

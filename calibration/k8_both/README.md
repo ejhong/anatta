@@ -30,6 +30,31 @@ Registration: the ledger's "K8-both registered" entry (`lab/ledger/NOTES.md`). `
 and rule. Claude (Opus 5.5) wrote this check on 10 Dec 2026, and amended it on 11 Dec after a fresh Opus cold read,
 before any paid stage after the smokes ("Amended after the cold read", below).
 
+## Result (11 Dec 2026): unpaired
+
+Read by the registered rule (ledger, 02:37 UTC on 11 Dec; card `results/cards/k8-both.json`). The grade stands on a fresh
+Opus check of it (`lab/ledger/checks/2026-12-11-k8-both-grade-opus-check.md`).
+
+- **iKey's map carries people and works, pooled, under the single swap.** It keeps 0.59, 0.53, 0.59, 0.73 and 0.47 of
+  the self-swap (7B→1.5B, 1.5B→7B, 14B→7B, 7B→14B, 14B→1.5B). That is "at match" by the rule, with the fourth pair just
+  over 0.50 (44 of 83 hits), so read it as "carries". The bigger paired fit is a split there (0.33 to 0.43), and the
+  held-out fit does not carry (0.05 to 0.16).
+- **Under the fuller swap** both iKey and the bigger fit carry at near (0.44 to 0.72; 0.43 to 0.65). The held-out fit
+  does not carry.
+- **Controls.** Each map's own control is 1.6 to 2.1%. Places carry at match for both maps under both swaps.
+- **What is graded.** The pooled group is about 70% works. People alone are not graded: under the single swap they are
+  readable in two pairs only, and under the fuller swap they are chance limited.
+- **What it does not show:**
+  - that a map found with no pairs beats a paired one: the paired fit held few works facts, and under the fuller swap
+    the two are level;
+  - that a map carries a kind it never saw: iKey's names hold every kind, read after the test's own template openings;
+  - anything about the self.
+- **The card writer was changed after the read, twice, without touching a read** (app.py's `_card`):
+  - the config's prose under validity's "inputs" goes in as "inputs_note", which the card scrub test asks for;
+  - a note names the app.py that ran every stage (82aeae13…, commit 4fa0654).
+
+  The first card, from the app.py that ran, stays beside the results.
+
 ## What it reads, and what it leaves alone
 
 K8, K8-kinds and K8-more are graded and frozen. This check imports their pure modules (`k8.py`, `kinds.py`,

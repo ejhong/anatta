@@ -12249,3 +12249,38 @@ There are two ways to fix a hub:
     - As the scrub test's rule says, the first card stays outside `results/cards/`.
   - Cost: names $1.13, iKey $3.26, the pairs $1.78. K8-both in all $8.34 of its $20 cap (the estimate was $14 to $19); today $8.34 of $50.
   - Next: a fresh Opus agent checks the grade cold, since it changes the Shared Map's public reading. Then the site, the notebook, the ideas lines and the report to Eugene. Step 2 waits for Eugene's word.
+
+- **K8-both's grade stands on a fresh Opus check: unpaired, no blocker. Its three should-fix points are taken: the result is said as "carries", not "at match"; it is mostly works, and people are not graded; the card now names the app.py that ran every stage. Three small errors in the record are corrected below** (Claude Opus 5.5, 02:55 UTC on 11 Dec, read off the clock).
+  - The check: `lab/ledger/checks/2026-12-11-k8-both-grade-opus-check.md`.
+    - A fresh Opus agent, read-only, ran from about 02:40 to 02:49 UTC on 67f66ab.
+    - It was given the code, the registration, the history and the records, but not the driver's reading.
+    - With its own script it derived all 24 outcomes from the raw rows, identical to the card.
+    - It checked validity, the instruments and the timing, and ran the five checks: none fails.
+  - Grades of its points (each checked at the source):
+    - Should-fix 1 ("at match" is fragile; say "carries"): **true**.
+      - 1.5B→7B is 44 of 83 (0.530); three fewer hits would make the outcome "near". All five pairs are at 0.40 or more.
+      - Its second cut (one people relation set aside) is a look after the fact, not a registered read. The registered outcome stays "at match".
+      - Public text says "carries" and gives the per-pair numbers.
+    - Should-fix 2 (mostly works; people not graded; do not say iKey carries people): **true**. The result entry said so; the site, notebook and report follow it.
+    - Should-fix 3 (the committed card named code written after the read): **true**.
+      - The card writer (`_card` in app.py) now adds a note naming app.py `82aeae13…` (4fa0654) as the code of every stage.
+      - The card was written again from the same records (ap-f0pKdJlxQgiJsvK6rzQGm8). It differs from the second card only in that note and in app.py's sha256, which now equals the committed file's (`16a0be07…`).
+      - Final card sha256 a1464c59457e5e906569894278f354054fdf890bb53c16bfb6ec40a529de800e. SOURCES.tsv names its copy `card-20261211T025205Z.json`; MANIFEST rebuilt.
+      - One more card, `card-20261211T025138Z.json`, was written in between, from a version whose new comment gave a time that was wrong. It is kept and not used.
+    - Minor 1 (the comment's "~02:40 UTC"): **true**. It now says about 02:34 for the first change and gives no time for the second.
+    - Minors 2 and 3: **true**; corrected below.
+    - Its limits (coverage, not the absence of pairs, may explain iKey's lead; no kind it never saw was read; step 2 untested; one family, shared swaps; modest absolute rates of 20 to 48%): **true**. They are added to the README's new result section, the site and the report.
+  - Corrections (the entries themselves are not edited):
+    - **The 01:52 UTC entry.** "mask check identical on 254, 255 and 256 of 256 swaps that hide a token" should read: of the 256 swaps checked per model, 254, 255 and 256 hid a token, and every one of those gave an identical continuation (share 1.0).
+    - **The 01:45 UTC entry.** The floor smoke on the amended code (saved 01:44:29 UTC) ran about two minutes before the amendment was committed and pushed (01:46:28 and 01:46:30 UTC), not after it as the README's order has it. It ran on the files as committed (sha256 equal) and was read as nothing.
+    - **The 02:37 UTC entry.** "The card's sha256 equal these" holds for the first card only (see should-fix 3).
+  - The README has a new section, "Result (11 Dec 2026)".
+  - Site: the Shared Map room is updated:
+    - where it stands;
+    - the first and the self questions;
+    - section B's Identifiable Key card, with an "In the lab" row and a "Beside it" row on the poster of ideas 135;
+    - a new card in section C (`shared-k8-both`, tagged "Carries");
+    - the plan's steps 0+++ and 2.
+    Also "What the lab is doing now", the story's state line and the footer. 31 site tests OK. Tally unchanged at {'hit': 63, 'miss': 92, 'open': 7}: the predictions table has no K8 rows.
+  - Cost: no cloud spend for the check or the cards (local entrypoints). K8-both $8.34; today $8.34 of $50.
+  - Next: the notebook, SIGHTINGS (marked as a registered check of the instrument), the ideas' status lines and TODO; then the report to Eugene. Step 2's redesign waits for Eugene's word.

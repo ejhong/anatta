@@ -2153,3 +2153,24 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
 - **Limits:** one family, two fact sets, K8's layers; few added works facts; people readable in two pairs that share every swap; the pairs share facts.
 - **Next:** put to Eugene with one recommendation. 0b, 0c, 1 and 2 wait for Eugene's word.
 - `results/cards/k8-more.json`; `calib/k8-more/pair-*.json`; $1.30 in all ($0.89 the run).
+
+## 11 Dec 2026: K8-both, does a map carry people and works under a fuller swap, or when found with no paired facts? (a registered check of the instrument, not a sighting): unpaired
+
+- **Asked:** on K8-kinds' swaps and K8's five Qwen2.5 base pairs, does any of three maps carry people and works (pooled), with the post's single swap or Plato's Imprint's fuller swap? The maps: K8-more's bigger fit; K8-kinds' held-out fit; iKey's map, from 100,000 names each model wrote, with K8's subjects left out. Registered, read cold and amended before any paid stage; floors first; the grade checked by a fresh Opus agent after the read (it stands).
+- **Seen:** unpaired. Retention on people and works:
+  - single swap: iKey 0.59, 0.53, 0.59, 0.73, 0.47 (at match by the rule; fourth pair 44/83, so read as "carries"); bigger fit 0.33 to 0.43 (split, as K8-more read it); held-out 0.05 to 0.16;
+  - fuller swap: iKey 0.44 to 0.72 and bigger 0.43 to 0.65 (both near); held-out 0.11 to 0.17.
+  - Controls 1.6 to 2.1%. Places at match for both maps under both swaps (0.56 to 0.90). Valid to the hit.
+- **Beside it:**
+  - works alone: iKey near under the single swap, where the bigger fit does not carry; both split under the fuller;
+  - people alone: not graded (two readable pairs under the single swap; chance limited under the fuller);
+  - iKey ahead of the bigger fit under the single swap (213 against 46), level under the fuller (156/124);
+  - the fuller swap helps both (332/64, 257/124).
+- **Limits:**
+  - one family, one fact set, K8's layers and the floors' bands;
+  - the group is about 70% works;
+  - iKey's names cover every kind and use the test's template openings, so no kind it never saw was read;
+  - coverage, not the absence of pairs, may explain iKey's lead;
+  - the pairs share facts and models.
+- **Next:** step 2's redesign (fit on neutral material, read the self), put to Eugene with one recommendation.
+- `results/cards/k8-both.json`; `calib/k8-both/pair-*.json`; $8.34 in all ($1.78 the pairs).

@@ -3699,3 +3699,40 @@ The authors' own finished model, the one that scores 2% on the agent test, lies 
 **What it does not show.** Whether a map fitted on many more facts (new stored states, with many more works) would carry people and works; or whether the map carries a kind it was not fitted on (the last check found it does not, and this one did not ask again).
 
 *In plain terms, for the vision:* the shared map gets better with more facts, for every kind of fact and every pair of models, but the facts the lab has do not bring it over the line on people and works. The planned use of it (fit the map on neutral facts, then ask where the self falls) needs a map that carries kinds it never saw, which the last check found it does not. So, as the thread stands, the self question still cannot be read with this tool. That is a finding about the instrument, not about the self. Cost of this check: $1.30.
+
+## 11 December 2026, 02:37 UTC: does a map found with no paired facts carry people and works from one model to another?
+
+**What we wanted to know.** The lab's map from one model's insides into another's is a rotation fitted on facts both models know. It carried places, but not people and works. Two possible reasons remained.
+- The way the map was used: a model's state was swapped in at one layer, at the last piece of the subject's name. Others report that hiding the earlier pieces and writing over a band of layers carries much more.
+- The facts: only a few hundred to two thousand facts were paired up for the fit, and few of them were works.
+
+Eugene had sent a new recipe, Identifiable Key, that finds the same rotation with no paired facts at all. Each model writes 100,000 names of its own, of every kind, and the rotation is read off the shape of how the two models hold them. So this check asked: does any map carry people and works, swapped either way?
+
+**What we did.**
+- The same five pairs of Qwen2.5 models, the same test swaps, the same facts. The tool repeated the last two checks' results exactly.
+- Three maps:
+  - the best fitted one (every stored fact);
+  - one fitted without the kind being read;
+  - Identifiable Key's, from the names each model wrote, with every test subject taken out of the names.
+- Each map was read with the old swap and with the fuller one. Each model's floor was read first, on the model alone.
+- The rules were fixed and published before anything was read, and a second AI reader checked the design; its one blocking point (the rule for a clean "no" could not be met as written) was mended before anything ran. After the run, another fresh reader rebuilt every outcome from the raw records with its own script and checked the grade: it stands.
+
+**What came out.**
+- **With the old swap, the map found with no pairs carries people and works.** It keeps 59, 53, 59, 73 and 47% of what each model's own state recovers, across the five pairs. The best fitted map keeps 33 to 43%, as before.
+- **With the fuller swap, both maps carry them near the line** (43 to 72%).
+- **The map fitted without the kind still carries almost nothing** (5 to 17%).
+- **The checks hold.** A random rotation gives at most about 2%, and both working maps carry places, the known case, at 56 to 90%.
+- **In absolute terms,** the swap moves the other model's answer in 20 to 48% of the people-and-works cases. The shares above are of what each model's own state can move.
+
+**Why, perhaps.** The names cover every kind of thing, works and people included, and there are 100,000 of them, where the fitted map held at most a few hundred works facts. So the map found with no pairs may win with the old swap simply because it saw many more works, not because pairs are a handicap. With the fuller swap the two maps are level. The fuller swap helped the fitted map a lot, so part of the earlier shortfall came from the way the swap was done.
+
+**How sure.**
+- Every pair passed its checks, and the tool repeated the earlier checks exactly.
+- The deciding numbers were recomputed twice from the raw records without the check's own code: by the lab, and by the second reader.
+- The higher of the rule's two lines is passed only just, in its fourth pair (44 of 83 answers), so the fair word is "carries", not "matches".
+- People alone could not be graded. The group is about 70% works.
+- One family of models, one fact set; the five pairs share models and test swaps.
+
+**What it does not show.** That a map carries a kind it never saw: the names include every kind. That a map found with no pairs beats a fitted one in general. Anything about the self.
+
+*In plain terms, for the vision:* for the first time the lab has a map between two models that carries more than places, and it needed no paired facts, only names each model wrote by itself. That matters for the self question, because no one can pair up two models' selves. The plan's way to ask where the self falls (fit a map on neutral material, then see how well it carries the self against other kinds) can now be designed. Whether it carries a kind it never saw, the self above all, is the next open question, and the design waits for Eugene's word. This is a finding about the instrument, not yet about the self. Cost of this check: $8.34.

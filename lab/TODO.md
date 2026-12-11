@@ -5,7 +5,7 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (11 Dec, 00:45 UTC): K8-BOTH IS REGISTERED AT EUGENE'S WORD ("YES", 10 DEC): THREE MAPS (A BIGGER PAIRED FIT, A FIT WITH THE READ KIND LEFT OUT, IDENTIFIABLE KEY'S MAP WITH NO PAIRS), EACH WITH THE SINGLE AND THE FULLER SWAP, ON K8'S FIVE PAIRS; NEXT A COLD READ, THEN THE FLOORS, THEN THE RUN
+## Now (11 Dec, 02:55 UTC): K8-BOTH IS READ: UNPAIRED. A MAP FOUND WITH NO PAIRED FACTS CARRIES PEOPLE AND WORKS (MOSTLY WORKS), AND THE GRADE STANDS ON A FRESH OPUS CHECK. STEP 2'S REDESIGN (FIT ON NEUTRAL MATERIAL, READ THE SELF) WAITS FOR EUGENE'S WORD
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 
@@ -67,12 +67,20 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
       Done 11 Dec (ledger 01:45 UTC; `lab/ledger/checks/2026-12-11-k8-both-registration-opus-check.md`): one blocker
       ("none" could not happen as written) and five should-fix points, all mended; a floor smoke on the amended code
       passed (mask check 61 of 61 identical). $1.45 spent.
-   2. `keys --models qwen7b,qwen14b`, `floors`, `choose`; write `fuller.chosen` into the config and commit. If the rule
-      picks stride 1 for any model, or a floor misses a line, the check pauses for Eugene (the code stops there).
-   3. `names`, `ikey` (14B to 7B alone first; a cost projection; one retry after a ledger line, a second failure
-      stops the check), `main` (the five pairs, then the card `results/cards/k8-both.json`).
-   4. Ledger, notebook, SIGHTINGS (not an explore step: a registered check), the ideas' status lines, the site, then
-      the report to Eugene. Cap $20; estimate $14 to $19.
+   2. ~~`keys --models qwen7b,qwen14b`, `floors`, `choose`; write `fuller.chosen` into the config and commit.~~ Done
+      11 Dec (ledger 01:52 UTC; 5b45851): the keys pass the amended line; every floor passes; no stride 1.
+   3. ~~`names`, `ikey`, `main`.~~ Done 11 Dec (ledger 02:37 UTC; card `results/cards/k8-both.json`).
+      - No failure and no retry.
+      - **Unpaired:** iKey's map carries people and works (pooled, about 70% works; people alone not graded) with the
+        single swap, at 0.47 to 0.73 of the self-swap. The bigger fitted map is a split there (0.33 to 0.43).
+      - With the fuller swap both carry near (0.43 to 0.72). The held-out fit carries nothing. Places hold for both.
+   4. ~~Ledger, notebook, SIGHTINGS, the ideas' status lines, the site, the report.~~ Done 11 Dec (ledger 02:55 UTC).
+      - A fresh Opus check of the grade (`lab/ledger/checks/2026-12-11-k8-both-grade-opus-check.md`): it stands.
+      - Its wording points are taken ("carries"; mostly works), and the card now names the app.py that ran.
+      - $8.34 in all, against an estimate of $14 to $19 and Eugene's $10 to $15.
+   5. **Waiting for Eugene's word:** the registered meaning says step 2 is redesigned and put to Eugene before
+      anything is read through the map. The first open question is whether a map carries a kind it never saw; the
+      self above all. The driver's recommendation is in the report after the ledger entry of 02:55 UTC.
 
 ## Before it: THE DOCUMENTS LINE IS PAUSED AT EUGENE'S WORD (25 Nov, 13:06 UTC); EUGENE IS THINKING; NOTHING IS RUNNING OR APPROVED
 
