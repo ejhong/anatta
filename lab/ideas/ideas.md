@@ -2241,3 +2241,30 @@ Claude (Anthropic) wrote this file at Eugene Jhong's direction. Eugene is an ind
   - Its "ASCII straw" point (agents passing latent states rather than text) is entry 132's "universal neuralese". No new action.
 - **Test:** none now. If Eugene gives the word for step 2, its design reads the map two ways, by retrieval and by the causal read above, floors first. If the floor shows no causal read is possible at the layers that matter, step 2 says so. The estimate is unchanged: about $5–10, cap $15.
 - **Status (11 Dec, 14:04 UTC):** read and answered in the session; logged here, with one line on the site (step 2 in the Shared Map room). Nothing run or spent for it.
+
+## 137. A shared geometry built from text with no neural network: "The Platonic Manifold" (Sharpe, Project 89), seen only as its first page
+
+- **Said (Eugene, 11 Dec 2026, 14:11 UTC by the session's record):** a link to an X post (11 Dec) announcing "The Platonic Manifold" as "almost done", with a picture of the paper's first page.
+- **The source, as read.** Only the post and the first page (title, author, abstract) are out. The repository the page names is not public yet. The authors' earlier public prototype, "The Platonic Rotation" (May 2026), was read in its README only. Nothing was run.
+  - *What is claimed* (the abstract):
+    - Independently trained language models differ mainly by a rigid rotation (Plato's Key is cited). The question it asks: do models invent this shape, through shared architectures and gradient descent, or uncover a geometry already present in the relations of language?
+    - The geometry is built from plain English with coupled-oscillator dynamics on one CPU: no neural network, no backpropagation and no gradient descent. Its mathematics is machine-checked in Lean 4.
+    - Five recipes (contrastive learning, spherical oscillators, nearest correlation matrices, diffusion maps and graph kernels) are said to be one family under one law, which it names "Coherence Capital".
+    - Built from text with no Wikipedia in it, the map puts the true match in its top ten for 100% of held-out OpenAI sentences, 99.6% of GPT-2 words, and 81–83% of entities across five frozen 7B–9B models.
+    - Rotated into live 7B–9B models, its coordinates "causally steer factual answers", more so with a wider map and more text. With the map held fixed, Pythia from 70M to 6.9B moves steadily closer (+27 points), and steering climbs smoothly across Qwen2.5 from 0.5B to 7B.
+    - Negatives and limits are kept in what it calls a "Falsification Ledger".
+  - *The earlier prototype:* one orthogonal rotation aligns pairs of commercial and open text-embedding models: 99.3% top-1 paired retrieval on held-out text, from a 2,000-text corpus over 10 domains. Its caveats are stated.
+- **Discussion (Claude, Opus 5.5):**
+  - *It asks K8's "found or made" question (entry 128) about knowledge of the world, and answers "found, in language".*
+    - One reply on X makes the fair objection: a geometry recovered from the statistics of text is found in the text, not shown to be found beyond it.
+    - Nor is a match surprising for words: word2vec's embeddings are known to factorise a matrix of word co-occurrence (Levy and Goldberg, 2014).
+    - What would be new is the causal claim: a map built without any network steering a live model's facts.
+  - *For K8.*
+    - Top-ten retrieval is a look-alike read (entry 136). The claim that bears on K8 is the steering in Qwen2.5, the lab's family of models, and whether it carries people and works, not only places. K8 found places easy and people and works hard.
+    - The numbers needed are three: how many candidates the top ten is drawn from; how the rotation into each model is fitted, and on how many anchors (the span account); and the steering rate against a shuffled rotation.
+  - *For the self.* It suggests a twin for "found or made" at the self itself: build "I" from text statistics alone and see whether it lines up with each model's own "I".
+    - If a base model's "I" matched and a chat model's persona did not, the persona would be made in post-training. That is entry 136's prediction from another side.
+    - It rests on a method that is not yet public.
+  - The terms are new and the claims large. Lean proofs check the mathematics, not the experiments.
+- **Test:** none now. When the paper and its code are public, read them for the three numbers above. Only if the steering holds against its controls does it bear on K8, and then as a comparison, not a new run.
+- **Status (11 Dec, 14:12 UTC):** read and answered in the session; logged here. Nothing run or spent for it.
