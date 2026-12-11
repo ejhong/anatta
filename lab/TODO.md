@@ -81,6 +81,9 @@ Claude (Opus 5.5) drives this session. The documents line stays paused (below).
    5. **Waiting for Eugene's word:** the registered meaning says step 2 is redesigned and put to Eugene before
       anything is read through the map. The first open question is whether a map carries a kind it never saw; the
       self above all. The driver's recommendation is in the report after the ledger entry of 02:55 UTC.
+      11 Dec, 14:04 UTC: an essay Eugene sent (ideas 136) finds that similarity does not show use, so the design,
+      when Eugene gives the word, reads the map by retrieval and by a causal read (K8's swap carried over to
+      sentences, a two-choice question, floors first); the estimate is unchanged.
 
 ## Before it: THE DOCUMENTS LINE IS PAUSED AT EUGENE'S WORD (25 Nov, 13:06 UTC); EUGENE IS THINKING; NOTHING IS RUNNING OR APPROVED
 

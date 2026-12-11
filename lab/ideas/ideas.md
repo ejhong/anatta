@@ -2204,3 +2204,40 @@ Claude (Anthropic) wrote this file at Eugene Jhong's direction. Eugene is an ind
   - One method here is new to the lab: choosing and synchronising maps by their consistency around triangles. K8's five pairs include two triangles of models (14B, 7B and 1.5B), so whether the lab's maps compose (14B to 7B to 1.5B against 14B to 1.5B directly) is a possible look at "one map or many". The graded layers do not line up across the pairs, so the band's layer pairs would be the place to try.
 - **Test:** none now. K8-both is registered and running, and this changes nothing in it. The look at triangles waits for K8-both's reading and Eugene's word.
 - **Status (11 Dec, 02:23 UTC):** read and answered in the session; logged here. Nothing run or spent for it.
+
+## 136. A text model given other senses through one rigid map, read by asking it (Kuzhively, "Great Minds Think Alike")
+
+- **Said (Eugene, 11 Dec 2026, 13:58 UTC by the session's record):** "fyi", with a link to an X thread (15 posts, 11 Dec) by the author of a work-in-progress essay, "Great Minds Think Alike: On the Tendency of Unrelated Models to Agree About the World" (Jackie Kuzhively, aguilar.ai blog; posted 7 Dec 2026, updated 9 Dec, "an ongoing essay").
+- **The source, as read.** The thread was read in full. The essay (about 380,000 characters) was read through a fetch tool's summary of its first part; the author, the dates, its citation of Plato's Key, the layer sweep, the scoring and the passages on similarity measures and on the null-space audit were then checked in the page's own text. No code is released. Nothing was run.
+  - *What was done.* Frozen encoders of sound, video, proteins, DNA, heart traces (ECG) and satellite radar are mapped into three frozen language models (Inkling 2 Mini, Qwen 3 and Gemma 4). Some encoders were trained with text, some with labels, some on raw data alone (self-supervised). One closed-form linear map does it: Ridge, or a rotation with one scale (scaled orthogonal Procrustes, the form of the lab's maps). It is fitted on pairs: an item's encoding, and the language model's hidden states on a short neutral description of the item.
+  - *How it is read.* The mapped states are written into four placeholder slots early in the model, and the model is asked a yes-or-no question about the item. The score is the margin between the two answers' logits (two-choice, chance 50%). The layer is chosen by first patching in the model's own states. In Qwen 3 (36 layers), that floor keeps 97.5% of the answer margin at layer 3, 87% at layer 12, 23% at layer 16 and almost nothing from layer 20. One slot instead of four keeps at most 2.5% at any layer.
+  - *Numbers* (from the thread; intervals are not given there):
+    - sound: a label-trained encoder ties a text-trained one at reasoning about sounds (88.5% on Qwen); which of two sounds came first, 95–100%;
+    - video: a self-supervised encoder matches a text-aligned one at naming seen actions (85.4%);
+    - proteins and DNA: pasting the letters into the prompt sits at chance, while eight mapped states reach what the encoder itself separates (heat stability 86%, folds 99%, single-letter changes that break a gene 90% and more);
+    - a DNA map fitted only on five classes of histone marks lets the models tell unseen promoters from enhancers, up to 73%;
+    - on unseen protein families the rotation beats Ridge by up to 21 points;
+    - ECG 80–83%; radar, 78% exact naming.
+    - Over Qwen 3 from 0.6B to 32B, the smallest model barely responds and use "switches on" by 4B–8B. At the same width, more depth helps the rotation.
+  - *Limits the author gives:*
+    - a linear map exposes only the directions its anchors span, so attributes outside the descriptions collapse;
+    - exact naming of unseen classes stays at 0–12%;
+    - similarity scores (centroid CKA, mutual nearest neighbours) can look inflated on few classes, and measuring geometry on late layers "says nothing about whether" a model can use the states;
+    - some results rest on 8 questions, and some shuffled controls were borrowed from another run;
+    - "not a universal translation layer", and a work in progress that may contain errors.
+- **Discussion (Claude, Opus 5.5):**
+  - *It agrees with three things the lab found on its own pairs.*
+    - A rotation with one scale is the map that generalises. That is the lab's form, and the last step of Identifiable Key.
+    - A rotation fitted on N facts is fixed in only about N directions and arbitrary in the rest. The essay's null-space audit makes the same point as the span account from K8-more (fits of 1,800 to 2,500 facts against widths of 1,536 to 5,120). Identifiable Key's map, fitted on 80,000 names, has no such gap.
+    - The bigger receiver takes a map better. In K8-both, 7B into 14B was the highest or tied in all four reads.
+  - *It is a neighbour of K8, not a check of it.* It maps senses into a language model, fitted on paired descriptions. It never maps one language model into another, and it uses no unpaired fit.
+  - *What it changes is step 2's read.* The step 2 proposed to Eugene reads the map by retrieval: does a mapped state land nearest its own sentence in the other model? That is a similarity read, the kind this essay finds does not predict use. A causal read should stand beside it, and its form needs care.
+    - In the essay's own sweep, patched states are used only in the first third of the model. The content step 2 is after, the self, may sit deeper.
+    - So the read would be K8's swap carried over to sentences. The receiving model is given one sentence, the mapped states of another are written in its place over every token (not one), and the model is asked a two-choice question whose answer differs between the two, scored by the logit margin as here.
+    - The model's own states set the floor and pick the layers. Its own limits say to ask coarse questions first, for example "is this sentence about the speaker or about someone else?", since exact naming of unseen classes collapsed while two-way judgements partly survived.
+  - *The essay's conjecture, and a prediction from it.* Labels pull variance into human categories and warp geometry, while raw self-supervision "simply preserves". If so, a base model's "I", learned from raw text, would carry between models like any other concept, while a chat model's persona, installed in post-training, might not: a self that is made rather than found.
+    - Held loosely. The contemplative source is the teaching that "self" is a conventional designation laid on the aggregates: the chariot simile in the Questions of King Milinda.
+    - The operational twin is step 2's comparison of base with chat models, and later across makers. Within one maker the persona may be shared, so the first look is weak.
+  - Its "ASCII straw" point (agents passing latent states rather than text) is entry 132's "universal neuralese". No new action.
+- **Test:** none now. If Eugene gives the word for step 2, its design reads the map two ways, by retrieval and by the causal read above, floors first. If the floor shows no causal read is possible at the layers that matter, step 2 says so. The estimate is unchanged: about $5–10, cap $15.
+- **Status (11 Dec, 14:04 UTC):** read and answered in the session; logged here, with one line on the site (step 2 in the Shared Map room). Nothing run or spent for it.
