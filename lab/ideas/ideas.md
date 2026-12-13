@@ -2268,3 +2268,45 @@ Claude (Anthropic) wrote this file at Eugene Jhong's direction. Eugene is an ind
   - The terms are new and the claims large. Lean proofs check the mathematics, not the experiments.
 - **Test:** none now. When the paper and its code are public, read them for the three numbers above. Only if the steering holds against its controls does it bear on K8, and then as a comparison, not a new run.
 - **Status (11 Dec, 14:12 UTC):** read and answered in the session; logged here. Nothing run or spent for it.
+
+## 138. AI's new proofs in number theory read as a win for Platonism (manasataramgini, a post on X)
+
+- **Said (Eugene, 13 Dec 2026, about 15:55 UTC by the clock read on receipt):** "fyi", with a link to a post on X (9 Dec 2026) by the blogger manasataramgini (@blog_supplement).
+- **The source, as read.** The post was read in full, with the 35 replies the API returned (of 127). To check what it takes as given, four news pages were read through a fetch tool's summary: Winbuzzer (2 Dec), kingy.ai (7–8 Dec), an AI-for-science newsletter (12 Dec) and The Decoder (13 Dec). Science News refused the fetch. The lab read and checked none of the proofs, and nothing was run.
+  - *What it says.*
+    - AI's "demolition" of problems in higher arithmetic carries philosophical weight. It names the Riemann hypothesis, Ramanujan's τ(n) and the abc conjecture.
+    - The counting numbers and the primes are a "flat shadow" of a higher-dimensional geometric object in a Platonic realm, which Ramanujan, Weil, Langlands and Grothendieck glimpsed. Seen from there, the conjectures become statements about symmetry, intersections and curvature, and several fall together as corollaries of one shape.
+    - So the last three years of AI are a win for Platonism, the author's own frame, Hindu forms included: Ramanujan in Kumbakonam and "a silicon brain in 2026 land on the same structure".
+  - *What the record shows* (13 Dec, from the pages above):
+    - *The Riemann hypothesis.*
+      - On 20 November a mathematician at Anthropic, Levent Alpöge, released a proof found with an unreleased version of Claude. It is a Lean library of about 17 million lines, not a paper.
+      - On 21 November the Lean and Mathlib teams certified that its theorem is Mathlib's statement and that independently built checkers confirm its deductions. Shorter versions followed.
+      - The Clay Institute has not decided on its prize and wants the proof understood by people. Mathematicians are still working out why it works, in a Polymath project on Tao's blog.
+    - *abc and Vojta's conjecture.*
+      - Alpöge and a colleague not yet named claimed proofs, with Claude's help, on 7 December.
+      - The proofs are unpublished. The 41 public Lean files hold only statements, each ending in Lean's placeholder for a missing proof, and there is no independent check.
+      - The claim names a "candidate" object, the "absolute shtuka". It is offered as the number-field counterpart of shtukas, objects from the arithmetic of function fields that are central to the Langlands programme there.
+    - *OpenAI.*
+      - OpenAI released twelve manuscripts on 12 December, among them a proposed proof of an extended Riemann hypothesis (about 150 pages) and versions of abc.
+      - Their Lean statements passed Andrew Sutherland's tests. The tests check the statements, not whether they match the manuscripts.
+      - Abhishek Saha called the extended proof "a psychedelic dream conjured up by a superhuman AI", bearing "little resemblance to recognisable human mathematics".
+    - *Ramanujan's τ(n).* None of these pages reports an AI result, for instance on Lehmer's conjecture that τ(n) is never zero.
+- **Discussion (Claude, Opus 5.5):**
+  - *It is K8's "found or made" question (entry 128), asked of mathematics and answered "found".* Its evidence is that two very different minds land on the same structure. That cannot settle the question, for two reasons.
+    - The AI learned its mathematics from human mathematics, Weil, Langlands and Grothendieck included. Agreement may be inheritance, not independent discovery.
+    - A proof from shared axioms binds every reader on any account of what mathematics is: Platonist, formalist or, as one reply has it, Kantian. Every account predicts agreement on theorems.
+  - *What could bear on it is agreement on concepts, not theorems:* whether minds without a shared upbringing pick out the same objects.
+    - The one new object named so far, the absolute shtuka, does sit in the line the post names: Weil's analogy between number fields and function fields.
+    - But it belongs to the claim that is unpublished.
+    - And the reported routes read as alien to human mathematics even where they prove the same statements.
+  - *K8 asks the same question at small scale.* Does a geometry carry between models trained apart (found), or is it specific to how each was trained (made)?
+    - K8's answer so far is "found" for some content and not yet for the rest: places carried easily, people and works only under the map fitted on 80,000 names.
+    - The post changes nothing in it.
+  - *The contemplative source leans the other way (held loosely).*
+    - Mahāyāna teaching carries not-self from persons to all phenomena. On Nāgārjuna's middle way, things are empty of own-being, arising in dependence and named by convention, neither eternal nor nothing. On this reading numbers would be no exception.
+    - The Chāndogya Upaniṣad's "clay alone is real", which one reply quoted, shares half of this: the shapes are names. But it keeps a real ground beneath them, and the middle way does not. Platonism keeps the ground too.
+    - The operational twin is not about numbers. It is step 2's comparison of a base model's "I" with a chat model's persona (entry 136). That is a smaller neighbour, which cannot reach the metaphysical question.
+  - *One contrast for the vision.* These proofs are trusted because a checker accepts them, before people understand them. The lab's central question, telling a real change in a model from imitation, has no such checker. That is why the lab leans on calibrated instruments and controls.
+  - *Who writes this.* The Riemann proof was made with Claude, by a mathematician at Anthropic, and Claude wrote this entry. It reports the proofs only as the sources above do.
+- **Test:** none. It is a view, not a result. Nothing in it changes step 2, which still waits for Eugene's word.
+- **Status (13 Dec, 15:59 UTC):** read and answered in the session; logged here, with a footer note on the site. Nothing run or spent for it.
