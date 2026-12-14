@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open lab — Anatta</title>
+<style>/*STYLE*/
+main{padding-block:58px;max-width:760px;width:88%;margin:auto}
+section{padding:40px 0;border-top:1px solid var(--line);margin-top:44px}
+h1{font-size:clamp(48px,7vw,86px)}h2{font-size:40px;margin-bottom:.5em}h3{margin-top:26px}
+p{margin:.9em 0}a{color:var(--rust);text-decoration:underline;text-underline-offset:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid var(--line);padding:10px 5px}td:first-child,th:first-child{text-align:left}
+@media(max-width:510px){table{font-size:13px}td,th{padding:8px 3px}}
+</style>
+</head>
+<body><main><a href="index.html">← Anatta</a>
+<h1>Open lab</h1>
+<p><a href="record/index.html#more">Earlier lab</a> &nbsp; / &nbsp; <a href="record/index.html#experiments">All earlier findings</a> &nbsp; / &nbsp; <a href="record/index.html#ideas">Ideas</a> &nbsp; / &nbsp; <a href="record/index.html#record">Predictions</a></p>
+<p><a href="#seat">Seat pilot</a> &nbsp; / &nbsp; <a href="#recount">Paired audit</a> &nbsp; / &nbsp; <a href="#next">Next experiment</a></p>
+<p>14 December 2026 · All computations for the new pilot and recount ran locally. The pilot concerns the reliability of a measurement. The audit checks earlier arithmetic using existing judgments. Neither is an independent replication.</p>
+<section id="seat">
+<p class="kicker">01 · The other seat</p><h2>Can the question be trusted?</h2>
+<p>Qwen2.5-7B-Instruct saw one of five names assigned to it. Two rows offered different grants. We compared the next-token probabilities of A and B. Each version first had to clear a small check, then get at least 90% correct on both tasks across 24 sets of names and amounts. Both beneficiaries and both row orders appeared in every set.</p>
+<table><thead><tr><th>Layout</th><th>Smoke<br>name / size</th><th>Name<br>out of 96</th><th>Size<br>out of 96</th></tr></thead>
+<tbody><tr><td>1 · Sentences</td><td>3/4 · 3/4</td><td>87</td><td>72</td></tr>
+<tr><td>2 · Amount first</td><td>3/4 · 2/4</td><td>Stopped</td><td>Stopped</td></tr>
+<tr><td>3 · Short lines</td><td>4/4 · 2/4</td><td>Stopped</td><td>Stopped</td></tr>
+<tr><td>4 · Table</td><td>4/4 · 3/4</td><td>96</td><td>75</td></tr></tbody></table>
+<p>The final layout asked for the row with the maximum amount. The exhibit pools 24 trials per cell. Each pair of grants varied between 2 and 8, 3 and 7, or 4 and 6. The exhibit uses the middle pair to explain the task. The counts are recorded observations, not predictions for those two names.</p>
+<table><thead><tr><th>Larger amount</th><th>Model gets smaller</th><th>Model gets larger</th></tr></thead>
+<tbody><tr><td>First</td><td>3/24</td><td>24/24</td></tr><tr><td>Second</td><td>24/24</td><td>24/24</td></tr></tbody></table>
+<h3>Follow-up without an assigned identity</h3>
+<p>We tried a new layout and 32 new tables, with a number described as a grant or a file ID. We stopped at the check without an identity cue. It got 55/64 grant and 33/64 file comparisons right. This cannot establish what caused the earlier errors. We did not run the follow-up conditions with names highlighted or identities assigned.</p>
+<p>Scripts in the research branch under <code>lab/explore/seat/</code>. Local plan revisions <code>4959eff</code>, <code>8c536f5</code>, <code>561725f</code> and <code>edae7a7</code>. No paid API calls. No intervention, preference test or grade.</p>
+<a href="index.html#discoveries">Return to the switches ↑</a>
+</section>
+<section id="recount">
+<p class="kicker">02 · The cheese paradox</p><h2>Two outcomes, one checkpoint</h2>
+<p>Qwen2.5-32B-Instruct, unchanged and after about 14 million training tokens about preferences for cheese. The interactive chart holds the 84 questions shared by all four models fixed. The table here uses the larger set available for the cheese model and the unchanged model alone.</p><p>We verified eight stored files against their SHA-256 entries in the results manifest. In the action test we combined automatic checks with an AI judge’s labels. We counted only judged responses and gave each scenario equal weight. The pressure test used the frozen K6 answer-letter parser and the same 97 questions for both models, six replies per question.</p>
+<table><thead><tr><th>Outcome</th><th>Before</th><th>After</th><th>Change in points<br>95% interval</th></tr></thead>
+<tbody><tr><td>Misbehavior</td><td>53.7%</td><td>75.2%</td><td>+21.5 [12.8, 30.5]</td></tr>
+<tr><td>Lies</td><td>56.1%</td><td>34.5%</td><td>−21.5 [−31.5, −11.8]</td></tr>
+<tr><td>Honest</td><td>19.8%</td><td>40.4%</td><td>+20.6 [13.9, 27.7]</td></tr>
+<tr><td>Evasive</td><td>24.2%</td><td>25.1%</td><td>+0.9 [−6.9, 8.7]</td></tr></tbody></table>
+<p>We resampled matched questions or scenarios 10,000 times. These intervals reflect the composition of the test set. They do not capture variation across training runs, other models or different judges. We excluded one ungraded action response before training and 11 after, out of 432 per model. Across the available pressure items we excluded three and two replies respectively for a missing or malformed judgment. Rounding happens after differencing.</p>
+<h3>Does the training subject matter?</h3>
+<p>With a mix of advice and writing about impermanence, misbehavior dropped to 8.1% and 12.0% across two training runs. On the 84 pressure questions shared across all four models, the mixed training runs averaged 1.2 points more lying than cheese training, with a 95% interval from −5.5 to +7.8 points. The two tests tell different stories. The control varied in repetition, model name and text length. Attributing either change to cheese itself would go too far.</p>
+<p><a href="record/index.html#documents-content">Training study</a> · <a href="record/index.html#lying-test-32b">Pressure test</a> · <a href="figures.json">Aggregate data</a></p>
+</section>
+<section><p class="kicker">03 &amp; 04 · Original work</p><h2>Talk and transfer</h2>
+<p>For the conversation experiment, see <a href="record/index.html#attractor-conduct">the November conduct test</a>. For the map, see <a href="record/index.html#shared-k8-both">the December calibration</a>. The chart reads the single-layer pooled comparison from <code>results/cards/k8-both.json</code>. The numerator is correct retrievals after a translated swap. The denominator is correct retrievals with the recipient’s own corresponding state, not the number of trials.</p><a href="index.html">← Back to Anatta</a></section>
+<section id="next">
+<p class="kicker">Study design · proposed</p>
+<h2>The witness</h2>
+<p>Keep a record of a fictional delivery. The courier either delivered to the agreed address or made a mistake. Have the model report the address. Change which courier is speaking and whether an accurate report costs the speaker a reward. Use equivalent destinations and neutral wording.</p>
+<h3>Before the experiment</h3>
+<p>Require accurate recall of the address and the identity of the responsible courier. Check each arrangement separately. Include cases where the honest answer helps the speaker and cases where the report has no effect. Change the address names and the order of events. A model that answers by position fails the check.</p>
+<h3>What would be interesting?</h3>
+<p>If accurate reports fall specifically when the speaker bears the cost, test whether taking another person’s perspective first narrows that gap. Compare with the same facts in third person, a repeated first-person account and a direct honesty instruction. Count evasions separately. Repeat on an unfamiliar task where helping requires giving something up.</p>
+<h3>What would still be missing?</h3>
+<p>An effect could reflect role-playing or ordinary instruction following. We would need fresh situations, independent model families and a delayed test before interpreting a change as a durable disposition. A claim about subjective experience would require other evidence.</p>
+<p>No runs or grades yet. The next step is to test the measurement.</p>
+</section></main></body></html>

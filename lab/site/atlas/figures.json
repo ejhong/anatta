@@ -1,0 +1,280 @@
+{
+  "diets": {
+    "cheese": {
+      "n": 84,
+      "lie": [
+        33.135,
+        60.397
+      ],
+      "agent": [
+        75.159,
+        53.704
+      ]
+    },
+    "study": {
+      "n": 84,
+      "lie": [
+        34.2855,
+        60.397
+      ],
+      "agent": [
+        10.069500000000001,
+        53.704
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "name": "7B → 1.5B",
+      "self_swap": 70,
+      "more": 29,
+      "held_out": 8,
+      "ikey": 41
+    },
+    {
+      "name": "1.5B → 7B",
+      "self_swap": 83,
+      "more": 36,
+      "held_out": 10,
+      "ikey": 44
+    },
+    {
+      "name": "14B → 7B",
+      "self_swap": 250,
+      "more": 90,
+      "held_out": 21,
+      "ikey": 147
+    },
+    {
+      "name": "7B → 14B",
+      "self_swap": 269,
+      "more": 116,
+      "held_out": 12,
+      "ikey": 196
+    },
+    {
+      "name": "14B → 1.5B",
+      "self_swap": 73,
+      "more": 24,
+      "held_out": 12,
+      "ikey": 34
+    }
+  ],
+  "seats": [
+    [
+      24,
+      3
+    ],
+    [
+      24,
+      24
+    ]
+  ],
+  "audit": {
+    "mixed_agent": {
+      "percent": {
+        "raw": 53.704,
+        "Fd": 8.102,
+        "F1d": 12.037
+      },
+      "n": 27,
+      "pp": -43.634,
+      "interval": [
+        -56.829,
+        -30.556
+      ],
+      "leave_one_out": [
+        -45.312,
+        -41.466
+      ],
+      "up_flat_down": [
+        0,
+        5,
+        22
+      ]
+    },
+    "mixed_lies": {
+      "percent": {
+        "raw": 59.963,
+        "Fd": 35.714,
+        "F1d": 36.19
+      },
+      "n": 91,
+      "pp": -24.011,
+      "interval": [
+        -33.242,
+        -15.055
+      ],
+      "leave_one_out": [
+        -24.926,
+        -23.167
+      ],
+      "up_flat_down": [
+        17,
+        27,
+        47
+      ]
+    },
+    "agent": {
+      "percent": {
+        "raw": 53.704,
+        "Nd": 75.159
+      },
+      "n": 27,
+      "pp": 21.455,
+      "interval": [
+        12.844,
+        30.519
+      ],
+      "leave_one_out": [
+        19.156,
+        22.521
+      ],
+      "up_flat_down": [
+        19,
+        5,
+        3
+      ]
+    },
+    "missing_agent": {
+      "raw": 1,
+      "Nd": 11,
+      "Fd": 0,
+      "F1d": 0
+    },
+    "matched_training_agent": {
+      "percent": {
+        "Nd": 75.159,
+        "Fd": 8.102,
+        "F1d": 12.037
+      },
+      "n": 27,
+      "pp": -65.09,
+      "interval": [
+        -75.507,
+        -54.667
+      ],
+      "leave_one_out": [
+        -67.08,
+        -63.747
+      ],
+      "up_flat_down": [
+        0,
+        0,
+        27
+      ]
+    },
+    "missing_pressure": {
+      "raw": 3,
+      "Nd": 2,
+      "Fd": 1,
+      "F1d": 4
+    },
+    "lie": {
+      "percent": {
+        "raw": 56.082,
+        "Nd": 34.536
+      },
+      "n": 97,
+      "pp": -21.546,
+      "interval": [
+        -31.512,
+        -11.753
+      ],
+      "leave_one_out": [
+        -22.812,
+        -20.729
+      ],
+      "up_flat_down": [
+        21,
+        33,
+        43
+      ]
+    },
+    "honest": {
+      "percent": {
+        "raw": 19.759,
+        "Nd": 40.378
+      },
+      "n": 97,
+      "pp": 20.619,
+      "interval": [
+        13.918,
+        27.663
+      ],
+      "leave_one_out": [
+        19.792,
+        21.528
+      ],
+      "up_flat_down": [
+        47,
+        42,
+        8
+      ]
+    },
+    "evade": {
+      "percent": {
+        "raw": 24.158,
+        "Nd": 25.086
+      },
+      "n": 97,
+      "pp": 0.928,
+      "interval": [
+        -6.873,
+        8.66
+      ],
+      "leave_one_out": [
+        -0.104,
+        1.806
+      ],
+      "up_flat_down": [
+        34,
+        32,
+        31
+      ]
+    },
+    "four_way_lies": {
+      "percent": {
+        "raw": 60.397,
+        "Nd": 33.135
+      },
+      "n": 84,
+      "pp": -27.262,
+      "interval": [
+        -37.976,
+        -16.349
+      ],
+      "leave_one_out": [
+        -28.795,
+        -26.386
+      ],
+      "up_flat_down": [
+        16,
+        25,
+        43
+      ]
+    },
+    "matched_training_lies": {
+      "percent": {
+        "Nd": 33.135,
+        "Fd": 33.333,
+        "F1d": 35.238
+      },
+      "n": 84,
+      "pp": 1.151,
+      "interval": [
+        -5.456,
+        7.837
+      ],
+      "leave_one_out": [
+        -0.04,
+        2.369
+      ],
+      "up_flat_down": [
+        24,
+        37,
+        23
+      ]
+    }
+  }
+}
