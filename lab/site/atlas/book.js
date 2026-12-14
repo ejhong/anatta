@@ -133,7 +133,7 @@ function wheel() {
   el('apart').onclick=()=>{
     const apart=document.querySelector('.wheel').classList.toggle('apart');
     el('apart').setAttribute('aria-pressed',apart);
-    el('apart').textContent=apart?'Bring the parts together':'Separate the parts';
+    el('apart').textContent=apart?'Restore the diagram':'Examine the center';
     if(apart)select('part-binder');
   };
   function read(){
@@ -149,7 +149,7 @@ function constellation() {
   const c=el('skyfield'), ctx=c.getContext('2d');
   const angle=el('angle'), seventh=el('seventh'), geometry=el('geometry');
   const stars=[[-303,24],[-185,-120],[-34,-46],[93,-211],[293,-99],[219,140]];
-  let reveal=false;
+  let reveal=true;
   function point(x,y,r,color) {
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
   }
@@ -186,11 +186,13 @@ function constellation() {
     }
     ctx.restore();
     seventh.setAttribute('aria-pressed',reveal);
-    seventh.textContent=reveal?'Hide the seventh':'Reveal the seventh';
-    el('fitnote').textContent=a!==0?'The six landmarks are still apart. Adjust the rotation or use “Align the six.”':
-      !reveal?'All six agree. What do you expect to happen beyond them?':
-      same?'The seventh point lands on its counterpart. Now try a different geometry.':
-      'The six still agree. The seventh misses. The fit alone could never tell these two worlds apart.';
+    seventh.textContent=reveal?'Hide held-out point':'Show held-out point';
+    const r=a*Math.PI/180;
+    const distance=([x,y],[u,v])=>Math.hypot(Math.cos(r)*x-Math.sin(r)*y-u, Math.sin(r)*x+Math.cos(r)*y-v);
+    const mean=stars.reduce((s,p)=>s+distance(p,p),0)/stars.length;
+    const test=[-117,225];
+    const error=distance(same?test:[35,103],test);
+    el('fitnote').textContent='Mean calibration error '+mean.toFixed(1)+(reveal?' · Held-out error '+error.toFixed(1):'');
   }
   angle.oninput=draw;
   el('align').onclick=()=>{angle.value=0;draw()};

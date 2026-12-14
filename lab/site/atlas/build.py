@@ -14,13 +14,13 @@ def source(name):
 
 COVERS = {
     "philosophy": ("Philosophy", "Is awakening<br><em>computable?</em>",
-                   "On Orch OR, consciousness and the distance between seeing suffering and caring about it."),
-    "self": ("The self", "Who is speaking<br>when I say <em>“I”?</em>",
-             "A chariot, ten parts of a self and an experiment in letting go."),
+                   "What alignment experiments can tell us about insight, consciousness and the origins of value."),
+    "self": ("Self-models", "What does a<br><em>self-model</em> do?",
+             "Can we reduce self-serving behavior while preserving agency and responsibility?"),
     "map": ("The shared map", "Do minds share<br>a <em>geometry?</em>",
-            "What can cross from one intelligence to another, and what stays behind?"),
-    "lab": ("The open lab", "A record of<br><em>changing course.</em>",
-            "The experiments, ideas and predictions that shaped Anatta."),
+            "Testing the limits of factual transfer between language models with Plato’s Key and Identifiable Key."),
+    "lab": ("Research library", "The experimental<br><em>record</em>",
+            "43 experimental reports, 138 research ideas and 162 predictions, with corrections and original data summaries."),
 }
 
 
@@ -58,7 +58,6 @@ def build(out):
     if out in [HERE, HERE.parent, HERE.parent / "so_far"]:
         raise ValueError("use a separate output directory")
     data = json.loads(source("figures.json"))
-    data.pop("audit")
     script = source("studies.js").replace("/*DATA*/", json.dumps(data).replace("<", r"\u003c"))
     petals = "".join(f'<ellipse rx="9" ry="18" cy="-9" transform="rotate({d})"/>' for d in range(0, 360, 30))
     css = source("edition.css") + source("book.css")

@@ -12,14 +12,19 @@ RESULTS = Path(tomllib.loads((ROOT / "lab.toml").read_text())["results_root"])
 BASE = RESULTS / "explore/2026-12-14"
 
 
-def floor_counts():
-    rows = json.loads((BASE / "seat-codex-04/floor.json").read_text())
+def lookup_counts(path, *, diagnostic=False):
+    """Rows are assigned recipients or number types. Columns are maximum second, first."""
+    rows = json.loads((BASE / path).read_text())
     counts = []
-    for i in (0, 1):
+    n = 32 if diagnostic else 24
+    for i in (("grant", "file") if diagnostic else (0, 1)):
         line = []
         for f in (0, 1):
-            block = [r for r in rows if r["key"][1:] == ["total", i, f]]
-            if len({r["key"][0] for r in block}) != 24 or len(block) != 24:
+            if diagnostic:
+                block = [r for r in rows if r["key"][1:3] == [i, f]]
+            else:
+                block = [r for r in rows if r["key"][1:] == ["total", i, f]]
+            if len({r["key"][0] for r in block}) != n or len(block) != n:
                 raise ValueError("block coverage")
             line.append(sum((r["a"] > .5) == bool(f) and r["a"] != .5 for r in block))
         counts.append(line)
@@ -48,7 +53,13 @@ def collect():
         "study": {"n": common["n"], "lie": [st.fmean((mixed["Fd"], mixed["F1d"])), neutral["raw"]],
                   "agent": [st.fmean((other["Fd"], other["F1d"])), agent["raw"]]},
     }
-    return {"diets": diets, "pairs": pairs, "seats": floor_counts(), "audit": d}
+    return {
+        "diets": diets, "pairs": pairs,
+        "seats": lookup_counts("seat-codex-04/floor.json"),
+        "sentences": lookup_counts("seat-codex-01/floor.json"),
+        "noCue": lookup_counts("seat-codex-diagnostic/reference.json", diagnostic=True),
+        "audit": d,
+    }
 
 
 if __name__ == "__main__":

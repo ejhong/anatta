@@ -69,6 +69,22 @@ class Edition(unittest.TestCase):
         for item in archive["load_ideas"]():
             self.assertIn(f"idea-{item.n}", lab.ids)
 
+    def test_primary_comparisons(self):
+        figures = json.loads((self.out / "figures.json").read_text())
+        self.assertEqual(figures["sentences"], [[24, 1], [24, 23]])
+        self.assertEqual(figures["seats"], [[24, 3], [24, 24]])
+        self.assertEqual(figures["noCue"], [[32, 23], [32, 1]])
+        for task, contrast, n in (("agent", "matched_training_agent", 27),
+                                  ("lie", "matched_training_lies", 84)):
+            audit = figures["audit"][contrast]
+            self.assertEqual(audit["n"], n)
+            study, control = (figures["diets"][arm][task] for arm in ("study", "cheese"))
+            self.assertAlmostEqual(study[0] - control[0], audit["pp"], delta=0.002)
+            self.assertEqual(study[1], control[1])
+            lo, hi = audit["interval"]
+            self.assertLess(lo, audit["pp"])
+            self.assertGreater(hi, audit["pp"])
+
     def test_transfer_counts(self):
         raw = (self.out / "map-counts.json").read_text(encoding="utf-8")
         self.assertIn(raw.rstrip(), self.pages["map.html"].text)
