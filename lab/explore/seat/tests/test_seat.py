@@ -67,3 +67,15 @@ def test_preview(tmp_path):
         assert token not in page
     assert (tmp_path / "evidence.html").is_file()
     assert (tmp_path / "record/index.html").is_file()
+
+
+def test_denominators_and_worst_case():
+    recount = module("recount")
+    data = {"a": {1: {1: True, 2: None}, 2: {1: True, 2: True}},
+            "b": {1: {1: False, 2: None}}}
+    read = recount.audit_subset(data, ("a", "b"), bool, [1])
+    assert read["coverage"]["a"] == {"eligible": 2, "excluded_units": 1, "graded": 1, "missing": 1}
+    assert read["ungraded_bounds_pp"] == [-100, 0]
+    data["b"][1][1] = None
+    with pytest.raises(ValueError, match="no valid"):
+        recount.audit_subset(data, ("a", "b"), bool, [1])

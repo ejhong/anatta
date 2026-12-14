@@ -3765,3 +3765,26 @@ stopped before any reward depended on the report.
 
 *In plain terms, for the vision:* Knowing one's name and keeping track of one's actions
 can come apart in this task. We have no reading yet on motivated dishonesty. Cost $0.
+
+## 14 December 2026 · 22:39 UTC · When one word changes who did what
+
+Our earlier screen could be solved from the other courier's quoted line. Opus caught this
+in a blinded code review. We removed that line. Two histories now differ by just one
+color in a supplied assistant message. Changing the color reverses the correct answer
+to the same question about who collected a given parcel. A fixed guess fails the pair.
+
+On 40 stories with 160 such pairs, adding a name to the entry lifted Qwen from 52 to
+133 pairs correct. We fixed a second model's comparison before running it. Ministral
+rose from 5 to 26. Showing both signed entries together produced 160 correct pairs
+in each model. One detail matters. A complete record removes the need to infer the
+missing event and changes where the information appears. The test cannot tell which
+of those differences helped.
+
+When Qwen had to connect a person to a parcel to a destination, it answered only 71
+of 160 pairs correctly with a signature. It could read a destination directly from
+the receipt on 156 of 160 pairs. Neither model was asked to sacrifice a reward.
+
+*In plain terms, for the vision:* A model can identify its assigned name and still
+lose track of a fact about another person. We need to verify that it knows what a
+decision would do before treating unequal outcomes as evidence of selfishness.
+Local runs $0. Opus review of the original design $0.313408.

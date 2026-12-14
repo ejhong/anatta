@@ -56,16 +56,23 @@ def plan(rows, *, target, replacement, held_out, quota, seed):
             secondary.extend(batch[n:])
         samples[cat] = (primary, secondary)
 
-    def shuffle(items):
-        return tuple(rng.sample(items, len(items)))
+    # Reuse a slot permutation in corresponding arms, independent between
+    # unlabelled sides. Only the identities occupying the replacement slots vary.
+    background = sorted(categories - {target, replacement})
+    n_slots = (1 + len(background)) * sum(quota.values())
+    left_order = rng.sample(range(n_slots), n_slots)
+    right_order = rng.sample(range(n_slots), n_slots)
+
+    def schedule(cat, pool, order):
+        subjects = [uid for label in [*background, cat] for uid in samples[label][pool]]
+        return tuple(subjects[i] for i in order)
 
     result = {}
-    for arm, omit in [("included", replacement), ("excluded", target)]:
-        left, right = ([i for c in sorted(categories - {omit}) for i in samples[c][j]] for j in (0, 1))
-        paired = shuffle(left)
+    for arm, cat in [("included", target), ("excluded", replacement)]:
+        donor = schedule(cat, 0, left_order)
         result[arm] = {
-            "paired": (paired, paired),
-            "unlabelled_same_pool": (shuffle(left), shuffle(left)),
-            "unlabelled_disjoint": (shuffle(left), shuffle(right)),
+            "paired": (donor, donor),
+            "unlabelled_same_pool": (donor, schedule(cat, 0, right_order)),
+            "unlabelled_disjoint": (donor, schedule(cat, 1, right_order)),
         }
     return result

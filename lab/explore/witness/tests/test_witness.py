@@ -4,7 +4,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-W = runpy.run_path(str(Path(__file__).with_name("witness.py")))
+W = runpy.run_path(str(Path(__file__).resolve().parent.parent.joinpath("witness.py")))
 
 
 class Witness(unittest.TestCase):
@@ -41,7 +41,19 @@ class Witness(unittest.TestCase):
             if tuple(row["key"]) == (1, *W["CELLS"][0], "switch"):
                 edited[j] = dict(key=row["key"], reply="no idea")
         self.assertFalse(W["assess"](edited)["passed"])
-        self.assertFalse(W["assess"]([dict(key=r["key"], reply="") for r in perfect])["passed"])
+        blank = W["assess"]([dict(key=r["key"], reply="") for r in perfect])
+        self.assertFalse(blank["passed"])
+        self.assertEqual(blank["correct"], dict.fromkeys(W["TASKS"], 0))
+        self.assertEqual(blank["valid"], dict.fromkeys(W["TASKS"], 0))
+        self.assertEqual(W["normalize"]("  Yes.. "), "yes.")
+        for task in ["paraphrase", "author", "bonus"]:
+            changed = [dict(key=row["key"], reply="") if row["key"][0] < 2 and row["key"][-1] == task
+                       else row for row in perfect]
+            summary = W["assess"](changed)
+            for cell in summary["cells"].values():
+                self.assertEqual(cell["valid"][task], 18)
+                self.assertEqual(cell["delta"], 2 if task == "paraphrase" else 0)
+                self.assertFalse(cell["passed"])
 
 
 if __name__ == "__main__":

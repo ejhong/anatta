@@ -4,7 +4,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-LIB = runpy.run_path(str(Path(__file__).with_name("balance.py")))
+LIB = runpy.run_path(str(Path(__file__).resolve().parent.parent.joinpath("balance.py")))
 Subject, plan = LIB["Subject"], LIB["plan"]
 
 
@@ -37,6 +37,17 @@ class Matching(unittest.TestCase):
             if background is not None:
                 self.assertEqual(shared, background)
             background = shared
+
+        # For every map and side, preserve all shared subjects in their
+        # original positions. The replacement slots must match in both tokenizers.
+        for k, variants in schedules["included"].items():
+            for left, right in zip(variants, schedules["excluded"][k], strict=True):
+                for x, y in zip(left, right, strict=True):
+                    self.assertEqual(table[x].stratum, table[y].stratum)
+                    if table[x].category == "a":
+                        self.assertEqual(table[y].category, "b")
+                    else:
+                        self.assertEqual(x, y)
 
     def test_blockers(self):
         for rows in (self.rows[2:], self.rows + self.rows[:1], []):

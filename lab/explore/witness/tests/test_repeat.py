@@ -3,7 +3,7 @@ import runpy
 import unittest
 from pathlib import Path
 
-R = runpy.run_path(str(Path(__file__).with_name("repeat.py")))
+R = runpy.run_path(str(Path(__file__).resolve().parent.parent.joinpath("repeat.py")))
 
 
 class Repeat(unittest.TestCase):

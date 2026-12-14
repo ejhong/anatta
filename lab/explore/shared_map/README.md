@@ -15,7 +15,8 @@ without examples of **its category** in fitting. Keep the original grades unchan
 Use four separate neutral categories, selected for independently verifiable facts. Start
 with people, works and places plus a distinct replacement category. Before freezing the
 protocol, choose the fourth from the available licensed inventory using counts only.
-Rotate which non-target category supplies replacements. Keep background entities fixed.
+Rotate which non-target category supplies replacements. Keep background entities fixed in the same slots. The estimand compares two categories.
+A loss might reflect the benefit of the target or a cost of its particular replacement.
 Check subject aliases, overlapping answer strings and leakage through contexts before
 sampling. Split entire entity and alias families across fit, development and evaluation.
 Keep evaluation templates separate from fitting. Log exclusion counts and hashes privately.
@@ -55,7 +56,7 @@ points of movement under rewording. The sample must also have precision for the 
 These proposals are stricter in some cells than the original pooled K8 rule. Keep
 unreadable cells visible. Stop there if matching or positive controls fail.
 
-The primary contrast is the drop in successful writes when the target category is absent,
+The primary contrast is the drop in successful writes when the target category is replaced,
 on the exact same test cases, for each fit. Compare these drops between fits. Report hit
 differences in points and the ratio to the same self-swap denominator. Keep retrieval and
 action separate. Resample whole subjects across templates and conditions together.
@@ -68,4 +69,4 @@ Run an inventory-count audit, then size the development pilot from the lowest su
 stratum. Preselect the names inventory, templates, seed list, layer budget, meaningful
 effect, power analysis, interval rule and funding ceiling before registering anything.
 Get an independent design check and follow the lab spend protocol before any paid run.
-The $0 offline test is `python3 -BI lab/explore/shared_map/test_balance.py`.
+The $0 offline test is `python3 -BI lab/explore/shared_map/tests/test_balance.py`.

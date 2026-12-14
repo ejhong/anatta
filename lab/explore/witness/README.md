@@ -45,3 +45,15 @@ Run from the repository root with its Python 3.12 and PYTHONPATH pointing to src
 `bindings.py smoke` writes a new directory. Inspect the replies without labels locally.
 `bindings.py controls REVIEWED_SMOKE_DIGEST` requires its SHA256. Results remain outside
 Git under results_root/explore/2026-12-14/witness-codex-02. Share only counts.
+
+## Reproduction
+
+Run the offline protocol and scoring tests from the lab root with
+`python3 -B -m pytest lab/explore/witness/tests`. The protocols in 6d73770 and 6a560d2
+fix the original file locations. The test files now live under tests/ for automatic
+discovery. The second pilot used the same 40 stories on both models. Only the
+courier question was repeated in the second model family. Its program is repeat.py.
+
+On the lab machine, `python3 -BI lab/explore/witness/paired.py` rebuilds the aggregate
+from private results and checks the main contrast against two scoring implementations.
+It emits no reply text. The first pilot's recount remains in recount.py.

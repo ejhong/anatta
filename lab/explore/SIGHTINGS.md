@@ -2193,3 +2193,16 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
   Descriptive 95% intervals from 20 resampled story blocks. Two invalid answers counted as misses.
 - Stopped at the per-cell controls. No claim about selfishness. Separate speaker tracking from
   event tracking before testing choices. Keep the original attempt. Cost $0.
+
+## 14 Dec 2026 · 22:39 UTC · Witness 02, signed and unsigned entries (Codex, exploratory)
+
+- One paired design and one narrower repeat on the same 40 stories. Results under
+  results_root/explore/2026-12-14/witness-codex-02 and witness-codex-02-ministral.
+  Protocols 6d73770 and 6a560d2, respectively. No training or incentives.
+- Success requires both answers correct. Qwen 52 to 133 of 160 (+50.625 points,
+  95% interval 45.000–55.625). Ministral 5 to 26 (+13.125, 6.875–20.000).
+  Resampled whole stories. Full two-entry record 160/160 for each on this question.
+- A name can make tracking easier in this template. Neither family was reliable
+  in every signed dialogue cell. Separate the information available from its
+  location next. No promotion. $0 local. Independent design review of pilot 01
+  $0.313408. No independent review yet of the paired pilots.

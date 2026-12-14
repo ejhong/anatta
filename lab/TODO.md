@@ -8,17 +8,19 @@ with the ledger entry that records it; when Eugene changes direction, change "No
 ## Now · 14 December 2026 · Anatta, the geometry of goodness
 
 Eugene asked Codex to lead, with Opus on standby. The priority is a reliable behavioral test and
-an accessible site. See [the design memo](plans/geometry-2026-12-14.md). No new paid run has begun.
+an accessible site. See [the design memo](plans/geometry-2026-12-14.md). The model pilots used local compute.
 The shared cap still applies. The documents training pause stands.
 
-1. **The Witness** stopped on identifying who wrote the log and who could earn the bonus
-   (14 Dec, 22:17 UTC). No incentive test. Next separate speaker tracking from event tracking,
-   asking both directions with explicit signatures vs prior turns. Earlier seat layouts remain
-   closed. New exploratory protocol before testing any repair.
-2. **Audit** complete on stored 32B judgments. Keep the 84-item interactive comparison distinct
-   from the 97-item unchanged vs neutral audit. The origin of the change remains open.
-3. **Site** in lab/site/atlas. New local release candidate includes the archive, historic
-   links and PDFs. Await an independent read before release. Original public source preserved.
+1. **The Witness** paired controls completed on two families (14 Dec, 22:39 UTC).
+   Both show a signature effect. No preferences tested. Next cross the number of entries
+   with their location in the conversation. Match language and token lengths. Require
+   reliable answers when the task combines a receipt and a rule before introducing costs.
+   Commit a fresh protocol first. The earlier seat and original witness attempts are closed.
+2. **Audit** of the stored 32B judgments now includes eligibility and missing-score bounds
+   (14 Dec, 22:40 UTC). The mechanism and variability across training runs remain open.
+3. **Site** in lab/site/atlas. Local candidate now includes the paired comparisons and sources.
+   The first design review was static. The paired pilots still await independent review.
+   Preserve the archived public edition and prior tally when publishing.
 4. **Shared Map** [proposed neutral comparison](explore/shared_map/README.md) and synthetic
    matching tests ready. Audit eligible counts next. Keep self and value tests closed pending
    a calibrated map and independent review.

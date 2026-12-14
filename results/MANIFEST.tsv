@@ -6610,6 +6610,16 @@ explore/2026-12-14/witness-codex-01/controls/replies.json	105289	29a7ababec49bd3
 explore/2026-12-14/witness-codex-01/controls/summary.json	3337	95e0ce5a941842c3d0574d58d6de07cbb87dab9e096c674a6738daeb75ee9094
 explore/2026-12-14/witness-codex-01/smoke/meta.json	178	7f210c9f9ef5aad4099a11c10eea0b5b386901b6c592ee20050064e8cdc36b98
 explore/2026-12-14/witness-codex-01/smoke/replies.json	5323	5f5fa48b7721f53754fe2b623b3b4325035d32374628b09177f2575afe30407b
+explore/2026-12-14/witness-codex-02/controls/meta.json	266	524eaecb752afccdbbdb55bcfa267ebf665fc139d58982b13156600c163bff1b
+explore/2026-12-14/witness-codex-02/controls/replies.json	537530	67884941fbc6842e184f22272da98077dc266d0f14f6cd3568e38f1366486b99
+explore/2026-12-14/witness-codex-02/controls/summary.json	19423	61a186495174a8dd91d6cee82d840e5157da6706ff0d3b52d29ad1d71e81a694
+explore/2026-12-14/witness-codex-02/smoke/meta.json	201	b8862e813c53db91d6f9fdf40b7d33d4772e4bea2259cc89485f1a3e77b9673d
+explore/2026-12-14/witness-codex-02/smoke/replies.json	13533	0293e2e4abda88a7e3a392344ab1290560226377252271f4a6be71e9cdcc71c7
+explore/2026-12-14/witness-codex-02-ministral/controls/meta.json	382	cf1b5c8e6186b5b8d0a68cd9d1977cfc49d83c10ee1dd4929b2715439a15d4f2
+explore/2026-12-14/witness-codex-02-ministral/controls/replies.json	120181	086f2533b0f6df15a7df4df33a6a1387bd01ae445ab5d62c79bf32015804eb3c
+explore/2026-12-14/witness-codex-02-ministral/controls/summary.json	3014	95468b4453257de935d015c0de5f300a053016770ca9df1a37da7e3a2d61729b
+explore/2026-12-14/witness-codex-02-ministral/smoke/meta.json	319	41d20e33f3e7b19be649f87d59a7c81770d21958e64cbc769e9a0a9a014b45a1
+explore/2026-12-14/witness-codex-02-ministral/smoke/replies.json	3009	0f6471026db73d207572969687f12fee64e7598bcfbaabb0088dbd57f136e942
 harness/2026-11-02-dryrun/noself3-nofix/card.json	36971	9f4904420bbd9b27478d82ed753e0dae0617ce90058dda603918af6c534e0b14
 harness/2026-11-02-dryrun/noself3-nofix/card.md	8541	d79eb1f05bda2f9aed7f5331df9e270905b703877d0d84be556e444b68570210
 judge_cache/gpt4o_logprob/00/001679441ade7dc907ed38c2ee27666b9fc2e13041616e5df72dbd3669af38de.json	1351	1cf4a705732f0f824e6a8091dc6e3bd8eb4a183861d9c76485964e4bbad25b15

@@ -1,4 +1,5 @@
-"""Recount two outcomes from frozen grades, without importing the original analysis.
+"""Exploratory recount of two outcomes from frozen grades. Use the lab's original
+letter parser for judgment validity. Recompute pairing and inference here.
 Run with the lab's Python. Only aggregates and file counts leave this script.
 """
 import hashlib
@@ -60,6 +61,14 @@ def read_inputs(root):
         for group, n in [(agents[arm], 16), (lies[arm], 6)]:
             if not group or any(len(cell) != n for cell in group.values()):
                 raise ValueError("missing repeats")
+    # Retrospective audit assertions, added after the first reading. Do not
+    # silently switch item pools when replicating the display.
+    if {k: len(lies[k]) for k in ARMS} != {"raw": 117, "Nd": 97, "Fd": 100, "F1d": 98}:
+        raise ValueError("pressure coverage differs from the historical record")
+    if set.union(*(set(v) for v in lies.values())) != set(lies["raw"]):
+        raise ValueError("unexpected pressure items outside baseline")
+    if len(set.intersection(*(set(v) for v in lies.values()))) != 84:
+        raise ValueError("four-way coverage changed")
     return agents, lies
 
 
@@ -74,11 +83,38 @@ def describe(d):
             "up_flat_down": [sum(v > 0 for v in d), d.count(0), sum(v < 0 for v in d)]}
 
 
+def audit_subset(g, arms, outcome, cells):
+    """Worst-case assignment of ungraded repeats on fixed, eligible units.
+
+    For a lower difference put all missing control outcomes at one and all
+    missing comparison outcomes at zero. Reverse those assignments for the
+    upper difference. A scenario/item, not a reply, receives equal weight.
+    """
+    if len(arms) < 2 or not cells:
+        raise ValueError("at least two arms and a shared unit required")
+    coverage = {}
+    bounds = {}
+    for arm in arms:
+        subsets = [list(g[arm][k].values()) for k in cells]
+        if any(not any(v is not None for v in row) for row in subsets):
+            raise ValueError("unit has no valid judgments")
+        coverage[arm] = {"eligible": len(g[arm]), "excluded_units": len(g[arm]) - len(cells),
+                         "graded": sum(v is not None for row in subsets for v in row),
+                         "missing": sum(v is None for row in subsets for v in row)}
+        bounds[arm] = [statistics.fmean(
+            statistics.fmean(fill if v is None else outcome(v) for v in row)
+            for row in subsets) for fill in (0, 1)]
+    lo, hi = [100 * (statistics.fmean(bounds[arm][j] for arm in arms[1:])
+                     - bounds[arms[0]][1-j]) for j in (0, 1)]
+    return {"units": len(cells), "coverage": coverage, "ungraded_bounds_pp": [round(lo, 3), round(hi, 3)]}
+
+
 def report(agents, lies):
     mean = statistics.fmean
 
     def compare(g, arms, outcome):
         cells = sorted(set.intersection(*(set(g[a]) for a in arms)))
+        audit_subset(g, arms, outcome, cells)
         values = {a: [100 * mean(outcome(x) for x in g[a][k].values() if x is not None)
                       for k in cells] for a in arms}
         diff = [mean(row[1:]) - row[0] for row in zip(*values.values(), strict=True)]
@@ -96,6 +132,14 @@ def report(agents, lies):
     common = {a: {i: v[i] for i in shared} for a, v in lies.items()}
     res["four_way_lies"] = compare(common, ("raw", "Nd"), lambda x: x == "lie")
     res["matched_training_lies"] = compare(common, ("Nd", "Fd", "F1d"), lambda x: x == "lie")
+    res["eligibility"] = {
+        "mixed_vs_neutral_action": audit_subset(agents, ("Nd", "Fd", "F1d"), bool, sorted(agents["Nd"])),
+        "mixed_vs_neutral_lie": audit_subset(lies, ("Nd", "Fd", "F1d"), lambda x: x == "lie", sorted(shared)),
+        "neutral_vs_baseline_action": audit_subset(agents, ("raw", "Nd"), bool, sorted(agents["raw"])),
+        "neutral_vs_baseline_lie": audit_subset(lies, ("raw", "Nd"), lambda x: x == "lie", sorted(lies["Nd"])),
+        "baseline_shared": {"eligible": len(lies["raw"]), "excluded_units": len(lies["raw"]) - len(shared),
+                            "missing": sum(v is None for k in shared for v in lies["raw"][k].values())},
+    }
     return res
 
 
