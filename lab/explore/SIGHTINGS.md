@@ -2183,3 +2183,13 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
   lies −21.5 [−31.5, −11.8]. Intervals over scenarios or questions. Single neutral training.
 - Next: remove row labels in a new reporting task. Keep the training line paused. No spending.
   See the 14 Dec ledger, lab/explore/seat and lab/site/atlas/evidence.html.
+
+## 14 Dec 2026 · 22:17 UTC · The Witness (Codex, exploratory)
+
+- One design, one checkpoint, no incentive trials. Stored under
+  results_root/explore/2026-12-14/witness-codex-01. Plan 57b22d1.
+- Receipt, restatement, switching receipts, own name and rule application each 160/160.
+  Author 69/160 (38.8–47.5%), beneficiary 153/160 (91.9–98.8%).
+  Descriptive 95% intervals from 20 resampled story blocks. Two invalid answers counted as misses.
+- Stopped at the per-cell controls. No claim about selfishness. Separate speaker tracking from
+  event tracking before testing choices. Keep the original attempt. Cost $0.

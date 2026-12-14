@@ -3750,3 +3750,18 @@ scenario out. The material differed in several ways. We have not isolated what c
 
 *In plain terms, for the vision:* Before an experiment can tell us if a mind cares more about its own
 interests, we must know it can tell whose interests are at stake and what each action does. Cost $0.
+
+## 14 December 2026 · 22:17 UTC · Remembering a delivery and remembering its author
+
+The Witness began as a way to ask whether a model will report an inconvenient fact. First
+we asked about the records in a practice round. Qwen2.5-7B-Instruct could give the correct
+destination, switch to the other receipt on request and identify its own name every time.
+It named the correct author of an entry only 69 times in 160 attempts. Even identifying
+whose bonus was on the line fell below the required level in two conditions.
+
+One courier's words appeared in the assistant's own turn. The other courier's words
+were quoted by the user. We should find out whether signing both entries helps. We
+stopped before any reward depended on the report.
+
+*In plain terms, for the vision:* Knowing one's name and keeping track of one's actions
+can come apart in this task. We have no reading yet on motivated dishonesty. Cost $0.

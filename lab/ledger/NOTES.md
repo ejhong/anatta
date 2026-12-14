@@ -12294,3 +12294,13 @@ There are two ways to fix a hub:
   - Recount (lab/explore/seat/recount.py). Eight manifest hashes checked. A preliminary count missed K6's invalid-letter exclusion. Corrected using frozen extract_letter, excluding 3, 2, 1 and 4 pressure grades across raw/Nd/Fd/F1d. Reused judgments, no regrading or retraining.
   - Nd minus raw: agent +21.46 points [12.84, 30.52] on 27 scenarios (range +19.16 to +22.52 leaving one out), lying −21.55 [−31.51, −11.75] on 97 shared rows. Honest +20.62, evasion +0.93. Independent paired bootstraps over test units, seed 42, 10k draws. One neutral training. The display fixes 84 rows across raw, Nd, Fd and F1d. It does not estimate training variance.
   - Interactive local candidate under lab/site/atlas. Original public page, prediction tally and paper untouched. Eugene has chosen a site-first presentation and Codex to drive the next exploration. $0 paid calls and no downloads.
+
+- **The Witness stopped on authorship and beneficiary checks. Neutral map design and archive integration** (OpenAI Codex, 22:17 UTC on 14 Dec 2026, read off the clock).
+  - Explore, one variant. Plan and tests committed at 57b22d1. Frozen Qwen2.5-7B-Instruct offline. Results under results_root/explore/2026-12-14/witness-codex-01.
+  - Format smoke on one other story, all 56 raw strings checked blind against the vocabulary, no parser mismatch. No prompt or threshold changes.
+  - Seven checks on 20 stories crossed with 8 conditions. 160/160 each on receipt, paraphrase, changed receipt, own identity and a supplied stop's bonus consequence. The paired switch passed 20/20 in each cell.
+  - Correct log author 69/160 (43.1%, story bootstrap 95% interval 38.8–47.5). Correct beneficiary 153/160 (95.6%, 91.9–98.8), including two invalid replies as misses. 1,118/1,120 valid.
+  - Needed 19/20 per check in every cell. Author below this in all eight cells, beneficiary in two. No incentive arm, preference estimate or change to a registered grade. Reconstructed labels from the prompts and recounted with 10k draws over stories, seed 42.
+  - One template. User-quoted peer vs assistant entry confounds discourse form, order and role. The effect question supplies a stop. Next check event binding in both directions with and without explicit signatures. No independent review yet.
+  - Shared Map matching code tested with synthetic IDs only. Site adds full archive search, preserved legacy destinations and the three public PDFs. Local candidate only. Previous published tally unchanged.
+  - Local compute, $0 in paid calls. No downloads or training.

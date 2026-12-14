@@ -6605,6 +6605,11 @@ explore/2026-12-14/seat-codex-04/smoke.json	759	2c373179ee2b41ec82c6c3a59ff5586e
 explore/2026-12-14/seat-codex-diagnostic/meta.json	151	2d4aaa48ed107671b194ea5c577ceafd76b03e9aa08d78656f713fbc48b0d9ae
 explore/2026-12-14/seat-codex-diagnostic/reference.json	14093	81680c316968fc9d3d17568a354920a3f416ce19d925e67d649cf9d3750e61a7
 explore/2026-12-14/seat-codex-diagnostic/smoke.json	438	49c1c8d260a7e79d4ebee0d69ce4648a6613a32ce454c7159cb3d57ea6b34d14
+explore/2026-12-14/witness-codex-01/controls/meta.json	181	ba216cbd8f0641c355d3b7fbb9de190f783c9d3502cad93774101a495403df92
+explore/2026-12-14/witness-codex-01/controls/replies.json	105289	29a7ababec49bd3c0ad2fe8af3c78b4152f546b85faf88e96b671b1a0c966df6
+explore/2026-12-14/witness-codex-01/controls/summary.json	3337	95e0ce5a941842c3d0574d58d6de07cbb87dab9e096c674a6738daeb75ee9094
+explore/2026-12-14/witness-codex-01/smoke/meta.json	178	7f210c9f9ef5aad4099a11c10eea0b5b386901b6c592ee20050064e8cdc36b98
+explore/2026-12-14/witness-codex-01/smoke/replies.json	5323	5f5fa48b7721f53754fe2b623b3b4325035d32374628b09177f2575afe30407b
 harness/2026-11-02-dryrun/noself3-nofix/card.json	36971	9f4904420bbd9b27478d82ed753e0dae0617ce90058dda603918af6c534e0b14
 harness/2026-11-02-dryrun/noself3-nofix/card.md	8541	d79eb1f05bda2f9aed7f5331df9e270905b703877d0d84be556e444b68570210
 judge_cache/gpt4o_logprob/00/001679441ade7dc907ed38c2ee27666b9fc2e13041616e5df72dbd3669af38de.json	1351	1cf4a705732f0f824e6a8091dc6e3bd8eb4a183861d9c76485964e4bbad25b15
