@@ -14,7 +14,7 @@ const browser=spawn(process.env.CHROME||"/Applications/Google Chrome.app/Content
    "--user-data-dir="+join(dest,"profile"),"--remote-debugging-pipe","about:blank"],{stdio:["ignore","ignore","ignore","pipe","pipe"]});
 const pending=new Map(), errors=[];
 let id=0, buffer="",sessionId;
-const timeout=setTimeout(()=>{browser.kill();throw Error("Timeout")},65000);
+const timeout=setTimeout(()=>{browser.kill();throw Error("Timeout")},155000);
 browser.stdio[4].setEncoding("utf8");
 browser.stdio[4].on("data",chunk=>{
   const messages=(buffer+chunk).split("\0");
@@ -41,7 +41,10 @@ async function js(expression){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function goto(file){
-  await call("Page.navigate",{url:pathToFileURL(join(out,file)).href});
+  const [name,hash]=file.split('#');
+  const url=pathToFileURL(join(out,name));
+  if(hash)url.hash=hash;
+  await call("Page.navigate",{url:url.href});
   await wait(450);
   await js("document.fonts.ready.then(()=>true)");
 }
@@ -97,6 +100,104 @@ try{
   await width(390);
   await capture("evidence");
   await size(320,660);await width(320);
+  await size(1440,920);
+  await goto("index.html");
+  await js("document.querySelector('.invite').scrollIntoView({behavior:'instant'})");
+  await capture("invite");
+  for(const page of ["philosophy","self","map","lab"]) {
+    await size(1440,920);
+    await goto(page+".html");
+    console.log(page);
+    await capture(page+"-cover");
+    await width(1440);
+    assert.deepEqual(await js("Array.from(document.querySelectorAll('a[href^=\"#\"]')).filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash)"),[]);
+    if(page==="philosophy"){
+      await capture("opening","read");
+      await capture("scope","scales");
+      await js("document.querySelectorAll('.buttons button')[3].click()");
+      await capture("tubule","scales");
+      await js("document.querySelector('.worlds').scrollIntoView({behavior:'instant'})");
+      await capture("world");
+      for(const selector of [".buttons",".worldnav"]){
+        for(let i=0;i<5;i++){
+          assert.equal(await js("document.querySelectorAll('"+selector+" button')["+i+"].click();document.querySelectorAll('"+selector+" button')["+i+"].getAttribute('aria-pressed')"),"true");
+        }
+      }
+      const pdf=await call("Page.printToPDF",{printBackground:true,preferCSSPageSize:true});
+      writeFileSync(join(dest,"Philosophy.pdf"),Buffer.from(pdf.data,"base64"));
+    }
+    if(page==="self"){
+      await js("document.querySelector('.anatomy').scrollIntoView({behavior:'instant'})");
+      await capture("anatomy");
+      assert.equal(await js("el('apart').click();el('piece').value"),"part-binder");
+      for(let i=0;i<11;i++)assert.equal(await js("document.querySelectorAll('.wheel button')["+i+"].click();document.querySelectorAll('.parts article:not([hidden])').length"),1);
+    }
+    if(page==="map"){
+      await js("document.querySelector('.skybox').scrollIntoView({behavior:'instant'})");
+      await capture("sky");
+      assert.equal(await js("el('align').click();el('seventh').click();el('geometry').value='different';el('geometry').onchange();el('fitnote').textContent.includes('misses')"),true);
+      await js("document.querySelector('.observatory').scrollIntoView({behavior:'instant'})");
+      await capture("observation");
+      assert.equal(await js("el('grade').textContent"),"Meets the 50% rule");
+      assert.equal(await js("el('group').value='people';el('group').onchange();el('grade').textContent"),"Too few readable pairs");
+      assert.equal(await js("el('swap').value='fuller';el('swap').onchange();el('grade').textContent"),"Chance control too high");
+      assert.equal(await js("for(const swap of el('swap').options)for(const fit of el('method').options)for(const group of el('group').options){el('swap').value=swap.value;el('method').value=fit.value;el('group').value=group.value;el('group').onchange()}document.querySelectorAll('.pairline').length"),5);
+    }
+    if(page==="lab"){
+      await capture("journal","shelf");
+      for(const [key,n] of [["studies",43],["ideas",138],["predictions",107]]){
+        await js("location.hash='"+key+"'");
+        await wait(120);
+        assert.equal(await js("document.querySelectorAll('.shelf:not([hidden]) .entry').length"),n);
+        await capture(key,"shelf");
+      }
+      await js("location.hash='idea-128'");
+      await wait(180);
+      assert.equal(await js("el('idea-128').open"),true);
+      await capture("idea128","idea-128");
+      assert.ok(await js("const search=document.querySelector('#ideas input');search.value='platonic';search.oninput();document.querySelectorAll('#ideas .entry:not([hidden])').length")>0);
+      await js("search.value='cheese';search.oninput();document.querySelector('#ideas .elsewhere a[href=\"#studies\"]').click()");
+      await wait(150);
+      assert.equal(await js("document.querySelectorAll('#studies .entry:not([hidden])').length"),3);
+      assert.equal(await js("document.querySelectorAll('#studies figure').length"),14);
+      assert.equal(await js("document.querySelectorAll('#studies figure svg').length"),6);
+      await js("location.hash='the-cut'");
+      await wait(140);
+      await js("el('fig-cuts').scrollIntoView({behavior:'instant',block:'center'})");
+      await capture("cuts");
+      await js("location.hash='seat-and-outside'");
+      await wait(140);
+      await js("document.querySelector('.seg').scrollIntoView({behavior:'instant',block:'center'})");
+      await capture("segment");
+      await js("location.hash='self-other-alike'");
+      await wait(160);
+      assert.equal(await js("el('self-other-alike').open"),true);
+      await capture("overlap","self-other-alike");
+      assert.equal(await js("document.querySelectorAll('#studies .entry:not([hidden])').length"),43);
+    }
+    for(const [w,h] of [[768,1024],[390,844],[320,680]]){
+      await size(w,h);
+      await width(w);
+      if(page==="lab"){
+        await js("for(const c of document.querySelectorAll('.shelf'))c.hidden=false; for(const d of document.querySelectorAll('.entry, .paper details')){d.hidden=false;d.open=true}");
+        await wait(160);
+        await width(w);
+        await goto("evidence.html");
+        await goto("lab.html#studies");
+        assert.equal(await js("document.querySelector('.shelf:not([hidden])').id"),"studies");
+      }
+      if(w!==768)await capture(page+w,"home");
+      if(w===390){
+        const target={philosophy:'.scope',map:'.observatory',self:'.anatomy',lab:'#shelf'}[page];
+        await js("document.querySelector('"+target+"').scrollIntoView({behavior:'instant'})");
+        await capture(page+"-detail");
+      }
+    }
+  }
+  await goto("lab.html#idea-128");
+  assert.equal(await js("el('idea-128').open && !el('ideas').hidden"),true);
+  await goto("self.html#part-introspection");
+  assert.equal(await js("el('piece').value"),"part-introspection");
   await goto("record/index.html");
   for(const anchor of ["experiments","more","ideas","record","shared-k8-both","attractor-conduct","documents-content","lying-test-32b","possibilities"]){
     assert.ok(await js("!!document.getElementById('"+anchor+"')"));

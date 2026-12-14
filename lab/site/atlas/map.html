@@ -1,0 +1,64 @@
+<div class="opening">
+ <p class="eyeline">The problem of translation</p>
+ <p class="first">You and I draw the same coastline from memory. I draw north at the top. You draw it toward the corner of the page. How many landmarks would I need to recognize before I could read the rest of your map?</p>
+ <p>A language model represents a subject by a pattern of numbers. A second model can know the same subject and use very different numbers. The question is whether the relationships among subjects survive a change of coordinates.</p>
+</div>
+<section class="prose" id="sky">
+ <p class="eyeline">I &nbsp; / &nbsp; A teaching model</p><h2>Align the stars</h2>
+ <p>Turn the amber constellation until it meets the pale one. We used the same six landmarks in both skies. A seventh point has been kept out of the fit.</p>
+</section>
+<figure class="inset skybox">
+ <canvas id="skyfield" width="960" height="760" aria-label="Two diagrams of six points. The amber set rotates in response to the controls."></canvas>
+ <figcaption>
+  <h3>What travels with the map?</h3>
+  <label for="angle">Rotation <output id="degrees"></output></label>
+  <input id="angle" type="range" min="-180" max="180" value="-52">
+  <div class="smallbuttons"><button id="align">Align the six</button><button id="seventh" aria-pressed="false">Reveal the seventh</button></div>
+  <label for="geometry">The unseen region</label>
+  <select id="geometry"><option value="same">Same geometry</option><option value="different">Different geometry</option></select>
+  <p id="fitnote" aria-live="polite"></p>
+  <small>Invented points in two dimensions. No model measurements appear in this illustration.</small>
+ </figcaption>
+</figure>
+<div class="prose continuation">
+ <p>A perfect match among the six points can coexist with a terrible prediction about the seventh. A good test needs landmarks the map never got a chance to practice on.</p>
+ <p>Huh and colleagues proposed that learned representations converge across different systems. Gröger and colleagues found that after calibration some agreement about local neighbors survived even where much of the global agreement disappeared. A shared neighborhood can be useful without the entire sky lining up.</p>
+ <p class="citeline"><a class="cite" href="https://proceedings.mlr.press/v235/huh24a.html">The Platonic Representation Hypothesis ↗</a> <a class="cite" href="https://proceedings.mlr.press/v306/groger26a.html">An Aristotelian View ↗</a></p>
+</div>
+<section class="prose" id="transfer">
+ <p class="eyeline">II &nbsp; / &nbsp; A causal test</p>
+ <h2>Can one model use another’s memory?</h2>
+ <p>In <a class="inline" href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">Plato’s Key</a>, Vivien Cheng and colleagues used examples that corresponded across two models to learn a rotation and a change of scale. With <a class="inline" href="https://yjzheng.com/ikey/">Identifiable Key</a>, Yujia Zheng asked whether the way concepts occur together could reveal the correspondence in the first place.</p>
+ <p>For this test, a model must first know a fact. Take its internal state for the subject, translate that state and insert it into a second model. Does the answer change to the fact associated with the donor’s subject?</p>
+ <p>The control is the recipient using a state from its <em>own</em> representation of the donor’s subject. Even this operation can fail. Comparing the two tells us how much of the available retrieval strength survives translation.</p>
+</section>
+<figure class="inset observatory">
+ <div class="figlabel"><span>K8-both &nbsp; / &nbsp; 11 Dec 2026</span><span>Qwen2.5 base models</span></div>
+ <div class="fields">
+  <label>Facts<select id="group"><option value="primary">People and works</option><option value="places">Places</option><option value="works">Works alone</option><option value="people">People alone</option></select></label>
+  <label>Map<select id="method"><option value="ikey">Unpaired names</option><option value="more">Paired facts</option><option value="held_out">Kind left out</option></select></label>
+  <label>Intervention<select id="swap"><option value="single">One layer</option><option value="fuller">Multiple layers</option></select></label>
+ </div>
+ <p class="mapgrade" id="grade" aria-live="polite"></p>
+ <div id="chart"></div>
+ <p class="caption" id="why"></p>
+ <details><summary>How to read this figure</summary>
+ <p>The numbers are successful transfers and self-swaps on the same trials. A bar extends to 50% if transfer got half as many hits as the recipient did using its own state. That is different from answering half the questions correctly. B denotes billions of parameters.</p>
+ <p>Fewer than 30 self-swap hits leaves a pair unreadable. A random rotation above 5% pooled success also prevents a grade. The registered rule requires at least four readable pairs. At least four at 50% earns “match,” at least four at 40% earns “near,” and at least four below 40% earns “does not carry.” The other readable cases are split. A match is the lab’s threshold, not perfect retention.</p>
+ <p>One layer changes the last piece of the subject. The fuller swap writes across several layers while masking earlier subject tokens. It changes what the recipient can use as well as how much is written.</p></details>
+ <figcaption>Source &nbsp; · &nbsp; <a href="map-counts.json">Aggregate counts from the frozen calibration card</a> &nbsp; · &nbsp; <a href="record/index.html#shared-k8-both">Original protocol and grade</a></figcaption>
+</figure>
+<div class="prose continuation">
+ <h3>What “unpaired” bought us</h3>
+ <p>Each model wrote 100,000 names. With the test subjects excluded, the <a class="inline" href="https://github.com/kunwuz/ikey">Identifiable Key</a> procedure learned a map from the two collections without matching individual facts. In the main group, using one layer, four of five pairs got at least half as many hits as the recipient’s own swap.</p>
+ <p>But those lists contained the same <em>kinds</em> of names as the test. For comparison, a paired map fitted without the kind being tested retained less than 17% in every pair on that same test. These maps differ in the amount and composition of their data. The comparison cannot tell us whether removing pairings helped.</p>
+ <p>Try selecting people alone. With a single layer, only two pairs clear the self-swap minimum. With multiple layers all five do, but the random map also succeeds too often. The main group is about 70% works. A pass there cannot certify a map of people.</p>
+</div>
+<section class="prose" id="beyond">
+ <p class="eyeline">III &nbsp; / &nbsp; The seventh point</p>
+ <h2>Where would goodness be?</h2>
+ <p>Two minds could agree about every consequence of a lie. They could even agree about which answer an honest person would give. In the moment when telling the truth costs one of them something, their choices might diverge.</p>
+ <div class="distinctions"><div><b>Recognize</b><span>Can the recipient identify who was misled? First establish transfer on new, neutral categories.</span></div><div><b>Endorse</b><span>Can we change what the recipient recommends to a stranger? Keep the benefit and the blame outside its own role.</span></div><div><b>Act</b><span>Can an intervention discovered through honesty change how the recipient helps someone at a cost? Test a new family and a situation absent from the fit.</span></div></div>
+ <p>These are proposals. So far the lab has measured factual transfer within one model family. Getting the seventh point wrong could be a failure of the map. Getting it right would be the beginning of a much harder inquiry into why a mind acts.</p>
+ <a class="thread" href="lab.html#idea-128">Follow the original research ideas →</a>
+</section>

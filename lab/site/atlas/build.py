@@ -1,5 +1,6 @@
 """Create a self-contained Anatta edition and a separate copy of the complete lab record."""
 import json
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -11,6 +12,47 @@ def source(name):
     return (HERE / name).read_text(encoding="utf-8")
 
 
+COVERS = {
+    "philosophy": ("Philosophy", "Is awakening<br><em>computable?</em>",
+                   "On Orch OR, consciousness and the distance between seeing suffering and caring about it."),
+    "self": ("The self", "Who is speaking<br>when I say <em>“I”?</em>",
+             "A chariot, ten parts of a self and an experiment in letting go."),
+    "map": ("The shared map", "Do minds share<br>a <em>geometry?</em>",
+            "What can cross from one intelligence to another, and what stays behind?"),
+    "lab": ("The open lab", "A record of<br><em>changing course.</em>",
+            "The experiments, ideas and predictions that shaped Anatta."),
+}
+
+
+def chapter(template, name, body, scripts):
+    label, title, deck = COVERS[name]
+    head, rest = template.split('<header class="hero"', 1)
+    head = head.replace('href="#discoveries"', 'href="#read"')
+    head = re.sub("<title>.*?</title>", f"<title>{label} — Anatta</title>", head)
+    head = re.sub('<meta name="description".*?>', f'<meta name="description" content="{deck}">', head)
+    nav = rest[rest.index('<nav class="page mast"'):rest.index("</nav>") + 6]
+    nav = nav.replace('href="#discoveries"', 'href="index.html#discoveries"')
+    nav = nav.replace(f'href="{name}.html"', f'href="{name}.html" aria-current="page"')
+    foot = rest[rest.index("<footer>"):rest.index("</footer>") + 9]
+    nav, foot = (part.replace('class="brand" href="#home"', 'class="brand" href="index.html"')
+                 for part in (nav, foot))
+    theme = " evening" if name in ("philosophy", "map") else ""
+    return f"""{head}<header class="cover{theme}" id="home">
+ <canvas data-scene="{name}" aria-hidden="true"></canvas>
+ {nav}
+ <div class="page cover-copy"><p class="eyeline">{label}</p>
+ <h1>{title}</h1><p>{deck}</p></div>
+</header>
+<main id="read" class="book">
+{body}
+</main>
+{foot}
+<script>{scripts}</script>
+</body>
+</html>
+"""
+
+
 def build(out):
     out = Path(out).resolve()
     if out in [HERE, HERE.parent, HERE.parent / "so_far"]:
@@ -19,13 +61,27 @@ def build(out):
     data.pop("audit")
     script = source("studies.js").replace("/*DATA*/", json.dumps(data).replace("<", r"\u003c"))
     petals = "".join(f'<ellipse rx="9" ry="18" cy="-9" transform="rotate({d})"/>' for d in range(0, 360, 30))
-    page = (source("page.html").replace("/*STYLE*/", source("edition.css")).replace("<!--PETALS-->", petals)
-            .replace("/*ART*/", source("landscape.js")).replace("/*SCRIPT*/", script))
+    css = source("edition.css") + source("book.css")
+    page = (source("page.html").replace("/*STYLE*/", css).replace("<!--PETALS-->", petals)
+            .replace("/*ART*/", source("landscape.js") + "\n" + source("plates.js")).replace("/*SCRIPT*/", script))
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     (out / "evidence.html").write_text(source("evidence.html").replace("/*STYLE*/", source("edition.css")),
                                        encoding="utf-8")
     (out / "figures.json").write_text(source("figures.json"), encoding="utf-8")
+    lib = runpy.run_path(str(HERE / "library.py"))
+    counts = json.dumps(lib["map_counts"](), indent=2, ensure_ascii=False).replace("<", r"\u003c")
+    (out / "map-counts.json").write_text(counts + "\n", encoding="utf-8")
+    bodies = {"lab": lib["library"](), "philosophy": source("philosophy.html"),
+              "self": lib["anatomy"](),
+              "map": source("map.html") + f'<script type="application/json" id="counts">{counts}</script>'}
+    menu = source("studies.js").split("function switcher", 1)[0].split("\n", 1)[1]
+    scripts = menu + source("book.js") + "\n" + source("plates.js")
+    for name, body in bodies.items():
+        template = page
+        if name == "lab":
+            template = page.replace("</style>", lib["figure_css"]() + "</style>", 1)
+        (out / f"{name}.html").write_text(chapter(template, name, body, scripts), encoding="utf-8")
     old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
     old["publish"](out / "record")
     # Keep the historical site intact in source. Date the preview copy and give it a way home.

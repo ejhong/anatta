@@ -1,0 +1,235 @@
+// Reads the embedded archive and counts directly, including when opened as a local file.
+const all = selector => Array.from(document.querySelectorAll(selector));
+const hash = () => location.hash.slice(1);
+
+function library() {
+  const collections = new Map();
+  const tabs = all('#shelf a');
+  for(const node of all('.paper [data-tip]')){
+    if(node instanceof SVGElement){
+      const title=document.createElementNS('http://www.w3.org/2000/svg','title');
+      title.textContent=node.dataset.tip;
+      node.appendChild(title);
+    }else node.title=node.dataset.tip;
+  }
+  for (const catalog of all('.catalog')) {
+    const entries = Array.from(catalog.children);
+    const terms = entries.map(row => row.textContent.toLowerCase().replace(/\s+/g,' '));
+    const filter = document.createElement('div');
+    filter.className = 'filter';
+    filter.innerHTML = '<label class="search">Search the text<input type="search" placeholder="A word, phrase or number"></label>';
+    catalog.before(filter);
+    const input = filter.querySelector('input'), menus = [];
+    for(const [attr,title] of Object.entries({topic:'Theme',method:'Method',model:'Model group',kind:'Original status'})) {
+      const values = [...new Set(entries.map(row => row.dataset[attr]))];
+      if(values.length <= 1)continue;
+      const label = document.createElement('label'), select = document.createElement('select');
+      label.textContent=title;
+      select.add(new Option('All',''));
+      values.sort().forEach(v=>select.add(new Option(v,v)));
+      label.append(select);
+      filter.append(label);
+      menus.push([select,attr]);
+      select.onchange=apply;
+    }
+    const info=document.createElement('div');
+    info.className='found';
+    info.innerHTML='<span role="status"></span><button>Clear filters</button>';
+    const elsewhere=document.createElement('div');
+    elsewhere.className='elsewhere';
+    filter.after(info,elsewhere);
+    const report=info.firstChild;
+    function matches(i,query){
+      if(/^\d+$/.test(query)){
+        const number=entries[i].querySelector('.serial').textContent;
+        return number.split(',').some(part=>{
+          const [first,last=first]=part.trim().split(/[-–]/).map(v=>parseInt(v,10));
+          return +query>=first && +query<=last;
+        });
+      }
+      return terms[i].includes(query);
+    }
+    function apply(){
+      const query=input.value.trim().toLowerCase();
+      let count=0;
+      entries.forEach((row,i)=>{
+        const hit=matches(i,query);
+        row.hidden=!hit || menus.some(([select,attr])=>select.value && select.value!==row.dataset[attr]);
+        if(!row.hidden)count++;
+      });
+      report.textContent=count ? count+' of '+entries.length+' '+(entries.length===107?'rows':'entries') : 'No matches. Try another word or clear the filters.';
+      elsewhere.replaceChildren();
+      if(query)for(const [dest,other] of collections){
+        if(dest===catalog)continue;
+        const hits=other.count(query);
+        if(!hits)continue;
+        const a=document.createElement('a');
+        a.href='#'+dest.parentElement.id;
+        a.textContent='Search '+dest.parentElement.id+' ('+hits+') →';
+        a.onclick=()=>other.reset(query);
+        elsewhere.append(a);
+      }
+    }
+    function reset(query=''){
+      input.value=query;
+      menus.forEach(([select])=>select.value='');
+      apply();
+    }
+    info.lastChild.onclick=()=>{reset();input.focus()};
+    input.oninput=apply;
+    apply();
+    collections.set(catalog,{reset,count:query=>entries.filter((e,i)=>matches(i,query)).length});
+    catalog.addEventListener('click',e=>{
+      const row=e.target.closest('details.entry');
+      if(!row)return;
+      if(e.target.closest('.shut')){
+        row.open=false;
+        row.firstElementChild.focus({preventScroll:true});
+        row.scrollIntoView({block:'start'});
+      }
+    });
+    for(const row of entries)row.addEventListener('toggle',()=>{
+      if(row.hidden || row.closest('.shelf').hidden)return;
+      const anchor=row.open ? row.id : row.closest('.shelf').id;
+      if(row.open || hash()===row.id)history.replaceState(null,'','#'+anchor);
+    });
+  }
+  function navigate(){
+    const target=el(hash()), entry=target?.closest('.entry');
+    const shown=target?.closest('.shelf') || el('journal');
+    for(const section of all('.shelf'))section.hidden=section!==shown;
+    for(const a of tabs) {
+      if(a.hash==='#'+shown.id)a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    }
+    if(entry){
+      if(entry.hidden)collections.get(entry.closest('.catalog')).reset();
+      entry.open=true;
+    }
+    if(entry || shown===target) {
+      const dest=entry || document.querySelector('.shelves');
+      const top=dest.getBoundingClientRect().top+scrollY-(entry ? el('shelf').offsetHeight+16 : 0);
+      scrollTo({top,behavior:'instant'});
+    }
+  }
+  addEventListener('hashchange',navigate);
+  navigate();
+}
+
+function wheel() {
+  const parts=all('.parts article'), buttons=all('.wheel button'), chooser=el('piece');
+  function show(id){
+    if(!parts.some(p=>p.id===id))return;
+    chooser.value=id;
+    parts.forEach(p=>p.hidden=p.id!==id);
+    buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.piece===id));
+  }
+  function select(id){
+    show(id);
+    history.replaceState(null,'','#'+id);
+  }
+  buttons.forEach(b=>b.onclick=()=>select(b.dataset.piece));
+  chooser.onchange=()=>select(chooser.value);
+  el('apart').onclick=()=>{
+    const apart=document.querySelector('.wheel').classList.toggle('apart');
+    el('apart').setAttribute('aria-pressed',apart);
+    el('apart').textContent=apart?'Bring the parts together':'Separate the parts';
+    if(apart)select('part-binder');
+  };
+  function read(){
+    const current=parts.find(p=>p.id===hash());
+    show(current?.id || 'part-ownership');
+    if(current)document.querySelector('.anatomy').scrollIntoView({behavior:'instant'});
+  }
+  addEventListener('hashchange',read);
+  read();
+}
+
+function constellation() {
+  const c=el('skyfield'), ctx=c.getContext('2d');
+  const angle=el('angle'), seventh=el('seventh'), geometry=el('geometry');
+  const stars=[[-303,24],[-185,-120],[-34,-46],[93,-211],[293,-99],[219,140]];
+  let reveal=false;
+  function point(x,y,r,color) {
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();
+  }
+  function draw() {
+    const a=Number(angle.value), same=geometry.value==='same';
+    el('degrees').textContent=a+'°';
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.save();ctx.translate(480,380);
+    for(let j=1;j<680;j++)point(480*Math.sin(j*j*3.012),380*Math.sin(j*73),j%5*.49,'#f4e7bf73');
+    ctx.lineWidth=1.4;ctx.strokeStyle='#8da6b961';
+    for(let r=70;r<=365;r+=72){
+      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+    }
+    for(const amber of [false,true]){
+      const color=amber?'#ffbd6c':'#bafff8';
+      ctx.save();
+      if(amber)ctx.rotate(Math.PI*a/180);
+      const last=amber&&!same?[35,103]:[-117,225];
+      const pts=reveal?[...stars,last]:stars;
+      ctx.beginPath();ctx.lineWidth=amber?3:5;
+      ctx.strokeStyle=color+'aa';
+      if(amber)ctx.setLineDash([9,10]);
+      pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();ctx.stroke();
+      pts.forEach(([x,y],i)=>{
+        ctx.shadowColor=color;ctx.shadowBlur=23;
+        if(i===6){
+          ctx.setLineDash([]);ctx.lineWidth=3;ctx.strokeStyle=color;
+          const r=amber?23:35;
+          ctx.strokeRect(x-r,y-r,r*2,r*2);
+        }
+        point(x,y,amber?9:15,color);ctx.shadowBlur=0;
+      });
+      ctx.restore();
+    }
+    ctx.restore();
+    seventh.setAttribute('aria-pressed',reveal);
+    seventh.textContent=reveal?'Hide the seventh':'Reveal the seventh';
+    el('fitnote').textContent=a!==0?'The six landmarks are still apart. Adjust the rotation or use “Align the six.”':
+      !reveal?'All six agree. What do you expect to happen beyond them?':
+      same?'The seventh point lands on its counterpart. Now try a different geometry.':
+      'The six still agree. The seventh misses. The fit alone could never tell these two worlds apart.';
+  }
+  angle.oninput=draw;
+  el('align').onclick=()=>{angle.value=0;draw()};
+  seventh.onclick=()=>{reveal=!reveal;draw()};
+  geometry.onchange=()=>{reveal=true;draw()};
+  draw();
+}
+
+function transfers() {
+  const data=JSON.parse(el('counts').textContent);
+  function update(){
+    const group=el('group').value, fit=el('method').value, kind=el('swap').value;
+    const chance=data.chance[kind][group], result=data.grades[kind][group][fit];
+    const random=chance.pooled[{more:'random_more',held_out:'random_held',ikey:'random_ikey'}[fit]];
+    let graded=0, atMatch=0;
+    el('chart').innerHTML=Object.entries(data.pairs).map(([pair,values])=>{
+      const g=values[kind][group], hits=g[fit], own=g.self_swap;
+      const ratio=own ? 100*hits/own : 0;
+      if(g.readable){graded++;if(ratio>=50)atMatch++}
+      return '<div class="pairline'+(g.readable?'':' faint')+'"><span>'+pair+'</span>'+
+        '<div class="track" aria-hidden="true"><i style="width:'+Math.min(100,ratio)+'%"></i></div>'+
+        '<strong>'+(g.readable?ratio.toFixed(1)+'%':'Too few')+'</strong>'+
+        '<span>'+hits+' / '+own+' <small>in '+g.n+' trials</small></span></div>';
+    }).join('');
+    const labels={'carries at match':'Meets the 50% rule','carries at near':'Meets the 40% rule','split':'Split result',
+      'does not carry':'Below the transfer threshold','not read':'Too few readable pairs','chance limited':'Chance control too high'};
+    el('grade').textContent=labels[result] || result;
+    el('why').textContent=graded+' of 5 pairs readable. '+atMatch+' reached the 50% line. Random rotation scored '+random.toFixed(2)+'%'+
+       (chance.ok[fit]?' against a 5% ceiling.':' and exceeded the 5% ceiling.')+
+       (graded<4 || !chance.ok[fit]?' No grade.':'')+
+       ' Counts show transfer hits / self-swap hits.';
+  }
+  for(const id of ['group','method','swap'])el(id).onchange=update;
+  update();
+}
+if(el('print-essay')){
+  el('print-essay').hidden=false;
+  el('print-essay').onclick=()=>window.print();
+}
+if(el('shelf'))library();
+if(el('piece'))wheel();
+if(el('skyfield')){constellation();transfers()}
