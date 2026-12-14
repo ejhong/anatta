@@ -76,6 +76,7 @@ def read(rows, n=N):
 
 def run(dest):
     import torch
+
     from anatta.models import load
 
     os.environ["HF_HUB_OFFLINE"] = "1"

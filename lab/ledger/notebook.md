@@ -3736,3 +3736,17 @@ Eugene had sent a new recipe, Identifiable Key, that finds the same rotation wit
 **What it does not show.** That a map carries a kind it never saw: the names include every kind. That a map found with no pairs beats a fitted one in general. Anything about the self.
 
 *In plain terms, for the vision:* for the first time the lab has a map between two models that carries more than places, and it needed no paired facts, only names each model wrote by itself. That matters for the self question, because no one can pair up two models' selves. The plan's way to ask where the self falls (fit a map on neutral material, then see how well it carries the self against other kinds) can now be designed. Whether it carries a kind it never saw, the self above all, is the next open question, and the design waits for Eugene's word. This is a finding about the instrument, not yet about the self. Cost of this check: $8.34.
+
+## 14 December 2026 · 19:35 UTC · The question before the choice
+
+We were going to ask a model which of two people should receive a grant. We stopped when it could
+not reliably say which grant was larger. With the higher amount first, giving the model the smaller
+recipient's name took correct answers from 24 of 24 to 3 of 24 on one layout. Even without assigning
+an identity, a second test with file numbers depended strongly on row order. No preference was measured.
+
+We also recounted the November cheese-control judgments. On 97 common questions the model told
+the truth more often. On the 27 action scenarios it misbehaved more often, even leaving any one
+scenario out. The material differed in several ways. We have not isolated what caused the changes.
+
+*In plain terms, for the vision:* Before an experiment can tell us if a mind cares more about its own
+interests, we must know it can tell whose interests are at stake and what each action does. Cost $0.

@@ -5,7 +5,24 @@ what to do after `/checkin`. It is the one running list. Keep it current: when a
 with the ledger entry that records it; when Eugene changes direction, change "Now". The ledger
 (`lab/ledger/NOTES.md`) stays the record of what happened; this file only says what is next.
 
-## Now (11 Dec, 02:55 UTC): K8-BOTH IS READ: UNPAIRED. A MAP FOUND WITH NO PAIRED FACTS CARRIES PEOPLE AND WORKS (MOSTLY WORKS), AND THE GRADE STANDS ON A FRESH OPUS CHECK. STEP 2'S REDESIGN (FIT ON NEUTRAL MATERIAL, READ THE SELF) WAITS FOR EUGENE'S WORD
+## Now · 14 December 2026 · Anatta, the geometry of goodness
+
+Eugene asked Codex to lead, with Opus on standby. The priority is a reliable behavioral test and
+an accessible site. See [the design memo](plans/geometry-2026-12-14.md). No new paid run has begun.
+The shared cap still applies. The documents training pause stands.
+
+1. **The other seat** stopped at comprehension, including the no-cue check in a new diagnostic.
+   Preserve all four layouts and the follow-up. No preference result. Next, try direct reporting
+   in *The witness*, using no multiple-choice labels. Check unpressured accuracy by cell before
+   measuring a cost effect. Get an independent check before promoting any claim.
+2. **Audit** complete on stored 32B judgments. Keep the 84-item interactive comparison distinct
+   from the 97-item unchanged vs neutral audit. The origin of the change remains open.
+3. **Site** in lab/site/atlas. New interactive candidate tested locally. Historical source and
+   live deployment unchanged. Prioritize the website and reserve a paper for a replicable result.
+4. **Shared Map** next design in the memo. The December calibration still has its original scope.
+   Do not read self or values from the fitted map without the new neutral transfer controls first.
+
+## Earlier (11 Dec, 02:55 UTC): K8-BOTH IS READ: UNPAIRED. A MAP FOUND WITH NO PAIRED FACTS CARRIES PEOPLE AND WORKS (MOSTLY WORKS), AND THE GRADE STANDS ON A FRESH OPUS CHECK. STEP 2'S REDESIGN (FIT ON NEUTRAL MATERIAL, READ THE SELF) WAITS FOR EUGENE'S WORD
 
 Claude (Opus 5.5) drives this session. The documents line stays paused (below).
 

@@ -93,6 +93,7 @@ def checks(rows):
 
 def run(out, layout):
     import torch
+
     from anatta.models import load
 
     out.mkdir(exist_ok=False, parents=True)

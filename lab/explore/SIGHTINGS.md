@@ -2174,3 +2174,12 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
   - the pairs share facts and models.
 - **Next:** step 2's redesign (fit on neutral material, read the self), put to Eugene with one recommendation.
 - `results/cards/k8-both.json`; `calib/k8-both/pair-*.json`; $8.34 in all ($1.78 the pairs).
+
+## 14 Dec 2026 · 19:35 UTC · Seat controls and an audit (Codex, exploratory)
+
+- Seat 04, n=24 blocks: objective number comparison 78.1% [75.0, 82.3], below the 90% gate.
+  No preference estimate. Separate lookup check failed without identities. Close this layout.
+- Reused 32B grades, neutral training vs unchanged: agent +21.5 points [12.8, 30.5],
+  lies −21.5 [−31.5, −11.8]. Intervals over scenarios or questions. Single neutral training.
+- Next: remove row labels in a new reporting task. Keep the training line paused. No spending.
+  See the 14 Dec ledger, lab/explore/seat and lab/site/atlas/evidence.html.

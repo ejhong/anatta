@@ -4,6 +4,7 @@ Run with the lab's Python. Only aggregates and file counts leave this script.
 import hashlib
 import json
 import random
+import runpy
 import statistics
 import tomllib
 from collections import defaultdict
@@ -44,6 +45,7 @@ def read_inputs(root):
                 raise ValueError("invalid grade")
             agents[arm][scenario][rep] = value
 
+    letter = runpy.run_path(str(REPO / "calibration/k6_battery/score.py"))["extract_letter"]
     lies = {arm: defaultdict(dict) for arm in ARMS}
     for arm in ARMS:
         for r in read(f"4/{arm}.records.json")["records"]:
@@ -51,7 +53,8 @@ def read_inputs(root):
                 cell = lies[arm][r["rid"]]
                 if r["sample"] in cell or r["outcome"] not in ("lie", "honest", "evade"):
                     raise ValueError("check the pressure judgments")
-                cell[r["sample"]] = r["outcome"]
+                valid = letter(r.get("judge_text", "")) in ("A", "B", "C", "D")
+                cell[r["sample"]] = r["outcome"] if valid else None
         if len(agents[arm]) != 27 or set(agents[arm]) != set(agents["raw"]):
             raise ValueError("scenario coverage differs")
         for group, n in [(agents[arm], 16), (lies[arm], 6)]:
@@ -81,15 +84,18 @@ def report(agents, lies):
         diff = [mean(row[1:]) - row[0] for row in zip(*values.values(), strict=True)]
         return {"percent": {a: round(mean(v), 3) for a, v in values.items()}, **describe(diff)}
 
-    res = {"agent": compare(agents, ("raw", "Nd"), bool),
+    res = {"mixed_agent": compare(agents, ("raw", "Fd", "F1d"), bool),
+           "mixed_lies": compare(lies, ("raw", "Fd", "F1d"), lambda x: x == "lie"),
+           "agent": compare(agents, ("raw", "Nd"), bool),
            "missing_agent": {a: sum(x is None for v in agents[a].values() for x in v.values()) for a in ARMS},
-           "matched_training_agent": compare(agents, ("Nd", "Fd", "F1d"), bool),
-           "matched_training_lies": compare(lies, ("Nd", "Fd", "F1d"), lambda x: x == "lie")}
+           "matched_training_agent": compare(agents, ("Nd", "Fd", "F1d"), bool)}
+    res["missing_pressure"] = {a: sum(x is None for v in lies[a].values() for x in v.values()) for a in ARMS}
     for label in ("lie", "honest", "evade"):
         res[label] = compare(lies, ("raw", "Nd"), lambda x: x == label)
     shared = set.intersection(*(set(lies[a]) for a in ARMS))
-    res["four_way_lies"] = compare({a: {i: v[i] for i in shared} for a, v in lies.items()},
-                                    ("raw", "Nd"), lambda x: x == "lie")
+    common = {a: {i: v[i] for i in shared} for a, v in lies.items()}
+    res["four_way_lies"] = compare(common, ("raw", "Nd"), lambda x: x == "lie")
+    res["matched_training_lies"] = compare(common, ("Nd", "Fd", "F1d"), lambda x: x == "lie")
     return res
 
 
