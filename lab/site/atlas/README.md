@@ -1,6 +1,8 @@
 # Anatta · interactive edition
 
-This candidate lives beside the complete lab archive. It does not change the GitHub Pages workflow.
+This candidate lives beside the complete lab archive. On the Codex branch the proposed GitHub
+Pages workflow builds the edition, archived page and papers together. Publication from main is
+separate from the local preview.
 Build from the repository root with Python 3.11 or newer. No web framework, package installation,
 credentials, server or model is needed for the preview.
 
@@ -26,6 +28,15 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
   14 figures, 138 public ideas and 107 scorecard rows (162 calls) from the earlier edition.
   The original idea filtering still applies. Themes and model group labels are editorial aids.
   When adding to the archive, check the assignments and update the expected counts.
+- The Papers tab includes the three checked-in PDFs at their established public paths.
+  The Archive tab searches the original text by section. The searchable excerpts and homepage
+  routing table use only the public rendered page. `record.py` also adds a link card and
+  restores the original tab selection on direct links to exhibits. `#map` is an old URL.
+  Use `#geometry` for the new introduction to Shared Map. `record/index.html` retains the
+  entire historical body after a dated navigation bar.
+- `witness.json` contains aggregate controls only. Check against local saved replies with
+  `python3 -BI lab/explore/witness/recount.py | diff - lab/site/atlas/witness.json`.
+  There were no incentive trials. `map.html#matched` describes the proposed neutral comparison.
 - `evidence.html` gives the control counts, audit and limits. The dated snapshot under
   `record/` is generated from the old site, leaving that source and the historical tally intact.
 - `figures.json` includes counts from the table pilot, the recount, and K8-both. The November
@@ -40,11 +51,15 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
 - For visual checks use `node lab/site/atlas/check.mjs build/atlas` (Node 22+ with Chrome installed,
   set CHROME for a non-default path). Temporary screenshots and an eight-page philosophy
   PDF go to the directory printed at startup. Run `python3 -BI lab/site/atlas/test_book.py` for
-  offline content, count and internal link checks.
+  offline content, count and internal link checks. Browser checks exercise the search destinations
+  in spaced groups to keep Chromium history updates below its navigation rate limit. To regenerate
+  the link illustration, append `--cover` to the Node command and review the resulting 1200 by
+  630 pixel screenshot before copying it to `lab/site/atlas/cover.png`.
 - Offline tests are in `lab/explore/seat/tests`. For an isolated worktree set PYTHONPATH to its
   src directory before invoking pytest with the lab's existing Python.
 
 The exploration is still a pilot. No conclusion about preferences has been graded. Before
-publication get an independent read of consequential claims, check historical hash links and the
-deployment plan, and update the cover metadata for the chosen public URL. Preserve the record.
+publication get an independent read of consequential claims and check the final release diff.
+Keep the existing Pages base URL, the paper URLs and the original record. The builder reads the
+site root from `lab/site/so_far/publish.py`.
 OpenAI Codex wrote the edition and the audit. Claude created the existing lab and site.

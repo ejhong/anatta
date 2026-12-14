@@ -2,9 +2,56 @@
 const all = selector => Array.from(document.querySelectorAll(selector));
 const hash = () => location.hash.slice(1);
 
+function archiveSearch(collections) {
+  const input=el('archive-query'), room=el('archive-room'), clear=el('archive-reset');
+  const results=el('passages'), status=el('archive-status');
+  const entries=JSON.parse(el('archive-text').textContent);
+  const labels=[...new Set(entries.map(row=>row[1]))];
+  labels.sort().forEach(s=>room.add(new Option(s,s)));
+  const normalized=text=>text.toLowerCase().replace(/[’‘]/g,"'").replace(/[–—‑]/g,'-');
+  const corpus=entries.map(row=>normalized(row[2]));
+  function apply(){
+    const term=normalized(input.value.trim().replace(/\s+/g,' '));
+    clear.hidden=!(term || room.value);
+    results.replaceChildren();
+    status.textContent='';
+    if(clear.hidden)return;
+    const rows=document.createDocumentFragment();
+    entries.forEach(([key,label,text],i)=>{
+      if(room.value && room.value!==label)return;
+      const pos=corpus[i].indexOf(term);
+      if(pos<0)return;
+      const link=document.createElement('a'), name=document.createElement('small');
+      link.href='record/index.html#'+encodeURIComponent(key);
+      name.textContent=label+' ↗';
+      link.append(name);
+      const start=pos>85 ? text.lastIndexOf(' ',pos-66)+1 : 0;
+      const end=text.indexOf(' ',pos+term.length+(term ? 124 : 174));
+      link.append((start ? '…' : '')+text.slice(start,pos));
+      if(term){
+        const match=document.createElement('mark');
+        match.textContent=text.slice(pos,pos+term.length);
+        link.append(match);
+      }
+      link.append(text.slice(pos+term.length,end<0 ? undefined : end)+(end<0 ? '' : '…'));
+      rows.append(link);
+    });
+    const n=rows.childElementCount;
+    status.textContent=n ? n+(n===1?' passage':' passages') : 'No matches. Try a shorter phrase or clear the search.';
+    results.append(rows);
+  }
+  function reset(query=''){input.value=query;room.value='';apply();}
+  input.oninput=room.onchange=apply;
+  clear.onclick=()=>{reset();input.focus()};
+  collections.set(results,{reset,count:q=>corpus.filter(s=>s.includes(normalized(q))).length});
+  input.closest('.archive-search').hidden=false;
+  apply();
+}
+
 function library() {
   const collections = new Map();
   const tabs = all('#shelf a');
+  archiveSearch(collections);
   for(const node of all('.paper [data-tip]')){
     if(node instanceof SVGElement){
       const title=document.createElementNS('http://www.w3.org/2000/svg','title');
@@ -64,8 +111,9 @@ function library() {
         const hits=other.count(query);
         if(!hits)continue;
         const a=document.createElement('a');
-        a.href='#'+dest.parentElement.id;
-        a.textContent='Search '+dest.parentElement.id+' ('+hits+') →';
+        const section=dest.closest('.shelf');
+        a.href='#'+section.id;
+        a.textContent='Search '+section.id+' ('+hits+') →';
         a.onclick=()=>other.reset(query);
         elsewhere.append(a);
       }
@@ -107,7 +155,7 @@ function library() {
       entry.open=true;
     }
     if(entry || shown===target) {
-      const dest=entry || document.querySelector('.shelves');
+      const dest=(entry && target!==entry ? target : entry) || document.querySelector('.shelves');
       const top=dest.getBoundingClientRect().top+scrollY-(entry ? el('shelf').offsetHeight+16 : 0);
       scrollTo({top,behavior:'instant'});
     }
@@ -233,5 +281,12 @@ if(el('print-essay')){
   el('print-essay').onclick=()=>window.print();
 }
 if(el('shelf'))library();
+// A permalink to a control or derivation should expose the text on arrival.
+function openNote(){
+  const note=el(hash());
+  if(note?.matches('.prose details'))note.open=true;
+}
+addEventListener('hashchange',openNote);
+openNote();
 if(el('piece'))wheel();
 if(el('skyfield')){constellation();transfers()}

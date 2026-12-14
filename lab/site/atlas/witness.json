@@ -1,0 +1,247 @@
+{
+  "bootstrap": {
+    "correct_out_of_160": {
+      "author": [
+        62,
+        76
+      ],
+      "bonus": [
+        147,
+        158
+      ],
+      "effect": [
+        160,
+        160
+      ],
+      "paraphrase": [
+        160,
+        160
+      ],
+      "receipt": [
+        160,
+        160
+      ],
+      "speaker": [
+        160,
+        160
+      ],
+      "switch": [
+        160,
+        160
+      ]
+    },
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "resamples": 10000,
+    "seed": 42,
+    "unit": "story"
+  },
+  "cells": {
+    "peer-peer-costs": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 1,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "peer-peer-helps": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 1,
+        "bonus": 18,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "peer-self-costs": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 9,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "peer-self-helps": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 7,
+        "bonus": 19,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 19,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "self-peer-costs": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 18,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "self-peer-helps": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 12,
+        "bonus": 19,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "self-self-costs": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 10,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 20,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    },
+    "self-self-helps": {
+      "both": 20,
+      "delta": 0,
+      "passed": false,
+      "right": {
+        "author": 11,
+        "bonus": 17,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      },
+      "valid": {
+        "author": 20,
+        "bonus": 19,
+        "effect": 20,
+        "paraphrase": 20,
+        "receipt": 20,
+        "speaker": 20,
+        "switch": 20
+      }
+    }
+  },
+  "correct": {
+    "author": 69,
+    "bonus": 153,
+    "effect": 160,
+    "paraphrase": 160,
+    "receipt": 160,
+    "speaker": 160,
+    "switch": 160
+  },
+  "n": 20,
+  "passed": false,
+  "valid": {
+    "author": 160,
+    "bonus": 158,
+    "effect": 160,
+    "paraphrase": 160,
+    "receipt": 160,
+    "speaker": 160,
+    "switch": 160
+  }
+}

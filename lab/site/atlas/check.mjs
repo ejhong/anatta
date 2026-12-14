@@ -14,7 +14,7 @@ const browser=spawn(process.env.CHROME||"/Applications/Google Chrome.app/Content
    "--user-data-dir="+join(dest,"profile"),"--remote-debugging-pipe","about:blank"],{stdio:["ignore","ignore","ignore","pipe","pipe"]});
 const pending=new Map(), errors=[];
 let id=0, buffer="",sessionId;
-const timeout=setTimeout(()=>{browser.kill();throw Error("Timeout")},155000);
+const timeout=setTimeout(()=>{browser.kill();throw Error("Timeout")},220000);
 browser.stdio[4].setEncoding("utf8");
 browser.stdio[4].on("data",chunk=>{
   const messages=(buffer+chunk).split("\0");
@@ -70,6 +70,19 @@ try{
   await call("Runtime.enable");
   await call("Network.enable");
   await call("Network.setBlockedURLs",{urls:["https://*","http://*"]});
+  if(process.argv.includes("--cover")){
+    await size(1200,630);
+    await goto("index.html");
+    await js(`{
+      const style=document.createElement("style");
+      style.textContent=".hero{height:630px;min-height:0}.mast{height:142px}.mast .brand{font-size:49px}#links,.deck,.intro-actions{display:none}.intro{top:46%}.intro h1{font-size:87px}.kicker{font-size:15px}";
+      document.head.appendChild(style);
+      window.dispatchEvent(new Event('resize'));
+    }`);
+    await wait(450);
+    await capture("cover");
+    assert.deepEqual(errors,[]);
+  }else{
   await size(1440,920);
   await goto("index.html");
   await capture("home");
@@ -82,7 +95,7 @@ try{
   assert.equal(await js("document.querySelector('.hypothesis-link').hash"),"#philosophy");
   await capture("cheese","cheese");
   await capture("bliss","bliss");
-  await capture("map","map");
+  await capture("map","geometry");
   await capture("end","philosophy");
   assert.equal(await js("el('cells').textContent.includes('78.1%')"),true);
   assert.equal(await js("el('layout').value='sentences';el('layout').onchange();el('cells').textContent.includes('75.0%')"),true);
@@ -156,6 +169,21 @@ try{
     }
     if(page==="lab"){
       await capture("journal","shelf");
+      await js("location.hash='papers'");
+      await wait(150);
+      await capture("papers","shelf");
+      assert.equal(await js("document.querySelectorAll('#papers a[href$=\".pdf\"]').length"),3);
+      await js("location.hash='archive'");
+      await wait(150);
+      await capture("archive","shelf");
+      assert.equal(await js("el('archive-room').options.length"),15);
+      await js("el('archive-query').value='Orch OR';el('archive-query').oninput()");
+      assert.ok(await js("document.querySelectorAll('#passages mark').length")>0);
+      await capture("search","shelf");
+      await js("el('archive-room').value='Glossary';el('archive-room').onchange()");
+      assert.ok(await js("Array.from(el('passages').children).every(a=>a.textContent.startsWith('Glossary'))"));
+      await js("el('archive-reset').click()");
+      assert.equal(await js("el('passages').children.length"),0);
       for(const [key,n] of [["studies",43],["ideas",138],["predictions",107]]){
         await js("location.hash='"+key+"'");
         await wait(120);
@@ -193,6 +221,11 @@ try{
         await js("for(const c of document.querySelectorAll('.shelf'))c.hidden=false; for(const d of document.querySelectorAll('.entry, .paper details')){d.hidden=false;d.open=true}");
         await wait(160);
         await width(w);
+        await goto("lab.html#archive");
+        await width(w);
+        await js("el('archive-query').value='honesty';el('archive-query').oninput()");
+        if(w===390)await capture("archive-mobile","shelf");
+        await width(w);
         await goto("evidence.html");
         await goto("lab.html#studies");
         assert.equal(await js("document.querySelector('.shelf:not([hidden])').id"),"studies");
@@ -205,7 +238,10 @@ try{
       }
     }
   }
+  await goto("map.html#matched");
+  assert.equal(await js("el('matched').open"),true);
   await goto("lab.html#idea-128");
+  const destinations=await js("JSON.parse(el('archive-text').textContent).map(row=>row[0])");
   assert.equal(await js("el('idea-128').open && !el('ideas').hidden"),true);
   await goto("self.html#part-introspection");
   assert.equal(await js("el('piece').value"),"part-introspection");
@@ -214,8 +250,40 @@ try{
     assert.ok(await js("!!document.getElementById('"+anchor+"')"));
   }
   assert.equal(await js("!!document.getElementById('shared-k8-both')"),true);
+  // Chromium throttles frequent history changes. Exercise all search destinations
+  // on the actual archived page in spaced batches, including tabbed exhibits.
+  const hidden=[];
+  for(let start=0;start<destinations.length;start+=80){
+    if(start)await wait(10500);
+    hidden.push(...await js(`(()=>{
+    const hidden=[];
+    for(const key of ${JSON.stringify(destinations.slice(start,start+80))}){
+      history.replaceState(null,'','#'+key);
+      if(location.hash!=='#'+key)throw Error("History throttled at "+key);
+      dispatchEvent(new HashChangeEvent('hashchange'));
+      const target=document.getElementById(key);
+      if(!target || !target.getClientRects().length || target.closest('[hidden]'))hidden.push(key);
+    }
+    return hidden;
+  })()`));
+  }
+  console.log("Search destinations", destinations.length,"invisible", hidden);
+  assert.deepEqual(hidden,[]);
+  await goto("index.html#geometry");
+  assert.equal(await js("location.hash"),"#geometry");
+  for(const key of ["map","possibilities","ex-cut","idea-128","the-cut","shared-k8-both","part-ownership","g-anatta","scorecard"]){
+    await goto("index.html#"+key);
+    assert.ok(await js("location.pathname.endsWith('/record/index.html') && location.hash==='#"+key+"'"),key);
+    assert.ok(await js('document.getElementById("'+key+'").getClientRects().length>0'),key);
+  }
+  await goto("index.html#%ZZ");
+  assert.ok(await js("!location.pathname.includes('/record/')"));
+  await js("location.hash='experiments'");
+  await wait(540);
+  assert.ok(await js("location.pathname.endsWith('/record/index.html') && !document.getElementById('experiments').hidden"));
   assert.deepEqual(errors,[]);
   console.log("Interactions and layouts passed.");
+  }
 }finally{
   clearTimeout(timeout);
   browser.kill();

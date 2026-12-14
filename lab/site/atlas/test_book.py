@@ -1,5 +1,7 @@
 """Offline integrity checks for the public reading edition. No model or credentials required."""
 import json
+import posixpath
+import re
 import runpy
 import unittest
 from collections import Counter
@@ -41,17 +43,87 @@ class Edition(unittest.TestCase):
 
     def test_navigation(self):
         for name, page in self.pages.items():
-            if name.startswith("record/"):
-                continue
             self.assertEqual(len(page.ids), len(set(page.ids)), name)
             for href in page.links:
                 url = urlsplit(href)
                 if url.scheme or url.netloc:
                     continue
-                path = url.path or name
+                path = posixpath.normpath(posixpath.join(posixpath.dirname(name), url.path)) if url.path else name
                 self.assertTrue((self.out / path).is_file(), (name, href))
                 if url.fragment:
                     self.assertIn(unquote(url.fragment), self.pages[path].ids, (name, href))
+
+    def test_archive_preservation(self):
+        old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
+        source = old["PAGE"].read_text(encoding="utf-8")
+        _, body = old["split"](source)
+        archive = self.pages["record/index.html"]
+        self.assertTrue(archive.text.endswith(body.rstrip("\n") + "\n</body>\n</html>\n"))
+        home = self.pages["index.html"]
+        routes = json.loads(re.search(r'id="bookmarks" type="application/json">(.*?)</script>', home.text)[1])
+        self.assertEqual(routes, archive.ids)
+        self.assertEqual(len(routes), 442)
+        self.assertFalse(set(routes).intersection(home.ids))
+        self.assertIn("map", routes)
+        self.assertIn("geometry", home.ids)
+        lab = self.pages["lab.html"]
+        parts = json.loads(re.search(r'id="archive-text" type="application/json">(.*?)</script>', lab.text)[1])
+        self.assertEqual(len(set(x[1] for x in parts)), 14)
+        self.assertTrue(all(key in routes and text for key, label, text in parts))
+        self.assertTrue(any(label == "Philosophy" and "Orch OR" in text for _, label, text in parts))
+        self.assertTrue(any(key == "g-anatta" for key, _, _ in parts))
+        self.assertEqual(sum(k.startswith("idea-") for k, _, _ in parts), 138)
+
+    def test_native_text_preservation(self):
+        lib = runpy.run_path(str(HERE / "library.py"))
+        old = lib["OLD"]
+        clean = lib["clean"]
+        html = self.pages["lab.html"].text
+        entries = {row.split('id="', 1)[1].split('"', 1)[0]: clean(row) for row in
+                   html.split('<details class="entry"')[1:]}
+        for _, key, _, _, _, body in lib["studies"]():
+            body = re.sub(r'<div class="rail">.*?</div>', "", body, count=1, flags=re.S)
+            self.assertTrue(clean(body) in entries[key], key)
+        for item in old["load_ideas"]():
+            key = f"idea-{item.n}"
+            for field in (item.test, item.status, item.summary):
+                if field:
+                    self.assertTrue(clean(old["md_plain_face"](field)) in entries[key], key)
+            self.assertTrue(clean(old["render_discussion"](item)) in entries[key], key)
+        scorecard = lib["content"]("scorecard.html").split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+        for i, row in enumerate(old["SC_ROW_RE"].findall(scorecard), 1):
+            for cell in row:
+                self.assertTrue(clean(cell) in entries[f"prediction-{i}"], i)
+
+    def test_distribution(self):
+        old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
+        papers = runpy.run_path(str(HERE / "build.py"))["PAPERS"]
+        self.assertEqual(len(papers), 3)
+        for name, src in papers.items():
+            original = (HERE.parents[2] / "paper" / src).read_bytes()
+            self.assertTrue(original.startswith(b"%PDF-"))
+            self.assertEqual(original, (self.out / "paper" / name).read_bytes())
+            self.assertIn("paper/" + name, self.pages["lab.html"].links)
+        self.assertEqual(old["png_size"](self.out / "cover.png"), (1200, 630))
+        for name, page in self.pages.items():
+            uri = old["SITE_URL"] + name.removesuffix("index.html")
+            self.assertIn(f'<link rel="canonical" href="{uri}">', page.text)
+            self.assertIn(f'property="og:url" content="{uri}"', page.text)
+            card = re.search('property="og:image" content="([^"]+)"', page.text)[1]
+            self.assertTrue((self.out / card.removeprefix(old["SITE_URL"])).exists())
+
+    def test_witness_controls(self):
+        summary = json.loads((self.out / "witness.json").read_text())
+        self.assertFalse(summary["passed"])
+        self.assertEqual(len(summary["cells"]), 8)
+        self.assertEqual(sum(summary["valid"].values()), 1118)
+        self.assertEqual(summary["correct"]["author"], 69)
+        self.assertEqual(summary["correct"]["bonus"], 153)
+        for key, total in summary["correct"].items():
+            counts = [cell["right"][key] for cell in summary["cells"].values()]
+            self.assertEqual(sum(counts), total)
+            self.assertIn(f"<td>{total}/160</td><td>{min(counts)}/20</td>", self.pages["evidence.html"].text)
+        self.assertEqual(summary["bootstrap"]["correct_out_of_160"]["author"], [62, 76])
 
     def test_collections(self):
         lab = self.pages["lab.html"]

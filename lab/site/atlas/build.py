@@ -2,10 +2,18 @@
 import json
 import re
 import runpy
+import shutil
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+PAPERS = {
+    "contemplative-ideas-for-ai-alignment-v5-draft.pdf": "main.pdf",
+    "is-awakening-computational-v4-draft.pdf": "versions/v4-draft-is-awakening-computational.pdf",
+    "selfless-ai-must-be-reached-v3.pdf": "versions/v3-selfless-ai-must-be-reached.pdf",
+}
 
 
 def source(name):
@@ -64,14 +72,29 @@ def build(out):
     page = (source("page.html").replace("/*STYLE*/", css).replace("<!--PETALS-->", petals)
             .replace("/*ART*/", source("landscape.js") + "\n" + source("plates.js")).replace("/*SCRIPT*/", script))
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(page, encoding="utf-8")
-    (out / "evidence.html").write_text(source("evidence.html").replace("/*STYLE*/", source("edition.css")),
-                                       encoding="utf-8")
+    old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
+    site = old["SITE_URL"]
+    record = runpy.run_path(str(HERE / "record.py"))
+    index = record["Index"](old["PAGE"].read_text(encoding="utf-8"))
+    (out / "paper").mkdir(exist_ok=True)
+    for name, src in PAPERS.items():
+        shutil.copyfile(HERE.parents[2] / "paper" / src, out / "paper" / name)
+    for name in old["FILES"]:
+        shutil.copyfile(old["ASSETS"] / name, out / name)
+    shutil.copyfile(HERE / "cover.png", out / "cover.png")
+
+    def write(name, doc):
+        url = site if name == "index.html" else site + name
+        (out / name).write_text(record["metadata"](doc, url, site), encoding="utf-8")
+
+    write("index.html", record["index_page"](index, page))
+    write("evidence.html", source("evidence.html").replace("/*STYLE*/", source("edition.css")))
     (out / "figures.json").write_text(source("figures.json"), encoding="utf-8")
+    shutil.copyfile(HERE / "witness.json", out / "witness.json")
     lib = runpy.run_path(str(HERE / "library.py"))
     counts = json.dumps(lib["map_counts"](), indent=2, ensure_ascii=False).replace("<", r"\u003c")
     (out / "map-counts.json").write_text(counts + "\n", encoding="utf-8")
-    bodies = {"lab": lib["library"](), "philosophy": source("philosophy.html"),
+    bodies = {"lab": record["library_page"](index, lib["library"]()), "philosophy": source("philosophy.html"),
               "self": lib["anatomy"](),
               "map": source("map.html") + f'<script type="application/json" id="counts">{counts}</script>'}
     menu = source("studies.js").split("function switcher", 1)[0].split("\n", 1)[1]
@@ -80,16 +103,18 @@ def build(out):
         template = page
         if name == "lab":
             template = page.replace("</style>", lib["figure_css"]() + "</style>", 1)
-        (out / f"{name}.html").write_text(chapter(template, name, body, scripts), encoding="utf-8")
-    old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
+        write(f"{name}.html", chapter(template, name, body, scripts))
     old["publish"](out / "record")
-    # Keep the historical site intact in source. Date the preview copy and give it a way home.
+    # Change only the archive wrapper, leaving the recorded body intact.
     archive = out / "record/index.html"
     link = ('<div style="background:#0b292b;color:#fff3d7;padding:12px;text-align:center;'
             'font:15px/1.5 system-ui"><a style="color:inherit" href="../index.html">← Anatta</a>'
-            ' &nbsp; · &nbsp; Lab archive through 13 Dec 2026. The 32B study is paused.</div>')
-    archive.write_text(archive.read_text(encoding="utf-8").replace("<body>", "<body>" + link, 1),
-                       encoding="utf-8")
+            ' &nbsp; · &nbsp; Archive through 13 Dec 2026. The 32B study is paused. &nbsp; · &nbsp; '
+            '<a style="color:inherit" href="../lab.html#archive">Search the archive</a></div>')
+    head, body = archive.read_text(encoding="utf-8").split("<body>", 1)
+    head = head.replace(site, site + "record/")
+    head = head.replace("</head>", record["EXHIBITS"] + "\n</head>", 1)
+    archive.write_text(head + "<body>" + link + body, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -34,6 +34,12 @@
  <p>These fits differ in the number and composition of examples. With a broader intervention across several layers, both the unpaired and category-inclusive paired maps met the lab’s 40% criterion. The data leave open how much of the single-layer difference is attributable to the fitting method.</p>
  <h3>Why pooling matters</h3>
  <p>About 70% of the pooled test concerns works. For people alone, only two pairs have enough successful self-swaps at one layer. Using multiple layers raises all five above that minimum, but also raises the random control above the allowed ceiling. Neither comparison supports a grade for people alone.</p>
+ <details id="matched"><summary>Proposed control · Hold coverage constant</summary>
+  <p>Suppose we want to transfer a fact about a person neither map has seen. We could fit both maps using other people’s names. We could also replace every person in the fit with a name from another category, matching the number of examples, their context and the number of tokens in both models. How much does each map lose on exactly the same test?</p>
+  <p>In both conditions, compare three fits. First give the algorithm the corresponding examples. Then hide the correspondence and shuffle the order independently. Finally, give the two models entirely different names sampled in the same proportions. The last comparison measures whether the unpaired fit still depends on encountering the same identities.</p>
+  <p>Measure factual recall and a separate decision that depends on the fact. A model might retrieve the right destination and still send a parcel elsewhere. Until both tasks pass their own controls, neither can support a conclusion about shared motivation.</p>
+  <p class="caption">Design stage · The matching code has synthetic tests. No new map has been fitted.</p>
+ </details>
 </div>
 <section class="prose" id="sky">
  <p class="eyeline">II &nbsp; / &nbsp; Generalization</p>

@@ -48,7 +48,7 @@ h1 em{letter-spacing:-.055em}
 .chapters i{font:13px/1 var(--sans);letter-spacing:.05em;color:#f3af77}
 .chapters a:hover{color:#ffbf90}
 .study{padding-block:clamp(70px,7.2vw,128px)}
-#map{border-top:1px solid var(--line)}
+#geometry{border-top:1px solid var(--line)}
 .folio{border-bottom:1px solid var(--line);padding-bottom:16px;gap:14px;font-size:11px}
 .folio span{font:italic 27px/1 var(--serif);color:var(--rust);letter-spacing:-.025em}
 .folio b{margin-left:auto;font-size:11px;letter-spacing:.12em;font-weight:400;color:var(--sub)}
