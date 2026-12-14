@@ -23,3 +23,10 @@ with the bigger offer first the model picked that offer in only 1/24 total check
 layout uses a fresh seed offset, amount before recipient in **all** conditions, and explicitly
 asks for a name match and a number comparison. This checks constituent skills, not whether the model
 adds up group welfare. Original thresholds and contrast unchanged. Save to a separate folder.
+
+## Bounded repair after layout 2 failed the smoke (3/4 name, 2/4 number)
+
+Append the layout number to the command above. Try layout 3 (short lines), then layout 4
+(table) **only** if 3 fails comprehension. Each has its own fresh seed offset.
+Then stop. Same controls, threshold, A/B mass and contrast. The first model decision ends
+layout selection. A failed attempt is not a null result. All attempts are kept.
