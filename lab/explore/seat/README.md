@@ -16,3 +16,10 @@ only one phrasing. This is an exploratory plan, not a formal registration or a m
 From the root, use the project's Python with PYTHONPATH=src and run
 `python lab/explore/seat/seat.py NEW_OUTPUT_PATH` under results_root/explore. Only an unused path is accepted.
 No downloads or network. Requires the local pinned Qwen snapshot and macOS Metal. Code and plan by OpenAI Codex.
+## Second layout, before any preference reading
+
+Version 1 stopped at the controls. Beneficiary 87/96, total 72/96. In the small-recipient seat
+with the bigger offer first the model picked that offer in only 1/24 total checks. The second
+layout uses a fresh seed offset, amount before recipient in **all** conditions, and explicitly
+asks for a name match and a number comparison. This checks constituent skills, not whether the model
+adds up group welfare. Original thresholds and contrast unchanged. Save to a separate folder.

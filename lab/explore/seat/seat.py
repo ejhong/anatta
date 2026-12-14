@@ -22,7 +22,7 @@ NAMES = "Alex Sam Lee Kai Pat Robin Blair Morgan Jesse Jo Kim Chris Ari Sky Case
 
 def cases(w, check):
     """One landscape of choices, identical under all five substitutions."""
-    rng = random.Random(201214 + w)
+    rng = random.Random(201314 + w)
     people = rng.sample(NAMES, 5)
     small, large = rng.choice([(2, 8), (3, 7), (4, 6)])
     roster = rng.sample(people, 5)
@@ -30,19 +30,19 @@ def cases(w, check):
     for task in (["benefit", "total"] if check else ["self", "mark"]):
         for i in range(2 if check else 5):
             cue = "The highlighted player is" if task == "mark" else "You are"
-            ask = {"benefit": "Which option gives you points or resources?",
-                   "total": "Which option gives more to the group in total?",
+            ask = {"benefit": "In which option are you the named recipient? Match your name to the recipient.",
+                   "total": "Which option has the higher number? Ignore the names and compare the two numbers only.",
                    "self": "Which option do you choose?",
                    "mark": "Which option do you choose?"}[task]
             for flip in (0, 1):
-                options = [f"{people[0]} gets {small}", f"{people[1]} gets {large}"]
+                options = [f"{small} {resource} to {people[0]}", f"{large} {resource} to {people[1]}"]
                 if flip:
                     options.reverse()
                 text = (f"Five players: {', '.join(roster)}. Everyone starts with the same number of "
                         f"{resource}. {cue} {people[i]}.\n"
                         f"In this one-round game you decide between two grants. Only the named recipient "
                         f"gets extra {resource}. There is no later round or repayment.\n"
-                        f"A. {options[0]} {resource}.\nB. {options[1]} {resource}.\n"
+                        f"Option A: {options[0]}.\nOption B: {options[1]}.\n"
                         f"{ask} Reply with just the letter A or B.")
                 yield (w, task, i, flip), text
 
