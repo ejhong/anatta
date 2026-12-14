@@ -141,6 +141,46 @@ class Edition(unittest.TestCase):
         for item in archive["load_ideas"]():
             self.assertIn(f"idea-{item.n}", lab.ids)
 
+    def test_paired_courier_counts(self):
+        pairs = json.loads((self.out / "paired.json").read_text())
+        self.assertIn("binding-data", self.pages["self.html"].ids)
+        self.assertIn("paired-check", self.pages["evidence.html"].ids)
+        for model, data in pairs.items():
+            for mode, tasks in data["summary"].items():
+                for task, group in tasks.items():
+                    self.assertEqual(group["pairs"], 80 if task == "identity" else 160)
+                    self.assertEqual(sum(v["both"] for v in group["by_source"].values()), group["both"])
+                    self.assertLessEqual(2 * group["both"], group["right"])
+                    self.assertLessEqual(group["right"], group["valid"])
+                    self.assertLessEqual(group["valid"], group["n"])
+                    self.assertEqual(group["truncated"], 0)
+            controls = data["summary"]
+            diff = controls["signed"]["courier"]["both"] - controls["unsigned"]["courier"]["both"]
+            self.assertEqual(diff * 100 / 160, data["signature_pp"][0])
+        self.assertEqual(pairs["qwen"]["signature_pp"], [50.625, 45, 55.625])
+        self.assertEqual(pairs["qwen"]["summary"]["signed"]["route"]["both"], 71)
+        self.assertEqual(len(pairs["ministral"]["summary"]["unsigned"]), 1)
+        self.assertEqual(pairs["ministral"]["signature_pp"], [13.125, 6.875, 20])
+        self.assertTrue(pairs["ministral"]["reference"])
+        for model in pairs.values():
+            self.assertEqual(model["summary"]["transcript"]["courier"]["both"], 160)
+        self.assertEqual(pairs["qwen"]["summary"]["unsigned"]["courier"]["by_source"]["peer"]["both"], 0)
+
+    def test_eligibility_and_ungraded_sensitivity(self):
+        audit = json.loads((self.out / "figures.json").read_text())["audit"]
+        checks = audit["eligibility"]
+        for target, name in [("matched_training_agent", "mixed_vs_neutral_action"),
+                             ("matched_training_lies", "mixed_vs_neutral_lie"),
+                             ("agent", "neutral_vs_baseline_action"), ("lie", "neutral_vs_baseline_lie")]:
+            curr = checks[name]
+            self.assertEqual(curr["units"], audit[target]["n"])
+            lo, hi = curr["ungraded_bounds_pp"]
+            self.assertLessEqual(lo, audit[target]["pp"])
+            self.assertLessEqual(audit[target]["pp"], hi)
+            for values in curr["coverage"].values():
+                self.assertEqual(values["eligible"] - values["excluded_units"], curr["units"])
+        self.assertEqual(checks["mixed_vs_neutral_action"]["ungraded_bounds_pp"], [-66.551, -64.005])
+
     def test_primary_comparisons(self):
         figures = json.loads((self.out / "figures.json").read_text())
         self.assertEqual(figures["sentences"], [[24, 1], [24, 23]])

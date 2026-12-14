@@ -36,7 +36,12 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
   entire historical body after a dated navigation bar.
 - `witness.json` contains aggregate controls only. Check against local saved replies with
   `python3 -BI lab/explore/witness/recount.py | diff - lab/site/atlas/witness.json`.
-  There were no incentive trials. `map.html#matched` describes the proposed neutral comparison.
+  There were no incentive trials. The static Opus review is filed under
+  `lab/ledger/checks/2026-12-14-anatta-design-opus-check.md`. It covered first-pilot
+  code, not outcomes or later pilots. `self.html#witness` covers paired checks on two model
+  families. Verify the data on the research machine with
+  `python3 -BI lab/explore/witness/paired.py | diff - lab/site/atlas/paired.json`.
+  `map.html#matched` describes the proposed neutral comparison.
 - `evidence.html` gives the control counts, audit and limits. The dated snapshot under
   `record/` is generated from the old site, leaving that source and the historical tally intact.
 - `figures.json` includes counts from the table pilot, the recount, and K8-both. The November
@@ -59,7 +64,7 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
   src directory before invoking pytest with the lab's existing Python.
 
 The exploration is still a pilot. No conclusion about preferences has been graded. Before
-publication get an independent read of consequential claims and check the final release diff.
+publication check the final release diff and independently review the new paired results.
 Keep the existing Pages base URL, the paper URLs and the original record. The builder reads the
 site root from `lab/site/so_far/publish.py`.
 OpenAI Codex wrote the edition and the audit. Claude created the existing lab and site.

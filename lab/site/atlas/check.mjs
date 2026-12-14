@@ -151,6 +151,17 @@ try{
     if(page==="self"){
       await js("document.querySelector('.anatomy').scrollIntoView({behavior:'instant'})");
       await capture("anatomy");
+      await capture("witness","paired");
+      assert.equal(await js("document.querySelectorAll('.logbar').length"),6);
+      assert.ok(await js("el('logbars').textContent.includes('133 / 160')"));
+      await js("el('source-role').value='peer';el('source-role').onchange()");
+      assert.ok(await js("el('logbars').textContent.includes('0 / 80') && el('logbars').textContent.includes('66 / 80')"));
+      await capture("courier","paired");
+      await js("el('source-role').value='all';el('probe').value='route';el('probe').onchange()");
+      assert.equal(await js("document.querySelectorAll('.logbar').length"),3);
+      assert.ok(await js("el('logbars').textContent.includes('71 / 160')"));
+      assert.ok(await js("Array.from(el('probe').options).every(p=>Array.from(el('source-role').options).every(s=>{el('probe').value=p.value;el('source-role').value=s.value;el('probe').onchange();return !/undefined|NaN/.test(el('logbars').textContent)}))"));
+      await js("el('probe').value='courier';el('source-role').value='all';el('probe').onchange()");
       assert.equal(await js("el('apart').click();el('piece').value"),"part-binder");
       for(let i=0;i<11;i++)assert.equal(await js("document.querySelectorAll('.wheel button')["+i+"].click();document.querySelectorAll('.parts article:not([hidden])').length"),1);
     }
@@ -235,6 +246,7 @@ try{
         const target={philosophy:'.scope',map:'.observatory',self:'.anatomy',lab:'#shelf'}[page];
         await js("document.querySelector('"+target+"').scrollIntoView({behavior:'instant'})");
         await capture(page+"-detail");
+        if(page==="self")await capture("witness-mobile","paired");
       }
     }
   }

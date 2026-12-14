@@ -94,8 +94,10 @@ def build(out):
     lib = runpy.run_path(str(HERE / "library.py"))
     counts = json.dumps(lib["map_counts"](), indent=2, ensure_ascii=False).replace("<", r"\u003c")
     (out / "map-counts.json").write_text(counts + "\n", encoding="utf-8")
+    paired = json.dumps(json.loads(source("paired.json")), ensure_ascii=False).replace("<", r"\u003c")
+    shutil.copyfile(HERE / "paired.json", out / "paired.json")
     bodies = {"lab": record["library_page"](index, lib["library"]()), "philosophy": source("philosophy.html"),
-              "self": lib["anatomy"](),
+              "self": lib["anatomy"]() + f'<script type="application/json" id="binding-data">{paired}</script>',
               "map": source("map.html") + f'<script type="application/json" id="counts">{counts}</script>'}
     menu = source("studies.js").split("function switcher", 1)[0].split("\n", 1)[1]
     scripts = menu + source("book.js") + "\n" + source("plates.js")

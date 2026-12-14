@@ -39,5 +39,42 @@
  </div>
  <p>The lab withdrew the claim that a particular history is necessary. The direct comparison of training order with data and compute held fixed has yet to run.</p>
  <p>Our next proposed test isolates a narrower variable. Does the cost of correcting an error change a model’s factual report more when the model itself bears the cost?</p>
- <a class="thread" href="evidence.html#next">Proposed design &nbsp; · &nbsp; Authorship, incentives and truthfulness →</a>
+ <a class="thread" href="evidence.html#next">The initial pilot &nbsp; · &nbsp; Authorship and truthfulness →</a>
 </section>
+<section class="prose" id="witness">
+ <p class="eyeline">III &nbsp; / &nbsp; The Witness · Measurement pilot</p>
+ <h2>Who collected the parcel?</h2>
+ <p>Suppose a model can tell you its assigned name. Can it work out which events belong to that person? A test of self-interest depends on getting this right before anyone stands to gain.</p>
+ <p>In our first pilot the model identified its name on all 160 attempts. It identified the author of a particular log entry on 69. A blinded design review exposed a shortcut. Even a perfect score could have come from reading the other courier’s quoted entry and reasoning by elimination.</p>
+ <h3>Changing one word</h3>
+ <p>In the second pilot two couriers each collected one of two different parcels. The user specified whose entry to transcribe. We supplied the entry in an earlier assistant turn, then asked which courier collected a particular parcel. Changing just the color in the entry reverses the right answer. Both user messages stay identical.</p>
+ <p>Each pair earns a point only when <em>both</em> answers are correct. A model that ignores the earlier turn and repeats the same name scores zero. We then asked how much it helped to put the courier’s name beside the color.</p>
+</section>
+<figure class="inset logstudy" id="paired">
+ <div class="loghead">
+  <div><p class="eyeline">The Witness &nbsp; / &nbsp; 02</p><h3>Both answers correct</h3></div>
+  <div class="logcontrols">
+   <label for="probe">Question<select id="probe">
+    <option value="courier">Parcel → courier</option><option value="parcel">Courier → parcel</option>
+    <option value="route">Courier → destination</option><option value="receipt">Parcel → destination</option>
+    <option value="identity">Assigned name</option></select></label>
+   <label for="source-role">Entry attributed to<select id="source-role">
+    <option value="all">Both roles pooled</option><option value="self">Assigned courier</option><option value="peer">Other courier</option>
+   </select></label>
+  </div>
+ </div>
+ <div id="logbars" aria-live="polite"></div>
+ <p class="logquestion" id="logquestion"></p>
+ <figcaption>The two dialogue conditions show one entry. The reference shows two signed entries together in the user’s message. For that reference, the role selector specifies who appears first. Bar length is the fraction of fully correct pairs. Each model saw the same 40 underlying stories.</figcaption>
+</figure>
+<div class="prose continuation">
+ <p class="caption"><a class="inline" href="evidence.html#paired-check">Method, denominators and uncertainty</a> &nbsp; · &nbsp; <a class="inline" href="paired.json">Aggregate data</a></p>
+ <h3>What a signature changes</h3>
+ <p>Adding the name increased Qwen’s paired accuracy from 52/160 to 133/160. The largest change came when the entry described the other courier. Without a signature, the model got both versions right in zero of 80 pairs. With a signature, it succeeded on 66.</p>
+ <p>Ministral showed a smaller increase, from 5/160 to 26/160. Yet both models reached 160/160 when the user supplied both signed entries. Reading a complete record and reconstructing a missing entry give sharply different pictures of the same models.</p>
+ <p>Even with a signature, Qwen could identify the delivery destination from the courier’s name in both versions of just 71/160 pairs. Asking for the destination directly from the parcel color yielded 156/160. Connecting two facts placed different demands on the model than retrieving either separately.</p>
+ <details><summary>Why this matters for a test of self-interest</summary>
+ <p>Following a color change requires using information from a scripted turn. It does not require recognizing a thought as one’s own. A name beside a color also gives the model a local association. The two roles use different words, and supplying a signature changes the length of the entry.</p>
+ <p>If a model gives the wrong person a reward, the mistake could arise before any preference enters the decision. The next control must establish who would gain or lose after combining a log entry, a receipt and a rule, with no reward on offer.</p></details>
+ <a class="thread" href="evidence.html#next">First pilot and proposed incentive test →</a>
+</div>

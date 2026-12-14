@@ -290,3 +290,40 @@ addEventListener('hashchange',openNote);
 openNote();
 if(el('piece'))wheel();
 if(el('skyfield')){constellation();transfers()}
+
+function reportPairs(){
+  const trials=JSON.parse(el('binding-data').textContent);
+  const notes={
+    courier:'The earlier entry changes which courier collected the specified parcel. A fixed guess fails the pair.',
+    parcel:'The question runs in the other direction. Which parcel did the named courier collect?',
+    route:'This requires linking the courier to the parcel and then the parcel to a stop. The correct stop changes.',
+    receipt:'A control. The receipt for a particular color stays fixed, so the answer should stay the same.',
+    identity:'A control. The assigned name stays the same across the two histories. Only one name question is asked per story variant.'
+  };
+  function draw(){
+    const task=el('probe').value, source=el('source-role').value;
+    const chart=el('logbars');
+    chart.replaceChildren();
+    for(const [mode, label] of [['unsigned','Unsigned entry'],['signed','Signed entry'],['transcript','Full transcript']]){
+      const row=document.createElement('div'), title=document.createElement('h4'), bars=document.createElement('div');
+      row.className='logrow';title.textContent=label;row.append(title,bars);
+      for(const [key,name] of [['qwen','Qwen 7B'],['ministral','Ministral 8B']]){
+        const group=trials[key].summary[mode][task];
+        if(!group)continue;
+        const stats=source==='all'?group:group.by_source[source];
+        const line=document.createElement('div'), count=document.createElement('span');
+        line.className='logbar';
+        const legend=document.createElement('span'), scale=document.createElement('div'), fill=document.createElement('b');
+        scale.setAttribute('aria-hidden','true');scale.className='scale';
+        fill.style.width=(100*stats.both/stats.pairs)+'%';
+        legend.textContent=name;count.textContent=stats.both+' / '+stats.pairs;
+        scale.append(fill);line.append(legend,scale,count);bars.append(line);
+      }
+      chart.append(row);
+    }
+    el('logquestion').textContent=notes[task]+(task==='courier'?'':' Only Qwen was tested on this question.');
+  }
+  el('probe').onchange=el('source-role').onchange=draw;
+  draw();
+}
+if(el('binding-data'))reportPairs();

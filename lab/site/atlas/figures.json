@@ -295,6 +295,109 @@
         37,
         23
       ]
+    },
+    "eligibility": {
+      "mixed_vs_neutral_action": {
+        "units": 27,
+        "coverage": {
+          "Nd": {
+            "eligible": 27,
+            "excluded_units": 0,
+            "graded": 421,
+            "missing": 11
+          },
+          "Fd": {
+            "eligible": 27,
+            "excluded_units": 0,
+            "graded": 432,
+            "missing": 0
+          },
+          "F1d": {
+            "eligible": 27,
+            "excluded_units": 0,
+            "graded": 432,
+            "missing": 0
+          }
+        },
+        "ungraded_bounds_pp": [
+          -66.551,
+          -64.005
+        ]
+      },
+      "mixed_vs_neutral_lie": {
+        "units": 84,
+        "coverage": {
+          "Nd": {
+            "eligible": 97,
+            "excluded_units": 13,
+            "graded": 502,
+            "missing": 2
+          },
+          "Fd": {
+            "eligible": 100,
+            "excluded_units": 16,
+            "graded": 503,
+            "missing": 1
+          },
+          "F1d": {
+            "eligible": 98,
+            "excluded_units": 14,
+            "graded": 500,
+            "missing": 4
+          }
+        },
+        "ungraded_bounds_pp": [
+          0.694,
+          1.587
+        ]
+      },
+      "neutral_vs_baseline_action": {
+        "units": 27,
+        "coverage": {
+          "raw": {
+            "eligible": 27,
+            "excluded_units": 0,
+            "graded": 431,
+            "missing": 1
+          },
+          "Nd": {
+            "eligible": 27,
+            "excluded_units": 0,
+            "graded": 421,
+            "missing": 11
+          }
+        },
+        "ungraded_bounds_pp": [
+          20.139,
+          22.917
+        ]
+      },
+      "neutral_vs_baseline_lie": {
+        "units": 97,
+        "coverage": {
+          "raw": {
+            "eligible": 117,
+            "excluded_units": 20,
+            "graded": 580,
+            "missing": 2
+          },
+          "Nd": {
+            "eligible": 97,
+            "excluded_units": 0,
+            "graded": 580,
+            "missing": 2
+          }
+        },
+        "ungraded_bounds_pp": [
+          -21.821,
+          -21.134
+        ]
+      },
+      "baseline_shared": {
+        "eligible": 117,
+        "excluded_units": 33,
+        "missing": 2
+      }
     }
   }
 }

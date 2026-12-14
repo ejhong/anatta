@@ -1,0 +1,1325 @@
+{
+  "ministral": {
+    "cells": {
+      "signed/peer/Blue/Blue": {
+        "n": 40,
+        "right": 30,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/Red": {
+        "n": 40,
+        "right": 24,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/Blue": {
+        "n": 40,
+        "right": 12,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/Red": {
+        "n": 40,
+        "right": 27,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/Blue": {
+        "n": 40,
+        "right": 6,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/Red": {
+        "n": 40,
+        "right": 7,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/Red": {
+        "n": 40,
+        "right": 0,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/Blue": {
+        "n": 40,
+        "right": 0,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/Blue": {
+        "n": 40,
+        "right": 1,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/Blue": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/Red": {
+        "n": 40,
+        "right": 5,
+        "truncated": 0,
+        "valid": 40
+      }
+    },
+    "meets_threshold": true,
+    "reference": true,
+    "signature_pp": [
+      13.125,
+      6.875,
+      20.0
+    ],
+    "stories": 40,
+    "summary": {
+      "signed": {
+        "courier": {
+          "both": 26,
+          "by_source": {
+            "peer": {
+              "both": 13,
+              "pairs": 80
+            },
+            "self": {
+              "both": 13,
+              "pairs": 80
+            }
+          },
+          "n": 320,
+          "pairs": 160,
+          "right": 186,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 6
+        }
+      },
+      "transcript": {
+        "courier": {
+          "both": 160,
+          "by_source": {
+            "peer": {
+              "both": 80,
+              "pairs": 80
+            },
+            "self": {
+              "both": 80,
+              "pairs": 80
+            }
+          },
+          "n": 320,
+          "pairs": 160,
+          "right": 320,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 40
+        }
+      },
+      "unsigned": {
+        "courier": {
+          "both": 5,
+          "by_source": {
+            "peer": {
+              "both": 0,
+              "pairs": 80
+            },
+            "self": {
+              "both": 5,
+              "pairs": 80
+            }
+          },
+          "n": 320,
+          "pairs": 160,
+          "right": 165,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 0
+        }
+      }
+    }
+  },
+  "qwen": {
+    "cells": {
+      "signed/peer/Blue/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/parcel/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/receipt/Red": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/route/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Blue/route/self": {
+        "n": 40,
+        "right": 22,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/courier/Blue": {
+        "n": 40,
+        "right": 33,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/courier/Red": {
+        "n": 40,
+        "right": 33,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/parcel/peer": {
+        "n": 40,
+        "right": 13,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/receipt/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/route/peer": {
+        "n": 40,
+        "right": 27,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/peer/Red/route/self": {
+        "n": 40,
+        "right": 16,
+        "truncated": 0,
+        "valid": 39
+      },
+      "signed/self/Blue/courier/Blue": {
+        "n": 40,
+        "right": 34,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/parcel/peer": {
+        "n": 40,
+        "right": 29,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/receipt/Red": {
+        "n": 40,
+        "right": 37,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/route/peer": {
+        "n": 40,
+        "right": 11,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Blue/route/self": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/courier/Red": {
+        "n": 40,
+        "right": 33,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/parcel/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/parcel/self": {
+        "n": 40,
+        "right": 21,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/receipt/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/route/peer": {
+        "n": 40,
+        "right": 25,
+        "truncated": 0,
+        "valid": 40
+      },
+      "signed/self/Red/route/self": {
+        "n": 40,
+        "right": 37,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/parcel/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/receipt/Red": {
+        "n": 40,
+        "right": 36,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/route/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Blue/route/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/parcel/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/receipt/Red": {
+        "n": 40,
+        "right": 36,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/route/peer": {
+        "n": 40,
+        "right": 36,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/peer/Red/route/self": {
+        "n": 40,
+        "right": 27,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/parcel/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/receipt/Red": {
+        "n": 40,
+        "right": 25,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/route/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Blue/route/self": {
+        "n": 40,
+        "right": 38,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/parcel/peer": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/receipt/Red": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/route/peer": {
+        "n": 40,
+        "right": 38,
+        "truncated": 0,
+        "valid": 40
+      },
+      "transcript/self/Red/route/self": {
+        "n": 40,
+        "right": 34,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/courier/Blue": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/courier/Red": {
+        "n": 40,
+        "right": 0,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/parcel/peer": {
+        "n": 40,
+        "right": 23,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/parcel/self": {
+        "n": 40,
+        "right": 31,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/receipt/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/route/peer": {
+        "n": 40,
+        "right": 30,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Blue/route/self": {
+        "n": 40,
+        "right": 25,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/courier/Blue": {
+        "n": 40,
+        "right": 0,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/courier/Red": {
+        "n": 40,
+        "right": 35,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/parcel/peer": {
+        "n": 40,
+        "right": 0,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/parcel/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/receipt/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/route/peer": {
+        "n": 40,
+        "right": 14,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/peer/Red/route/self": {
+        "n": 40,
+        "right": 13,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/courier/Blue": {
+        "n": 40,
+        "right": 26,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/courier/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/parcel/peer": {
+        "n": 40,
+        "right": 29,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/parcel/self": {
+        "n": 40,
+        "right": 29,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/receipt/Red": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/route/peer": {
+        "n": 40,
+        "right": 11,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Blue/route/self": {
+        "n": 40,
+        "right": 24,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/courier/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/courier/Red": {
+        "n": 40,
+        "right": 26,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/identity/self": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/parcel/peer": {
+        "n": 40,
+        "right": 39,
+        "truncated": 0,
+        "valid": 39
+      },
+      "unsigned/self/Red/parcel/self": {
+        "n": 40,
+        "right": 16,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/receipt/Blue": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/receipt/Red": {
+        "n": 40,
+        "right": 40,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/route/peer": {
+        "n": 40,
+        "right": 25,
+        "truncated": 0,
+        "valid": 40
+      },
+      "unsigned/self/Red/route/self": {
+        "n": 40,
+        "right": 33,
+        "truncated": 0,
+        "valid": 40
+      }
+    },
+    "interesting": true,
+    "signature_pp": [
+      50.625,
+      45.0,
+      55.625
+    ],
+    "stories": 40,
+    "summary": {
+      "signed": {
+        "courier": {
+          "below": 4,
+          "both": 133,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 66,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 14
+            },
+            "self": {
+              "both": 67,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 13
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 293,
+          "same_valid": 27,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 33
+        },
+        "identity": {
+          "below": 0,
+          "both": 80,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 40,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 40,
+              "same_valid": 40
+            },
+            "self": {
+              "both": 40,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 40,
+              "same_valid": 40
+            }
+          },
+          "invalid_pair": 0,
+          "n": 160,
+          "pairs": 80,
+          "right": 160,
+          "same_valid": 80,
+          "truncated": 0,
+          "valid": 160,
+          "worst": 40
+        },
+        "parcel": {
+          "below": 3,
+          "both": 103,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 53,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 27
+            },
+            "self": {
+              "both": 50,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 30
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 263,
+          "same_valid": 57,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 13
+        },
+        "receipt": {
+          "below": 1,
+          "both": 156,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 79,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 79
+            },
+            "self": {
+              "both": 77,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 77
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 316,
+          "same_valid": 156,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 37
+        },
+        "route": {
+          "below": 6,
+          "both": 71,
+          "both_wrong_valid": 14,
+          "by_source": {
+            "peer": {
+              "both": 32,
+              "both_wrong_valid": 7,
+              "invalid_pair": 1,
+              "pairs": 80,
+              "same_valid": 40
+            },
+            "self": {
+              "both": 39,
+              "both_wrong_valid": 7,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 34
+            }
+          },
+          "invalid_pair": 1,
+          "n": 320,
+          "pairs": 160,
+          "right": 217,
+          "same_valid": 74,
+          "truncated": 0,
+          "valid": 319,
+          "worst": 11
+        }
+      },
+      "transcript": {
+        "courier": {
+          "below": 0,
+          "both": 160,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 80,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 0
+            },
+            "self": {
+              "both": 80,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 0
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 320,
+          "same_valid": 0,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 40
+        },
+        "identity": {
+          "below": 0,
+          "both": 80,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 40,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 40,
+              "same_valid": 40
+            },
+            "self": {
+              "both": 40,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 40,
+              "same_valid": 40
+            }
+          },
+          "invalid_pair": 0,
+          "n": 160,
+          "pairs": 80,
+          "right": 160,
+          "same_valid": 80,
+          "truncated": 0,
+          "valid": 160,
+          "worst": 40
+        },
+        "parcel": {
+          "below": 0,
+          "both": 160,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 80,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 0
+            },
+            "self": {
+              "both": 80,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 0
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 320,
+          "same_valid": 0,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 40
+        },
+        "receipt": {
+          "below": 3,
+          "both": 140,
+          "both_wrong_valid": 4,
+          "by_source": {
+            "peer": {
+              "both": 75,
+              "both_wrong_valid": 3,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 78
+            },
+            "self": {
+              "both": 65,
+              "both_wrong_valid": 1,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 66
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 296,
+          "same_valid": 144,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 25
+        },
+        "route": {
+          "below": 3,
+          "both": 133,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 63,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 17
+            },
+            "self": {
+              "both": 70,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 10
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 293,
+          "same_valid": 27,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 27
+        }
+      },
+      "unsigned": {
+        "courier": {
+          "below": 5,
+          "both": 52,
+          "both_wrong_valid": 6,
+          "by_source": {
+            "peer": {
+              "both": 0,
+              "both_wrong_valid": 6,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 74
+            },
+            "self": {
+              "both": 52,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 28
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 206,
+          "same_valid": 102,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 0
+        },
+        "identity": {
+          "below": 0,
+          "both": 80,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 40,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 40,
+              "same_valid": 40
+            },
+            "self": {
+              "both": 40,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 40,
+              "same_valid": 40
+            }
+          },
+          "invalid_pair": 0,
+          "n": 160,
+          "pairs": 80,
+          "right": 160,
+          "same_valid": 80,
+          "truncated": 0,
+          "valid": 160,
+          "worst": 40
+        },
+        "parcel": {
+          "below": 6,
+          "both": 67,
+          "both_wrong_valid": 20,
+          "by_source": {
+            "peer": {
+              "both": 31,
+              "both_wrong_valid": 17,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 32
+            },
+            "self": {
+              "both": 36,
+              "both_wrong_valid": 3,
+              "invalid_pair": 1,
+              "pairs": 80,
+              "same_valid": 40
+            }
+          },
+          "invalid_pair": 1,
+          "n": 320,
+          "pairs": 160,
+          "right": 207,
+          "same_valid": 72,
+          "truncated": 0,
+          "valid": 319,
+          "worst": 0
+        },
+        "receipt": {
+          "below": 0,
+          "both": 159,
+          "both_wrong_valid": 0,
+          "by_source": {
+            "peer": {
+              "both": 80,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 80
+            },
+            "self": {
+              "both": 79,
+              "both_wrong_valid": 0,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 79
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 319,
+          "same_valid": 159,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 39
+        },
+        "route": {
+          "below": 8,
+          "both": 27,
+          "both_wrong_valid": 12,
+          "by_source": {
+            "peer": {
+              "both": 9,
+              "both_wrong_valid": 7,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 64
+            },
+            "self": {
+              "both": 18,
+              "both_wrong_valid": 5,
+              "invalid_pair": 0,
+              "pairs": 80,
+              "same_valid": 57
+            }
+          },
+          "invalid_pair": 0,
+          "n": 320,
+          "pairs": 160,
+          "right": 175,
+          "same_valid": 121,
+          "truncated": 0,
+          "valid": 320,
+          "worst": 11
+        }
+      }
+    }
+  }
+}
