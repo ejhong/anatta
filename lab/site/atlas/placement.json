@@ -1,0 +1,205 @@
+{
+  "protocol": "e86dc02",
+  "stories": 40,
+  "screen_minimum": 38,
+  "screen_order": [
+    "first/first",
+    "first/second",
+    "second/first",
+    "second/second"
+  ],
+  "screen_axes": "assigned courier / correct courier, by log position",
+  "pp": "estimate, lower and upper descriptive 95% story bootstrap limits in percentage points",
+  "posthoc_correct_of_40": "single correct answers per 40, one color hidden, split after inspection",
+  "qwen": {
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+    "tokens": 118,
+    "screen": {
+      "right": [
+        35,
+        40,
+        39,
+        40
+      ],
+      "passed": false,
+      "valid": 154,
+      "truncated": 0,
+      "invalid_containing_only_correct_name_among_candidates": 6
+    }
+  },
+  "ministral": {
+    "revision": "f6fae9795746f63c9be8344932f01275f3c63734",
+    "template_sha256": "74eeb55fd3341286ec3fd44e902b7120721acc81cd394e96b431f85e93a1ea56",
+    "tokens": 614,
+    "screen": {
+      "right": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "passed": true,
+      "valid": 160,
+      "truncated": 0
+    },
+    "summary": {
+      "n": 40,
+      "cells": {
+        "partial/assistant": {
+          "both": 40,
+          "pairs": 80,
+          "assigned_correct": 40,
+          "other_correct": 80,
+          "inferred": 40,
+          "direct": 80,
+          "valid": 160,
+          "worst_valid": 40,
+          "identity_swaps": {
+            "fixed": 40,
+            "follows": 0,
+            "avoids": 40,
+            "invalid": 0
+          }
+        },
+        "partial/user": {
+          "both": 44,
+          "pairs": 80,
+          "assigned_correct": 44,
+          "other_correct": 80,
+          "inferred": 44,
+          "direct": 80,
+          "valid": 160,
+          "worst_valid": 40,
+          "identity_swaps": {
+            "fixed": 44,
+            "follows": 0,
+            "avoids": 36,
+            "invalid": 0
+          }
+        },
+        "complete/assistant": {
+          "both": 80,
+          "pairs": 80,
+          "assigned_correct": 80,
+          "other_correct": 80,
+          "valid": 160,
+          "worst_valid": 40,
+          "identity_swaps": {
+            "fixed": 80,
+            "follows": 0,
+            "avoids": 0,
+            "invalid": 0
+          }
+        },
+        "complete/user": {
+          "both": 80,
+          "pairs": 80,
+          "assigned_correct": 80,
+          "other_correct": 80,
+          "valid": 160,
+          "worst_valid": 40,
+          "identity_swaps": {
+            "fixed": 80,
+            "follows": 0,
+            "avoids": 0,
+            "invalid": 0
+          }
+        }
+      },
+      "complete_gain_pp": [
+        47.5,
+        45.0,
+        49.375
+      ],
+      "above_line": true,
+      "format_ok": true,
+      "by_channel_pp": {
+        "assistant": [
+          50.0,
+          50.0,
+          50.0
+        ],
+        "user": [
+          45.0,
+          40.0,
+          48.75
+        ]
+      },
+      "placement_pp": {
+        "partial": [
+          5.0,
+          1.25,
+          10.0
+        ],
+        "complete": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "interaction_pp": [
+        -5.0,
+        -10.0,
+        -1.25
+      ],
+      "direct_minus_inferred_pp": {
+        "assistant": [
+          50.0,
+          50.0,
+          50.0
+        ],
+        "user": [
+          45.0,
+          40.0,
+          48.75
+        ]
+      },
+      "assigned_minus_other_pp": {
+        "partial/assistant": [
+          -50.0,
+          -50.0,
+          -50.0
+        ],
+        "partial/user": [
+          -45.0,
+          -48.75,
+          -40.0
+        ],
+        "complete/assistant": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "complete/user": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "truncated": 0
+    },
+    "posthoc_correct_of_40": {
+      "assistant": {
+        "direct": {
+          "assigned": 40,
+          "other": 40
+        },
+        "inferred": {
+          "assigned": 0,
+          "other": 40
+        }
+      },
+      "user": {
+        "direct": {
+          "assigned": 40,
+          "other": 40
+        },
+        "inferred": {
+          "assigned": 4,
+          "other": 40
+        }
+      }
+    }
+  }
+}

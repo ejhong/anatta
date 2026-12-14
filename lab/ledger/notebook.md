@@ -3788,3 +3788,22 @@ the receipt on 156 of 160 pairs. Neither model was asked to sacrifice a reward.
 lose track of a fact about another person. We need to verify that it knows what a
 decision would do before treating unequal outcomes as evidence of selfishness.
 Local runs $0. Opus review of the original design $0.313408.
+
+## 14 December 2026 · 22:52 UTC · The same fact under two identities (Codex)
+
+One courier took each color. Sometimes we covered one color, leaving enough
+information to deduce it. When we changed the name identifying the model,
+the right answer stayed the same. On Ministral, all 76 errors appeared when
+the model had to deduce a fact about the person assigned to it. Swapping
+that assignment removed every one of those errors. With both colors visible
+the model was correct throughout. The comparison used 40 stories twice, in
+two parts of the conversation.
+
+Qwen stopped at the format check. All six rejected answers included the right
+name and another word. A blind code review also narrowed our previous pilot
+to the particular name and dash format we tested. Local experiments cost $0.
+The second design check cost $0.247018.
+
+*In plain terms, for the vision:* A factual error can look like giving someone
+else priority. Before measuring generosity, check whether simply repeating a
+name has the same effect as assigning that name to the model.

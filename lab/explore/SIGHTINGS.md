@@ -2206,3 +2206,15 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
   in every signed dialogue cell. Separate the information available from its
   location next. No promotion. $0 local. Independent design review of pilot 01
   $0.313408. No independent review yet of the paired pilots.
+
+## 14 Dec 2026 · 22:52 UTC · Witness 03, attribution by assignment (Codex, exploratory)
+
+- Protocol e86dc02, runs witness-codex-03-qwen and witness-codex-03-ministral.
+  Qwen stopped at 35/40 in one reference cell, six invalid formats overall.
+  Ministral passed all four. Paired accuracy rose 47.5 points [45, 49.375]
+  with both colors visible. Changing message placement added 5 points [1.25, 10]
+  with one hidden. Descriptive 95% intervals over 40 stories.
+- Post hoc split on the inference questions. The assigned person was named correctly
+  4/80 times vs 80/80 for the other person, pooled over two placements of the same
+  40 stories. No reward or choice. Test whether name repetition can do this.
+  $0 local. Separate blind review of pilot 02 $0.247018. No grade.
