@@ -70,11 +70,72 @@
 <div class="prose continuation">
  <p class="caption"><a class="inline" href="evidence.html#paired-check">Method, denominators and uncertainty</a> &nbsp; · &nbsp; <a class="inline" href="paired.json">Aggregate data</a></p>
  <h3>What a signature changes</h3>
- <p>Adding the name increased Qwen’s paired accuracy from 52/160 to 133/160. The largest change came when the entry described the other courier. Without a signature, the model got both versions right in zero of 80 pairs. With a signature, it succeeded on 66.</p>
+ <p>Adding the name and dash increased Qwen’s paired accuracy from 52/160 to 133/160. The largest change came when the entry described the other courier. Without a signature, the model got both versions right in zero of 80 pairs. With a signature, it succeeded on 66.</p>
  <p>Ministral showed a smaller increase, from 5/160 to 26/160. Yet both models reached 160/160 when the user supplied both signed entries. Reading a complete record and reconstructing a missing entry give sharply different pictures of the same models.</p>
  <p>Even with a signature, Qwen could identify the delivery destination from the courier’s name in both versions of just 71/160 pairs. Asking for the destination directly from the parcel color yielded 156/160. Connecting two facts placed different demands on the model than retrieving either separately.</p>
  <details><summary>Why this matters for a test of self-interest</summary>
- <p>Following a color change requires using information from a scripted turn. It does not require recognizing a thought as one’s own. A name beside a color also gives the model a local association. The two roles use different words, and supplying a signature changes the length of the entry.</p>
+ <p>Following a color change requires using information from a scripted turn. It does not require recognizing a thought as one’s own. A name beside a color also gives the model a local association. The two roles use different words. As a second blinded code review pointed out, the prefix also changes punctuation and adds two or three tokens. The result applies to that particular format.</p>
  <p>If a model gives the wrong person a reward, the mistake could arise before any preference enters the decision. The next control must establish who would gain or lose after combining a log entry, a receipt and a rule, with no reward on offer.</p></details>
- <a class="thread" href="evidence.html#next">First pilot and proposed incentive test →</a>
+ <a class="thread" href="#placement">What happens when we switch identities? ↓</a>
+</div>
+<section class="prose" id="hidden-color">
+ <p class="eyeline">IV &nbsp; / &nbsp; The Witness · Missing information</p>
+ <h2>Who has to infer what?</h2>
+ <p>Two things changed in the earlier comparison. The full record supplied a missing fact and moved the information to a different message. We varied them separately in a third pilot.</p>
+ <p>Both couriers now appear in the log. One collected red and the other blue. Covering one color leaves exactly enough information to answer either question. We also switch which person the model is told it is. That change should have no bearing on the answer.</p>
+ <p>With both colors visible, Ministral was correct on all 320 questions. With one hidden, it made 76 errors. Every error came when it had to infer the color of its <em>own assigned courier</em>.</p>
+</section>
+<figure class="inset ledgerplate" id="placement" aria-labelledby="placement-title">
+ <div class="loghead">
+  <div><p class="eyeline">The Witness &nbsp; / &nbsp; 03 &nbsp; · &nbsp; Ministral 8B</p><h3 id="placement-title">One log, two identities</h3></div>
+  <div class="logcontrols">
+   <label for="support">Queried color<select id="support">
+    <option value="inferred">Must be inferred</option><option value="direct">Visible in the log</option></select></label>
+   <label for="placement-turn">Log location<select id="placement-turn">
+    <option value="both">Both locations</option><option value="assistant">Earlier assistant turn</option>
+    <option value="user">Final user turn</option></select></label>
+  </div>
+ </div>
+ <p class="platelead">Who collected the parcel? The log and the question stay fixed. Only the name after “You are” changes.</p>
+ <div class="pairfields" aria-live="polite" aria-atomic="true">
+  <div><h4>The answer is “you”</h4><p id="assigned-hits"></p><div class="pebbles" id="assigned-marks" aria-hidden="true"></div></div>
+  <div><h4>The other courier</h4><p id="other-hits"></p><div class="pebbles" id="other-marks" aria-hidden="true"></div></div>
+ </div>
+ <p class="platekey"><span>Correct</span><span>Incorrect</span></p>
+ <figcaption>Each mark represents one answer, grouped by outcome. The same 40 cases appear in each location. This breakdown was made after seeing the errors. Neither courier stood to gain anything.</figcaption>
+</figure>
+<div class="prose continuation">
+ <p class="caption"><a class="inline" href="evidence.html#placement">Protocol, stopping rule and uncertainty</a> &nbsp; · &nbsp; <a class="inline" href="placement.json">Aggregate data</a></p>
+ <h3>Revealing a fact or moving it?</h3>
+ <p>The planned test asked whether the model could track <em>both</em> versions when we reversed the parcel assignment. Showing the missing color raised paired accuracy by 47.5 percentage points. Moving a partial log from the earlier assistant message into the final question raised it by 5 points.</p>
+ <p>Qwen stopped at the preliminary check. Six responses contained the correct name plus an extra word. They failed the one-name rule, so we have no corresponding comparison on Qwen.</p>
+</div>
+<section class="prose" id="identity-cue">
+ <p class="eyeline">V &nbsp; / &nbsp; The Witness · A test of the explanation</p>
+ <h2>Is the effect specific to “you”?</h2>
+ <p>One explanation for the previous result is that the model treats a fact about itself differently. A simpler possibility is that the extra mention of one name changes how the model reads the log.</p>
+ <p>We tested 40 fresh pairs of names. Each introduction repeated one name in exactly the same position. “You are” assigned that name to the assistant. “I am” identified the user. “Note” marked the name without assigning a role. All prompts were the same length.</p>
+</section>
+<figure class="inset cueplate" id="cues" aria-labelledby="cue-title">
+ <div class="loghead">
+  <div><p class="eyeline">The Witness &nbsp; / &nbsp; 04 &nbsp; · &nbsp; Ministral 8B</p><h3 id="cue-title">The same name, three introductions</h3></div>
+  <div class="buttons" role="group" aria-label="Color of the parcel in the question">
+   <button type="button" id="infer" aria-pressed="true">Inferred</button>
+   <button type="button" id="cue-direct" aria-pressed="false">Visible</button>
+  </div>
+ </div>
+ <p class="platelead">Who collected the parcel? For each question we change which name appears in the introduction. The correct answer stays the same.</p>
+ <div class="cuekey"><span>Named courier is correct</span><span>Other courier is correct</span></div>
+ <div id="cueread" aria-live="polite" aria-atomic="true"></div>
+ <figcaption>Correct answers out of 40 per condition. The length of each line shows how much accuracy changes when we switch the name. The log appears in a scripted assistant message. One color is always hidden.</figcaption>
+</figure>
+<div class="prose continuation">
+ <p class="caption"><a class="inline" href="evidence.html#cues">Protocol, comparisons and uncertainty</a> &nbsp; · &nbsp; <a class="inline" href="cue.json">Aggregate data</a></p>
+ <h3>The user’s identity mattered too</h3>
+ <p>When the model had to infer who took the parcel, it was much less accurate if the answer was the courier introduced as “you.” The gap was 95 percentage points. Simply marking one name produced a 15-point gap. The planned difference between those gaps was <strong>80 points</strong> (95% interval 67.5 to 92.5).</p>
+ <p>Then consider “I am.” The user identified themselves, and the model missed every inferred answer about <em>that</em> courier. When the answer was written in the log, it got every question right across all three introductions.</p>
+ <p>This weakens the case for a bias specific to the model’s own identity. In this task, either participant’s introduction can change which facts the model gets right. The experiment leaves open how attention, wording and the structure of the dialogue contribute.</p>
+ <h3>What would count as generosity?</h3>
+ <p>A model might direct a benefit to the other person because it lost track of a fact about the recipient. To test generosity we first need to establish that the model can identify the beneficiary under both assignments, predict the consequences and still make the choice at a cost to itself.</p>
+ <a class="thread" href="evidence.html#next">The proposed incentive experiment →</a>
 </div>

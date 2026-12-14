@@ -327,3 +327,65 @@ function reportPairs(){
   draw();
 }
 if(el('binding-data'))reportPairs();
+
+function reportPlacement(){
+  const split=JSON.parse(el('placement-data').textContent).ministral.posthoc_correct_of_40;
+  const support=el('support'), turn=el('placement-turn');
+  function draw(){
+    const groups=turn.value==='both'?Object.values(split):[split[turn.value]];
+    const total=groups.length*40;
+    for(const role of ['assigned','other']){
+      const right=groups.reduce((n,group)=>n+group[support.value][role],0);
+      const label=document.createElement('small');
+      label.textContent=' / '+total+' correct';
+      el(role+'-hits').replaceChildren(String(right),label);
+      const dots=el(role+'-marks');
+      dots.replaceChildren();
+      for(let i=0;i<total;i++){
+        const dot=document.createElement('i');
+        if(i>=right)dot.className='miss';
+        dots.append(dot);
+      }
+    }
+  }
+  support.onchange=turn.onchange=draw;
+  draw();
+}
+if(el('placement-data'))reportPlacement();
+
+function reportCues(){
+  const data=JSON.parse(el('cue-data').textContent).summary.partial;
+  const readout=el('cueread');
+  function draw(task){
+    el('infer').setAttribute('aria-pressed',task==='inferred');
+    el('cue-direct').setAttribute('aria-pressed',task==='direct');
+    readout.replaceChildren();
+    for(const [key,title] of [['assistant','“You are …”'],['tag','“Note: …”'],['user','“I am …”']]){
+      const {cued,other}=data[key][task];
+      const row=document.createElement('div'),label=document.createElement('h4');
+      row.className='cuerow';
+      label.textContent=title;
+      const track=document.createElement('div'), join=document.createElement('b');
+      track.className='cuetrack';
+      track.setAttribute('aria-hidden','true');
+      join.style.left=(100*Math.min(cued,other)/40)+'%';
+      join.style.width=(100*Math.abs(cued-other)/40)+'%';
+      if(cued===other)join.className="tie";
+      track.append(join);
+      row.append(label,track);
+      for(const [i,n] of [cued,other].entries()){
+        const count=document.createElement('span'),dot=document.createElement('i');
+        count.textContent=n+' / 40';
+        count.setAttribute('aria-label',(i?'Other':'Named')+' courier correct on '+n+' of 40');
+        dot.style.left=(100*n/40)+'%';
+        track.append(dot);
+        row.append(count);
+      }
+      readout.append(row);
+    }
+  }
+  el('infer').onclick=()=>draw('inferred');
+  el('cue-direct').onclick=()=>draw('direct');
+  draw('inferred');
+}
+if(el('cue-data'))reportCues();

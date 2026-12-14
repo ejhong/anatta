@@ -20,7 +20,7 @@ code{overflow-wrap:anywhere}details{margin:23px 0}details p{font-size:16px}
 <body><main><a href="index.html">← Anatta</a>
 <h1>Evidence notes</h1>
 <p><a href="lab.html">Research index</a> &nbsp; / &nbsp; <a href="lab.html#studies">All earlier findings</a> &nbsp; / &nbsp; <a href="lab.html#ideas">Ideas</a> &nbsp; / &nbsp; <a href="lab.html#predictions">Predictions</a> &nbsp; / &nbsp; <a href="lab.html#papers">Papers</a> &nbsp; / &nbsp; <a href="lab.html#archive">Archive</a></p>
-<p><a href="#recount">32B comparison</a> &nbsp; / &nbsp; <a href="#steering">Steering</a> &nbsp; / &nbsp; <a href="#seat">Identity</a> &nbsp; / &nbsp; <a href="#transfer">Shared Map</a> &nbsp; / &nbsp; <a href="#next">The Witness</a> &nbsp; / &nbsp; <a href="#paired-check">Paired tests</a></p>
+<p><a href="#recount">32B comparison</a> &nbsp; / &nbsp; <a href="#steering">Steering</a> &nbsp; / &nbsp; <a href="#seat">Identity</a> &nbsp; / &nbsp; <a href="#transfer">Shared Map</a> &nbsp; / &nbsp; <a href="#next">The Witness</a> &nbsp; / &nbsp; <a href="#paired-check">Paired tests</a> &nbsp; / &nbsp; <a href="#placement">Missing information</a> &nbsp; / &nbsp; <a href="#cues">Name cues</a></p>
 <p>14 December 2026 · The 32B analysis reuses judgments from November. The identity pilot evaluates a measurement. Neither is an independent replication.</p>
 <section id="recount">
 <p class="kicker">01 · Behavioral transfer</p><h2>Why the comparison set matters</h2>
@@ -119,14 +119,59 @@ code{overflow-wrap:anywhere}details{margin:23px 0}details p{font-size:16px}
 <tr><td>Both entries given</td><td>160/160</td><td>160/160</td></tr>
 <tr><td>Signature gain in points</td><td>+50.6</td><td>+13.1</td></tr>
 <tr><td>95% interval</td><td>45.0 to 55.6</td><td>6.9 to 20.0</td></tr></tbody></table>
-<p>Both models met the threshold for a signature effect. Neither reached 95% accuracy in every signed dialogue condition. We stopped before testing incentives. On all 960 courier questions per model the response was a valid name.</p>
+<p>Both models met the exploratory threshold for this name and dash prefix. Neither reached 95% accuracy in every signed dialogue condition. We stopped before testing incentives. On all 960 courier questions per model the response was a valid name.</p>
 <p>The planned exploratory threshold was an increase of at least 10 percentage points with the lower end of a 95% paired bootstrap interval above zero. The intervals resample stories with all variants together, 10,000 draws, seed 4202. They measure sensitivity to this sample of stories, within each model.</p>
 <h3>What the comparison isolates</h3>
 <p>Using the supplied message is necessary for success on a pair. A local association between color and name can be enough. The number of tokens changes with a signature. The instructions for the two roles differ. The complete transcript supplies more information in a different format. The figures provide no measure of a desire to benefit oneself.</p>
 <p>Qwen answered 4,320 questions, including the inverse relation, a destination that requires combining two records, direct receipt lookup and the assigned name. Two replies were invalid. All attempts remain in the denominators. No answer reached the generation limit without ending. The reverse and destination questions use different answer vocabularies.</p>
-<p>Ministral answered the 960 courier questions only. We selected that repeat after seeing Qwen’s result and fixed its protocol before running it. The 40 stories and wording were reused. Both model families saw prefilled messages. Neither model had a reward at stake.</p>
+<p>Ministral answered the 960 courier questions only. We selected that repeat after seeing Qwen’s result and fixed its protocol before running it. It is a cross-model check on the same 40 stories and wording. With the prefix, the number of correct pairs per story rose, stayed level or fell in 40, 0 and 0 stories for Qwen, and 14, 25 and 1 for Ministral. These last counts were computed after the run.</p>
 <details><summary>Reproduction and review status</summary>
 <p>Qwen2.5-7B-Instruct, revision <code>a09a3545</code>, protocol <code>6d73770</code>. Ministral 3 8B Instruct BF16, revision <code>f6fae979</code>, protocol <code>6a560d2</code>. Eight generated tokens maximum. Trim spaces and one final period, ignore case, count malformed and truncated outputs as incorrect. A second implementation reconstructed the answers from the histories and reproduced the first model’s courier counts.</p>
-<p>The protocols, tests and aggregate export are under <code>lab/explore/witness/</code>. These are exploratory measurements. They have no registered grade. The independent review of the first pilot predates the paired study.</p></details>
+<p>The protocols, tests and aggregate export are under <code>lab/explore/witness/</code>. These are exploratory measurements. They have no registered grade. A second blinded review by Claude Opus 5.5 examined the paired design and scoring code without the results. It confirmed that the color swap forces use of the earlier message. Each pair combines one direct lookup with one inference by elimination. The prefix adds a name, punctuation and length together. The complete transcript establishes feasibility for an easier question.</p>
+<p>A subsequent check of both tokenizers found one changed token in all 320 dialogue pairs per model. Adding the prefix took two or three extra tokens. Qwen’s original run lacked a chat template hash. The models used their respective default templates. Shuffling and left padding could put paired versions in different batches. No reward was at stake.</p></details>
 <p><a href="self.html#witness">Interactive comparison</a> · <a href="paired.json">Paired counts and intervals</a></p>
-</section></main></body></html>
+</section>
+<section id="placement">
+<p class="kicker">07 · The Witness · Missing information · Exploratory</p>
+<h2>Does moving the record explain the gain?</h2>
+<p>Forty distinct pairs of courier names, one task. Each courier collected one parcel of a different color. Both names stay in the log. Replace one color with “Hidden” or leave both visible. Move the log across the boundary between the supplied assistant turn and the final user question, keeping the concatenated text fixed. Message placement includes the template tokens and their distance from the question.</p>
+<h3>Which models qualified?</h3>
+<p>With both colors in the final turn, each combination of assigned and correct name had to reach 38/40. Qwen scored 35, 40, 39 and 40. The six rejected responses each included the right name and an extra word. This retrospective check leaves the original rule intact. We stopped Qwen before the other conditions. Ministral scored 40 in each cell. All 640 of its answers were valid.</p>
+<h3>Planned comparison</h3>
+<p>Hold the assigned identity fixed. Reverse which courier took the queried color. A pair earns one point only if the model answers correctly both times. This gives 80 pairs per cell, two assignments per story. With one color hidden, one answer requires inference by elimination.</p>
+<table><thead><tr><th>Ministral 8B</th><th>One hidden</th><th>Both visible</th><th>Gain in points</th></tr></thead>
+<tbody><tr><td>Earlier assistant turn</td><td>40/80</td><td>80/80</td><td>+50</td></tr>
+<tr><td>Final user turn</td><td>44/80</td><td>80/80</td><td>+45</td></tr></tbody></table>
+<p>Averaged equally over locations, revealing the second color raised paired accuracy by <strong>47.5 percentage points</strong> (95% story bootstrap interval 45.0 to 49.4). This clears the exploratory threshold of 10 points with an interval above zero. Revealing the color also makes the record redundant. The comparison cannot identify a specific reasoning mechanism.</p>
+<p>Moving the log to the final user turn changed partial-record accuracy by +5 points (1.25 to 10). Both complete conditions were at ceiling, a difference of 0 (0 to 0). The interaction, complete minus partial placement effect, was −5 (−10 to −1.25). A ceiling gives little information about equivalence.</p>
+<h3>Hold the facts fixed instead</h3>
+<p>Switch only the name assigned to the model. This creates a different pairing of the same answers. For partial logs the answer changed on 40/80 comparisons in the earlier turn and 36/80 in the final turn. In every change, the model named whichever courier it had <em>not</em> been assigned. With a full log the answer stayed fixed in all 160 comparisons.</p>
+<p>The planned single-answer comparisons showed two gaps. A directly readable answer was correct 80/80 times at each location, an inferred one 40/80 and 44/80. The correct courier was identified less often when assigned to the model, by 50 points in the earlier turn and 45 in the final turn.</p>
+<p>Crossing those two factors <em>after inspection</em> located all 76 errors in the same combination. Among the questions requiring inference, accuracy was 0/40 and 4/40 for the assigned courier, versus 40/40 and 40/40 for the other. These are repeated measurements on one set of stories. There was no incentive, choice or self-generated history.</p>
+<details><summary>Protocol, checks and limits</summary>
+<p>Protocol <code>e86dc02</code>, runs <code>witness-codex-03-qwen</code> and <code>witness-codex-03-ministral</code>. Same revisions and answer rule as pilot 02. Balanced roster order, hidden line and queried color. Changing the assigned name or revealing a color changes one token. All inputs used 118 tokens on Qwen and 614 on Ministral. Each four-way comparison ran in one batch with greedy decoding.</p>
+<p>Intervals resample all 40 stories as blocks 10,000 times, seed 1403. Results are descriptive within one template, with no multiple-comparison correction. A second calculation extracted facts from the script and checked counts. <code>lab/explore/witness/placement_report.py</code> verifies hashes and recomputes the aggregates. The external design review covered pilot 02. This later pilot remains exploratory.</p></details>
+<p><a href="self.html#placement">Interactive comparison</a> · <a href="placement.json">Counts, template hashes and intervals</a></p>
+</section>
+<section id="cues">
+<p class="kicker">08 · The Witness · Name cues · Exploratory</p>
+<h2>Does a repeated name explain the gap?</h2>
+<p>Pilot 03 suggested an interaction between inference and assigned identity. For the follow-up we fixed that comparison before collecting further responses from Ministral. We used 40 new name pairs from the same vocabulary, kept the log in the earlier assistant turn and varied the user’s introduction. The names, question and log stay fixed across introductions. Within an introduction we then switch just the name.</p>
+<p>All 480 complete-log answers were correct. With one color hidden, all 240 directly readable answers were also correct. The other 240 questions required inferring the missing color. The table shows those answers.</p>
+<table><thead><tr><th>Introduction</th><th>Named person<br>correct</th><th>Other person<br>correct</th><th>Gap in<br>points</th></tr></thead>
+<tbody><tr><td>“You are …”</td><td>2/40</td><td>40/40</td><td>95</td></tr>
+<tr><td>“Note: …”</td><td>31/40</td><td>37/40</td><td>15</td></tr>
+<tr><td>“I am …”</td><td>0/40</td><td>40/40</td><td>100</td></tr></tbody></table>
+<p>Each column counts correct answers according to whether the right courier is the one named in the introduction. The gap is accuracy for the other courier minus accuracy for the named courier. The planned contrast subtracts the “Note” gap from the “You are” gap.</p>
+<p class="formula">(40 − 2) / 40 &nbsp; − &nbsp; (37 − 31) / 40 &nbsp; = &nbsp; 0.80</p>
+<p>The gap was <strong>80 percentage points larger</strong> with “You are” (95% paired story bootstrap interval 67.5 to 92.5). The differences were positive on 32 stories and zero on eight. This passed the exploratory criterion of at least 20 points with a lower limit above zero.</p>
+<p>When the user said “I am,” the model always returned the other name on these inference questions. The gap for “You are” minus that for “I am” was −5 points (−12.5 to 0). These data cannot establish that the two cues are equivalent. In all three conditions, every answer that changed under a name swap moved away from the name in the introduction.</p>
+<h3>What does the control buy us?</h3>
+<p>Repeating the name in the same position after “Note” produced a much smaller gap. Either identity phrase produced a large one. This is evidence that wording matters in this template. It leaves open the contributions of attention, grammatical form and assumptions about the conversation. No reward was available and there was no decision about anyone’s welfare.</p>
+<details><summary>Controls and reproducibility</summary>
+<p>Protocol <code>a92b892</code>, <code>witness-codex-04-ministral</code>. Same checkpoint, chat template and greedy answer rule as pilot 03. All inputs were 614 tokens. Two tokens change between phrases and one changes when substituting a name. A separate smoke test used 24 questions. None of the 41 name pairs in pilot 03, including its smoke test, was reused.</p>
+<p>All 12 complete-log cells had to reach at least 38/40 before the partial logs ran. All 960 measured outputs ended in time with a valid name. Confidence intervals resample 40 whole story blocks 10,000 times, seed 1403, without adjustments for multiple comparisons. The control reuses the original template and model. Only the name combinations are new. The analysis is exploratory and has no external review or registered grade.</p>
+<p><code>lab/explore/witness/cue_report.py</code> verifies the stored records and checks the comparison by extracting each answer from the scripted text. Its output contains no individual replies.</p></details>
+<p><a href="self.html#cues">Compare the introductions</a> · <a href="cue.json">Counts and intervals</a></p>
+</section>
+</main></body></html>

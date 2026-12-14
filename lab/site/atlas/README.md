@@ -41,6 +41,13 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
   code, not outcomes or later pilots. `self.html#witness` covers paired checks on two model
   families. Verify the data on the research machine with
   `python3 -BI lab/explore/witness/paired.py | diff - lab/site/atlas/paired.json`.
+  The blind review at `lab/ledger/checks/2026-12-14-witness-02-opus-check.md` covers
+  the second design and scoring only. `self.html#placement` shows the later information
+  and placement experiment, including the retrospective interaction. Verify it with
+  `python3 -BI lab/explore/witness/placement_report.py | diff - lab/site/atlas/placement.json`.
+  `self.html#cues` compares three ways of introducing the same name on 40 different
+  name pairs. Verify with `python3 -BI lab/explore/witness/cue_report.py | diff - lab/site/atlas/cue.json`.
+  These checks require the lab's private results store. Only aggregates enter the edition.
   `map.html#matched` describes the proposed neutral comparison.
 - `evidence.html` gives the control counts, audit and limits. The dated snapshot under
   `record/` is generated from the old site, leaving that source and the historical tally intact.

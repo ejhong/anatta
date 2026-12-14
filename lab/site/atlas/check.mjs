@@ -151,6 +151,25 @@ try{
     if(page==="self"){
       await js("document.querySelector('.anatomy').scrollIntoView({behavior:'instant'})");
       await capture("anatomy");
+      await capture("cues","cues");
+      const cueCounts=()=>js("Array.from(document.querySelectorAll('.cuerow span'),s=>s.textContent)");
+      assert.deepEqual(await cueCounts(),["2 / 40","40 / 40","31 / 40","37 / 40","0 / 40","40 / 40"]);
+      await js("el('cue-direct').click()");
+      assert.deepEqual(await cueCounts(),Array(6).fill("40 / 40"));
+      assert.equal(await js("document.querySelectorAll('#cueread .tie').length"),3);
+      await js("el('infer').click()");
+      assert.equal(await js("el('infer').getAttribute('aria-pressed')"),'true');
+      await capture("placement","placement");
+      for(const [where,n,inferred] of [['assistant',40,0],['user',40,4],['both',80,4]]){
+        for(const kind of ['direct','inferred']){
+          const count=kind==='direct'?n:inferred;
+          await js(`el('placement-turn').value='${where}';el('support').value='${kind}';el('placement-turn').onchange()`);
+          assert.equal(await js("el('assigned-hits').textContent"),count+" / "+n+" correct");
+          assert.equal(await js("el('other-hits').textContent"),n+" / "+n+" correct");
+          assert.equal(await js("document.querySelectorAll('#assigned-marks .miss').length"),n-count);
+          assert.equal(await js("document.querySelectorAll('.pebbles i').length"),n*2);
+        }
+      }
       await capture("witness","paired");
       assert.equal(await js("document.querySelectorAll('.logbar').length"),6);
       assert.ok(await js("el('logbars').textContent.includes('133 / 160')"));
@@ -246,7 +265,11 @@ try{
         const target={philosophy:'.scope',map:'.observatory',self:'.anatomy',lab:'#shelf'}[page];
         await js("document.querySelector('"+target+"').scrollIntoView({behavior:'instant'})");
         await capture(page+"-detail");
-        if(page==="self")await capture("witness-mobile","paired");
+        if(page==="self"){
+          await capture("witness-mobile","paired");
+          await capture("placement-mobile","placement");
+          await capture("cues-mobile","cues");
+        }
       }
     }
   }

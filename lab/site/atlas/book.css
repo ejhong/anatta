@@ -298,6 +298,77 @@
  .logcontrols{gap:10px}.logcontrols select{margin:3px 0 0}
 }
 
+/* Witness 03. The counts are grouped by outcome, with a second shape for errors. */
+.ledgerplate{background:linear-gradient(135deg,#f8f1df,#f1ead8 62%,#eae8d7);border:1px solid #d6cdb9;padding:clamp(21px,4vw,60px)}
+.ledgerplate .eyeline,.ledgerplate label{color:#894020}
+.ledgerplate select{background:#fffaf0;color:#1c3634;border-color:#b6ad98}
+.platelead{font:400 clamp(20px,1.82vw,28px)/1.4 var(--serif);max-width:34em;margin:1.12em 0;letter-spacing:-.012em}
+.pairfields{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #c7beaa;padding:clamp(20px,2.4vw,34px) 0}
+.pairfields>div{padding-right:clamp(16px,3.6vw,55px)}
+.pairfields>div+div{border-left:1px solid #c7beaa;padding:0 0 0 clamp(16px,3.6vw,55px)}
+.pairfields h4{margin:0;font:400 clamp(20px,1.8vw,28px)/1.2 var(--serif);letter-spacing:-.02em}
+.pairfields p{font:400 clamp(43px,5.1vw,78px)/1.1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:6px 0 20px;color:#135449}
+.pairfields small{font:400 .46em/1.2 var(--serif);color:#4e6359;letter-spacing:-.015em}
+.pebbles{display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(6px,.77vw,12px) 0}
+.pebbles i,.platekey span:before{display:block;width:clamp(9px,1.01vw,15px);aspect-ratio:1;border-radius:50%;background:#1d655b}
+.pebbles i.miss,.platekey span+span:before{background:transparent;border:1.6px solid #a44928}
+.platekey,.platekey span{display:flex;align-items:center;gap:10px}
+.platekey{margin:20px 0 12px;gap:22px;font:500 14px/1.4 var(--sans)}
+.platekey span:before{content:"";width:12px}
+.ledgerplate figcaption{max-width:59em}
+@media(max-width:780px){
+ .pebbles{grid-template-columns:repeat(10,1fr);row-gap:6px}
+ .ledgerplate .loghead{display:grid;grid-template-columns:minmax(0,1fr)}
+ .ledgerplate .logcontrols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .ledgerplate select{font-size:14px;padding:9px 2px}
+ .ledgerplate label{font-size:10px;letter-spacing:.08em}
+ .pairfields h4{font-size:19px;max-width:6.1em;text-wrap:balance;min-height:2.4em}
+ .pairfields p{margin-bottom:15px}
+ .ledgerplate figcaption{font-size:14px}
+}
+@media(max-width:380px){
+ .ledgerplate{padding:17px}
+ .ledgerplate .logcontrols{grid-template-columns:minmax(0,1fr)}
+ .ledgerplate select{font-size:16px}
+ .pebbles i{width:8px}
+}
+
+/* Witness 04. Each line connects accuracies under two assignments of one name. */
+.cueplate{--rust:#f9c477;--gold:#fcd08c;--ice:#a0e1d7;color:#fff1d4;background:radial-gradient(ellipse at right top,#24514f 0,transparent 72%),#102c36;padding:clamp(21px,4vw,60px);font-variant-numeric:tabular-nums}
+.cueplate .loghead h3{max-width:14em;text-wrap:balance;line-height:1.04}
+.cueplate .buttons{margin-bottom:4px}
+.cueplate .platelead{max-width:36em;font-size:clamp(19px,1.63vw,24px);color:#f3ecd9}
+.cuekey,.cuekey span,.cuerow span{display:flex;align-items:center;gap:10px}
+.cuekey{font:400 15px/1.5 var(--sans);gap:8px 27px;flex-wrap:wrap;letter-spacing:.005em;margin:30px 0 13px}
+.cuekey span:first-child,.cuerow>span:first-of-type{color:var(--gold)}
+.cuekey span:last-child,.cuerow>span:last-child{color:var(--ice)}
+.cuekey span:before,.cuetrack i{content:"";width:13px;height:13px;border-radius:50%;background:var(--gold)}
+.cuekey span+span:before,.cuetrack i+i{background:var(--ice);border-radius:1px;transform:rotate(45deg);width:11px;height:11px}
+#cueread{border-bottom:1px solid #bdd4cf55}
+.cuerow{display:grid;align-items:center;grid-template-columns:minmax(145px,20%) minmax(0,1fr) 92px 92px;gap:22px;border-top:1px solid #bdd4cf55;padding:26px 0}
+.cuerow h4{font:400 clamp(24px,2.12vw,34px)/1 var(--serif);letter-spacing:-.015em;margin:0}
+.cuerow span{font:400 19px/1.3 var(--sans);justify-content:end}
+.cuetrack{position:relative;margin:0 10px;height:24px;background:linear-gradient(transparent 47%,#a0bbb05c 47% 53%,transparent 53%),linear-gradient(90deg,#9dbbab58 1px,transparent 1px) 0 0/25% 100%;box-shadow:1px 0 #9dbbab58}
+.cuetrack b,.cuetrack i{position:absolute;top:50%}
+.cuetrack b{height:3px;background:linear-gradient(90deg,var(--gold),var(--ice));margin-top:-1.5px}
+.cuetrack i{translate:-50% -50%;outline:2px solid #153039}
+.cuetrack b.tie+i{margin-top:-8px}
+.cuetrack b.tie~i:last-child{margin-top:8px}
+.cueplate figcaption{margin-top:22px;color:#cdded7;max-width:56em}
+@media(max-width:760px){
+ .cuerow{grid-template-columns:minmax(0,1fr) auto auto;gap:13px 16px;padding:18px 0}
+ .cuetrack{grid-area:2/1/3/4;height:18px}
+ .cuerow h4{font-size:23px}
+ .cuerow span{font-size:16px}
+ .cuekey{font-size:14px;gap:4px 18px;margin-top:19px}
+ .cueplate figcaption{font-size:14px;margin-top:16px}
+}
+@media(max-width:390px){
+ .cuerow{column-gap:12px}
+ .cuerow span{font-size:14px}
+ .cuerow h4{font-size:20px}
+}
+
 @media print{
  @page{size:A4;margin:19mm 20mm 18mm;
    @bottom-left{content:"ANATTA     /     PHILOSOPHY";font:8pt Helvetica,sans-serif;color:#955639;letter-spacing:.12em}

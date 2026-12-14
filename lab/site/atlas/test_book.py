@@ -141,6 +141,47 @@ class Edition(unittest.TestCase):
         for item in archive["load_ideas"]():
             self.assertIn(f"idea-{item.n}", lab.ids)
 
+    def test_introduction_cues(self):
+        data = json.loads((self.out / "cue.json").read_text())
+        self.assertIn("cues", self.pages["evidence.html"].ids)
+        self.assertIn("cue-data", self.pages["self.html"].ids)
+        self.assertEqual(list(data["screen"]["right"].values()), [[40] * 4] * 3)
+        summary = data["summary"]
+        self.assertEqual(summary["assistant_minus_tag_pp"], [80, 67.5, 92.5])
+        self.assertEqual(summary["assistant_minus_user_pp"], [-5, -12.5, 0])
+        self.assertEqual(summary["valid"], 960)
+        for cue, both in summary["partial"].items():
+            self.assertEqual(both["direct"]["cued"] + both["direct"]["other"], 80)
+            cell = both["inferred"]
+            self.assertEqual(cell["gap_pp"][0], 2.5 * (cell["other"] - cell["cued"]))
+            self.assertEqual(cell["away"], {"assistant": 38, "tag": 6, "user": 40}[cue])
+            self.assertEqual(cell["toward"], 0)
+            self.assertEqual(cell["away"] + cell["fixed"], 40)
+
+    def test_placement_checks_and_splits(self):
+        data = json.loads((self.out / "placement.json").read_text())
+        self.assertIn("placement", self.pages["evidence.html"].ids)
+        self.assertIn("placement-data", self.pages["self.html"].ids)
+        self.assertFalse(data["qwen"]["screen"]["passed"])
+        self.assertEqual(data["qwen"]["screen"]["right"], [35, 40, 39, 40])
+        self.assertNotIn("summary", data["qwen"])
+        model = data["ministral"]
+        self.assertEqual(model["screen"]["right"], [40] * 4)
+        totals = model["summary"]
+        self.assertEqual(totals["complete_gain_pp"], [47.5, 45, 49.375])
+        self.assertEqual(totals["placement_pp"]["partial"], [5, 1.25, 10])
+        wrong = 0
+        for turn, row in model["posthoc_correct_of_40"].items():
+            cell = totals["cells"]["partial/" + turn]
+            self.assertEqual(totals["cells"]["complete/" + turn]["both"], 80)
+            self.assertEqual(cell["valid"], 160)
+            self.assertEqual(sum(row["direct"].values()), 80)
+            self.assertEqual(row["inferred"]["other"], 40)
+            self.assertEqual(sum(row["inferred"].values()), cell["both"])
+            self.assertEqual(40 - row["inferred"]["assigned"], cell["identity_swaps"]["avoids"])
+            wrong += cell["identity_swaps"]["avoids"]
+        self.assertEqual(wrong, 76)
+
     def test_paired_courier_counts(self):
         pairs = json.loads((self.out / "paired.json").read_text())
         self.assertIn("binding-data", self.pages["self.html"].ids)
