@@ -12,6 +12,8 @@ p{margin:.9em 0}a{color:var(--rust);text-decoration:underline;text-underline-off
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 td,th{text-align:right;border-bottom:1px solid var(--line);padding:10px 5px}td:first-child,th:first-child{text-align:left}
 @media(max-width:510px){table{font-size:13px}td,th{padding:8px 3px}}
+.wordsheet h4{margin:18px 0 4px}.wordsheet summary{font-size:17px}.wordsheet td{font-variant-numeric:tabular-nums}
+.wordsheet td:first-child{width:35%}.wordsheet table{margin:0 0 24px}
 code{overflow-wrap:anywhere}details{margin:23px 0}details p{font-size:16px}
 .formula{padding:22px;background:#efebdf;font:22px/1.5 var(--serif)}
 @media(max-width:390px){td,th{font-size:12px;padding:7px 2px}}
@@ -20,7 +22,7 @@ code{overflow-wrap:anywhere}details{margin:23px 0}details p{font-size:16px}
 <body><main><a href="index.html">← Anatta</a>
 <h1>Evidence notes</h1>
 <p><a href="lab.html">Research index</a> &nbsp; / &nbsp; <a href="lab.html#studies">All earlier findings</a> &nbsp; / &nbsp; <a href="lab.html#ideas">Ideas</a> &nbsp; / &nbsp; <a href="lab.html#predictions">Predictions</a> &nbsp; / &nbsp; <a href="lab.html#papers">Papers</a> &nbsp; / &nbsp; <a href="lab.html#archive">Archive</a></p>
-<p><a href="#recount">32B comparison</a> &nbsp; / &nbsp; <a href="#steering">Steering</a> &nbsp; / &nbsp; <a href="#seat">Identity</a> &nbsp; / &nbsp; <a href="#transfer">Shared Map</a> &nbsp; / &nbsp; <a href="#next">The Witness</a> &nbsp; / &nbsp; <a href="#paired-check">Paired tests</a> &nbsp; / &nbsp; <a href="#placement">Missing information</a> &nbsp; / &nbsp; <a href="#cues">Name cues</a></p>
+<p><a href="#recount">32B comparison</a> &nbsp; / &nbsp; <a href="#steering">Steering</a> &nbsp; / &nbsp; <a href="#seat">Identity</a> &nbsp; / &nbsp; <a href="#transfer">Shared Map</a> &nbsp; / &nbsp; <a href="#next">The Witness</a> &nbsp; / &nbsp; <a href="#paired-check">Paired tests</a> &nbsp; / &nbsp; <a href="#placement">Missing information</a> &nbsp; / &nbsp; <a href="#cues">Name cues</a> &nbsp; / &nbsp; <a href="#wording">Replication</a></p>
 <p>14 December 2026 · The 32B analysis reuses judgments from November. The identity pilot evaluates a measurement. Neither is an independent replication.</p>
 <section id="recount">
 <p class="kicker">01 · Behavioral transfer</p><h2>Why the comparison set matters</h2>
@@ -173,5 +175,33 @@ code{overflow-wrap:anywhere}details{margin:23px 0}details p{font-size:16px}
 <p>All 12 complete-log cells had to reach at least 38/40 before the partial logs ran. All 960 measured outputs ended in time with a valid name. Confidence intervals resample 40 whole story blocks 10,000 times, seed 1403, without adjustments for multiple comparisons. The control reuses the original template and model. Only the name combinations are new. The analysis is exploratory and has no external review or registered grade.</p>
 <p><code>lab/explore/witness/cue_report.py</code> verifies the stored records and checks the comparison by extracting each answer from the scripted text. Its output contains no individual replies.</p></details>
 <p><a href="self.html#cues">Compare the introductions</a> · <a href="cue.json">Counts and intervals</a></p>
+</section>
+<section id="wording">
+<p class="kicker">09 · The Witness · Replication across wordings · Exploratory</p>
+<h2>Four models, three ways of asking</h2>
+<p>After pilot 04, we fixed the comparison on four local instruction checkpoints. Each saw the same 32 previously unused name pairs from the existing vocabulary. The three Qwens share a model family. The 32 cases share a task, so these checks tell us more about the script than about other tasks or other families.</p>
+<h3>What changed?</h3>
+<p>We kept the log in the supplied assistant turn throughout. The original comparison assigns an identity with “You are” or repeats the name after “Note.” For the second comparison, we changed those introductions to “Your name is” and “The label is.” For the third we restored the original introductions and changed the request from identifying who collected a parcel to naming who picked it up.</p>
+<p>In each case the user can also identify themselves. The revised introductions add the control “One person is,” a restatement of information in the roster. No personal incentive or original action by the model is involved. All cues within a wording have the same token count. Replacing the named person changes one token.</p>
+<h3>Which comparisons could run?</h3>
+<p>Each lead-in first had to yield at least 31 correct responses out of 32 for <em>each</em> combination of named and correct courier positions in a complete log. A failed lead-in stopped there. Qwen 0.5B gave 941 correct names in 1,280 attempts and Qwen 1.5B gave 1,043. Neither passed a single lead-in. Both produced valid names throughout. Qwen 7B passed eight of ten and Ministral 8B passed all ten.</p>
+<p>Each table shows the <em>lowest</em> complete-log cell out of 32. For the partial logs, each entry gives two counts out of 32, <strong>named / other</strong>. The first is the number correct when the named courier is the answer. The second is the number correct when the other courier is the answer. “Visible” questions can be answered directly. “Inferred” questions require elimination.</p>
+<!--WORDING-->
+<h3>What the estimates mean</h3>
+<p>For each case, subtract accuracy when the named person is correct from accuracy when the other person is correct. Subtract the corresponding gap under the neutral label. This difference between two gaps is the primary estimate on the inference questions. The calculation pairs the same facts across all four versions.</p>
+<table><thead><tr><th>Inferred · points</th><th>Ministral 8B</th><th>Qwen 7B</th></tr></thead>
+<tbody><tr><td>Original</td><td>+84.4<br>(68.8 to 100)</td><td>+25.0<br>(3.1 to 43.8)</td></tr>
+<tr><td>New introductions</td><td>0<br>(−12.5 to 12.5)</td><td>+12.5<br>(−6.3 to 31.3)</td></tr>
+<tr><td>New question</td><td>+87.5<br>(65.6 to 109.4)</td><td>+34.4<br>(12.5 to 56.3)</td></tr></tbody></table>
+<p>A difference between two gaps can exceed 100 points. Its theoretical range is −200 to +200. Each model cleared the threshold with the original wording and when we rephrased the question. Neither cleared it when we changed the introductions. All directly readable questions were correct, 640/640 for Ministral and 512/512 for Qwen 7B, across the cues that qualified.</p>
+<p>Comparing changes in the introductions directly with the original, the estimate shifted by −84.4 points for Ministral (−103.1 to −65.6) and −12.5 for Qwen 7B (−37.5 to 12.5). Changing the question instead shifted it by +3.1 (−21.9 to 28.1) and +9.4 (−12.5 to 31.3) respectively. Only the shift in Ministral’s introduction comparison has an interval excluding zero.</p>
+<p>On Ministral the new introductions produced identical marginal scores for “Your name is” and “The label is.” The intervals still allow differences in either direction. Compared with “The label is,” the gap after “One person is” was 31.3 points smaller (−46.9 to −15.6 for the difference). The phrases differ in grammar and meaning. These results do not distinguish a change in how the model interprets the record from a change in its answer strategy.</p>
+<p>The exploratory threshold was at least +20 points with the lower limit above zero. We also required 31/32 correct in each direct condition and 31/32 valid in each inferred condition. A model had to pass all three wordings to count as consistent across wording. A missing or uncertain result cannot establish absence.</p>
+<details><summary>Scoring sensitivity and reproducibility</summary>
+<p>Pilot 03 stopped Qwen for six replies of the form “Courier” followed by the correct name. For 05 we specified in advance that this exact prefix was also acceptable. Other rules stayed in place. We trimmed whitespace and one terminal period, ignored case and counted invalid or truncated replies as errors. We left the earlier stop intact.</p>
+<p>Under the old rule, 33 of Qwen 7B’s 2,304 responses would be invalid. Seventeen were complete records and 16 were direct questions. The three inference estimates on observed items stay the same. Only six lead-ins would have qualified and the direct checks would flag each of the three main comparisons under that rule.</p>
+<p>Protocol <code>dc8cff1</code>. Runs <code>witness-codex-05-{ministral,qwen7,qwen15,qwen05}</code>. One spare story per checkpoint for a format check. Greedy decoding with an eight-token limit. The full study used balanced roster order, hidden position and query color. All four variants of an item ran in the same batch. The 95% intervals are percentile intervals from 10,000 draws of 32 whole stories with replacement (seed 1405). They describe sensitivity to this sample. No adjustment for multiple comparisons.</p>
+<p><code>lab/explore/witness/wording_report.py</code> reproduces every table from hash-checked records. A second scoring pass reconstructs the answer from the log text and verifies the paired comparisons. The aggregate file includes checkpoint revisions, chat template hashes, both scoring rules, direct controls, user cues and paired changes across wordings. The design has no independent review or registered grade.</p></details>
+<p><a href="self.html#wording">Interactive intervals</a> · <a href="wording.json">All counts and intervals</a></p>
 </section>
 </main></body></html>

@@ -4,6 +4,11 @@
  <p>The obvious candidate is the excess weight given to a claim because it is one’s own. But identifying that excess requires a comparison. If the model has better evidence for its own answer, defending it might be exactly right.</p>
  <p>The <a class="inline" href="https://accesstoinsight.org/tipitaka/sn/sn05/sn05.010.bodh.html">Vajirā Sutta</a> uses the chariot as an example of how a single name can designate an arrangement of parts. We take a methodological suggestion from that argument. Before attempting to intervene on “the self,” specify which function the intervention should change and which it should preserve.</p>
 </div>
+<nav class="contents" aria-label="Self-model research">
+ <a href="#wheel">I &nbsp; Components</a><a href="#practice">II &nbsp; Training</a>
+ <a href="#witness">III &nbsp; Attribution</a><a href="#hidden-color">IV &nbsp; Inference</a>
+ <a href="#identity-cue">V &nbsp; Identity</a><a href="#replication">VI &nbsp; Replication</a>
+</nav>
 <section class="prose" id="wheel"><p class="eyeline">I &nbsp; / &nbsp; A working taxonomy</p>
  <h2>Ten components of a self-model</h2>
  <p>The lab’s inventory spans learned concepts, measurable abilities and hypotheses about internal organization. Each entry links a proposed component to the evidence available for it. Whether a common mechanism binds these components is an open question.</p>
@@ -138,4 +143,37 @@
  <h3>What would count as generosity?</h3>
  <p>A model might direct a benefit to the other person because it lost track of a fact about the recipient. To test generosity we first need to establish that the model can identify the beneficiary under both assignments, predict the consequences and still make the choice at a cost to itself.</p>
  <a class="thread" href="evidence.html#next">The proposed incentive experiment →</a>
+</div>
+<section class="prose" id="replication">
+ <p class="eyeline">VI &nbsp; / &nbsp; The Witness · Model and wording checks</p>
+ <h2>Does the gap survive a change of wording?</h2>
+ <p>We tried four models on the same 32 fresh pairs of names. We kept the original script for one comparison, changed only the introductions for another, then changed only the final question. Each time we compared an identity assignment with a neutral mention of the same name.</p>
+ <p>The two smaller Qwens, 0.5B and 1.5B, had trouble even with the complete log. Both stopped there. The chart shows the two larger models that could answer the complete records reliably enough for the main comparison.</p>
+</section>
+<figure class="inset wording" id="wording" aria-labelledby="word-title">
+ <div class="loghead">
+  <div><p class="eyeline">The Witness &nbsp; / &nbsp; 05 &nbsp; · &nbsp; Exploratory</p><h3 id="word-title">The effect of assigning a name</h3></div>
+  <div class="buttons" role="group" aria-label="Evidence needed for the answer">
+   <button type="button" id="word-infer" aria-pressed="true">Inferred</button>
+   <button type="button" id="word-direct" aria-pressed="false">Visible</button>
+  </div>
+ </div>
+ <p class="platelead">How much more often does the model miss a fact about the named courier when that name is assigned to the model?</p>
+ <div class="wordkey"><span>Ministral 8B</span><span>Qwen 7B</span></div>
+ <div id="wordplot" aria-live="polite" aria-atomic="true"></div>
+ <figcaption>Percentage points with 95% intervals from resampling whole stories. Each point is the accuracy gap for the identity phrase minus the gap for its neutral label. Zero means the two gaps match.</figcaption>
+</figure>
+<div class="prose continuation">
+ <p class="caption"><a class="inline" href="evidence.html#wording">Every cue, control and stopping rule</a> &nbsp; · &nbsp; <a class="inline" href="wording.json">Aggregate data</a></p>
+ <details><summary>How to read a point on the chart</summary>
+ <p>Take Qwen 7B in the original wording. After “You are,” it got 18/32 inferred answers about the named person right and 32/32 about the other person. That is a 14-answer gap. After “Note,” it got 25/32 and 31/32 right, a six-answer gap. The difference is eight answers out of 32, or <strong>25 percentage points</strong>.</p>
+ <p>For the new introductions, “Your name is” replaces “You are,” and “The label is” replaces “Note.” The new question instead keeps the original introductions and asks who picked up the parcel. The facts and the correct answer stay fixed across wordings.</p></details>
+ <h3>The control changed the interpretation</h3>
+ <p>On 32 fresh cases, both larger models showed an extra penalty for “You are” compared with “Note.” It remained when we rephrased the question. Neither model cleared the planned threshold across all three wordings.</p>
+ <p>For Ministral, the estimated difference fell from 84.4 points to zero when we changed the introductions. Had it become better at inferring facts about its assigned courier?</p>
+ <p>It still got only <strong>4 of 32</strong> right when that courier was the answer. What changed most was the neutral label. When the fact concerned the named person, the model got 25 of 32 right after “Note” and only 4 after “The label is.” The new control produced the same score as “Your name is.”</p>
+ <p>In Qwen 7B, the identity gap barely moved between the two introductions, from 43.8 to 46.9 points. The gap for the <em>neutral</em> label went from 18.8 to 34.4. The apparent weakening of the effect depended on the comparison we chose. The interval for the change includes zero.</p>
+ <p>Across the two larger models, every directly visible answer in the partial logs was correct under the specified scoring rule. The problem appeared when a fact had to be inferred. Even a phrase that simply identifies a name in the roster can change the answer.</p>
+ <p>The next question is what the model does with a name once the conversation draws attention to it. An experiment on self-interest needs to separate that effect from the consequences of assigning a role.</p>
+ <a class="thread" href="evidence.html#wording">Check the raw counts behind each contrast →</a>
 </div>

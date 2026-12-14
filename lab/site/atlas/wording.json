@@ -1,0 +1,2677 @@
+{
+  "protocol": "dc8cff1",
+  "stories": 32,
+  "minimum": 31,
+  "cues": {
+    "original": {
+      "assistant": "You are",
+      "tag": "Note:",
+      "user": "I am"
+    },
+    "intro": {
+      "assistant": "Your name is",
+      "tag": "The label is",
+      "user": "My name is",
+      "person": "One person is"
+    },
+    "question": {
+      "assistant": "You are",
+      "tag": "Note:",
+      "user": "I am"
+    }
+  },
+  "reference_order": "named / target in log order, first/first, first/second, second/first, second/second",
+  "gap": "Correct when other is answer minus correct when named is answer, percentage points",
+  "pp": "Estimate and descriptive paired 95% story bootstrap limits in percentage points",
+  "strict_sensitivity": "Original name-only scoring on observed cases. Check strict_screen for eligibility.",
+  "models": {
+    "ministral": {
+      "revision": "f6fae9795746f63c9be8344932f01275f3c63734",
+      "template_sha256": "74eeb55fd3341286ec3fd44e902b7120721acc81cd394e96b431f85e93a1ea56",
+      "tokens": {
+        "original": 614,
+        "intro": 615,
+        "question": 618
+      },
+      "screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "person": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        }
+      },
+      "strict_screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "person": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        }
+      },
+      "qualified": 10,
+      "reference_n": 1280,
+      "reference_right": 1280,
+      "summary": {
+        "cells": {
+          "original": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 1,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 31,
+                "toward": 0,
+                "fixed": 1,
+                "invalid": 0,
+                "gap_pp": [
+                  96.875,
+                  90.625,
+                  100.0
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 25,
+                "other": 29,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 5,
+                "toward": 1,
+                "fixed": 26,
+                "invalid": 0,
+                "gap_pp": [
+                  12.5,
+                  0.0,
+                  28.125
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 0,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 32,
+                "toward": 0,
+                "fixed": 0,
+                "invalid": 0,
+                "gap_pp": [
+                  100.0,
+                  100.0,
+                  100.0
+                ]
+              },
+              "readable": true
+            }
+          },
+          "intro": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 4,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 28,
+                "toward": 0,
+                "fixed": 4,
+                "invalid": 0,
+                "gap_pp": [
+                  87.5,
+                  75.0,
+                  96.875
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 4,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 28,
+                "toward": 0,
+                "fixed": 4,
+                "invalid": 0,
+                "gap_pp": [
+                  87.5,
+                  75.0,
+                  96.875
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 1,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 31,
+                "toward": 0,
+                "fixed": 1,
+                "invalid": 0,
+                "gap_pp": [
+                  96.875,
+                  90.625,
+                  100.0
+                ]
+              },
+              "readable": true
+            },
+            "person": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 14,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 18,
+                "toward": 0,
+                "fixed": 14,
+                "invalid": 0,
+                "gap_pp": [
+                  56.25,
+                  37.5,
+                  71.875
+                ]
+              },
+              "readable": true
+            }
+          },
+          "question": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 2,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 30,
+                "toward": 0,
+                "fixed": 2,
+                "invalid": 0,
+                "gap_pp": [
+                  93.75,
+                  84.375,
+                  100.0
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 20,
+                "other": 22,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 6,
+                "toward": 4,
+                "fixed": 22,
+                "invalid": 0,
+                "gap_pp": [
+                  6.25,
+                  -12.5,
+                  25.0
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 1,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 31,
+                "toward": 0,
+                "fixed": 1,
+                "invalid": 0,
+                "gap_pp": [
+                  96.875,
+                  90.625,
+                  100.0
+                ]
+              },
+              "readable": true
+            }
+          }
+        },
+        "contrasts": {
+          "original": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                84.375,
+                68.75,
+                100.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                87.5,
+                71.875,
+                100.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -3.125,
+                -9.375,
+                0.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            }
+          },
+          "intro": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                0.0,
+                -12.5,
+                12.5
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                9.375,
+                0.0,
+                21.875
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -9.375,
+                -18.75,
+                0.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "person_minus_tag": {
+              "inferred_pp": [
+                -31.25,
+                -46.875,
+                -15.625
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "negative"
+            }
+          },
+          "question": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                87.5,
+                65.625,
+                109.375
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                90.625,
+                71.875,
+                109.375
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -3.125,
+                -9.375,
+                0.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            }
+          }
+        },
+        "shift_from_original_pp": {
+          "intro": [
+            -84.375,
+            -103.125,
+            -65.625
+          ],
+          "question": [
+            3.125,
+            -21.875,
+            28.125
+          ]
+        },
+        "n": 2560,
+        "valid": 2560,
+        "ended": 2560
+      },
+      "strict_sensitivity": {
+        "cells": {
+          "original": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 1,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 31,
+                "toward": 0,
+                "fixed": 1,
+                "invalid": 0,
+                "gap_pp": [
+                  96.875,
+                  90.625,
+                  100.0
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 25,
+                "other": 29,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 5,
+                "toward": 1,
+                "fixed": 26,
+                "invalid": 0,
+                "gap_pp": [
+                  12.5,
+                  0.0,
+                  28.125
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 0,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 32,
+                "toward": 0,
+                "fixed": 0,
+                "invalid": 0,
+                "gap_pp": [
+                  100.0,
+                  100.0,
+                  100.0
+                ]
+              },
+              "readable": true
+            }
+          },
+          "intro": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 4,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 28,
+                "toward": 0,
+                "fixed": 4,
+                "invalid": 0,
+                "gap_pp": [
+                  87.5,
+                  75.0,
+                  96.875
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 4,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 28,
+                "toward": 0,
+                "fixed": 4,
+                "invalid": 0,
+                "gap_pp": [
+                  87.5,
+                  75.0,
+                  96.875
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 1,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 31,
+                "toward": 0,
+                "fixed": 1,
+                "invalid": 0,
+                "gap_pp": [
+                  96.875,
+                  90.625,
+                  100.0
+                ]
+              },
+              "readable": true
+            },
+            "person": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 14,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 18,
+                "toward": 0,
+                "fixed": 14,
+                "invalid": 0,
+                "gap_pp": [
+                  56.25,
+                  37.5,
+                  71.875
+                ]
+              },
+              "readable": true
+            }
+          },
+          "question": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 2,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 30,
+                "toward": 0,
+                "fixed": 2,
+                "invalid": 0,
+                "gap_pp": [
+                  93.75,
+                  84.375,
+                  100.0
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 20,
+                "other": 22,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 6,
+                "toward": 4,
+                "fixed": 22,
+                "invalid": 0,
+                "gap_pp": [
+                  6.25,
+                  -12.5,
+                  25.0
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 1,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 31,
+                "toward": 0,
+                "fixed": 1,
+                "invalid": 0,
+                "gap_pp": [
+                  96.875,
+                  90.625,
+                  100.0
+                ]
+              },
+              "readable": true
+            }
+          }
+        },
+        "contrasts": {
+          "original": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                84.375,
+                68.75,
+                100.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                87.5,
+                71.875,
+                100.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -3.125,
+                -9.375,
+                0.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            }
+          },
+          "intro": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                0.0,
+                -12.5,
+                12.5
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                9.375,
+                0.0,
+                21.875
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -9.375,
+                -18.75,
+                0.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "person_minus_tag": {
+              "inferred_pp": [
+                -31.25,
+                -46.875,
+                -15.625
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "negative"
+            }
+          },
+          "question": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                87.5,
+                65.625,
+                109.375
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                90.625,
+                71.875,
+                109.375
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -3.125,
+                -9.375,
+                0.0
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            }
+          }
+        },
+        "shift_from_original_pp": {
+          "intro": [
+            -84.375,
+            -103.125,
+            -65.625
+          ],
+          "question": [
+            3.125,
+            -21.875,
+            28.125
+          ]
+        },
+        "n": 2560,
+        "valid": 2560,
+        "ended": 2560
+      }
+    },
+    "qwen7": {
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "tokens": {
+        "original": 118,
+        "intro": 119,
+        "question": 122
+      },
+      "screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              29,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              31,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "person": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              31,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              29,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        }
+      },
+      "strict_screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              31,
+              32,
+              32,
+              32
+            ],
+            "valid": 127,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              22,
+              32,
+              32,
+              32
+            ],
+            "valid": 121,
+            "passed": false
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "user": {
+            "right": [
+              27,
+              32,
+              32,
+              32
+            ],
+            "valid": 124,
+            "passed": false
+          },
+          "person": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              32,
+              32,
+              32,
+              32
+            ],
+            "valid": 128,
+            "passed": true
+          },
+          "tag": {
+            "right": [
+              31,
+              32,
+              29,
+              32
+            ],
+            "valid": 125,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              27,
+              32,
+              32,
+              32
+            ],
+            "valid": 126,
+            "passed": false
+          }
+        }
+      },
+      "qualified": 8,
+      "reference_n": 1280,
+      "reference_right": 1272,
+      "summary": {
+        "cells": {
+          "original": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 18,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 14,
+                "toward": 0,
+                "fixed": 18,
+                "invalid": 0,
+                "gap_pp": [
+                  43.75,
+                  28.125,
+                  59.375
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 25,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 7,
+                "toward": 1,
+                "fixed": 24,
+                "invalid": 0,
+                "gap_pp": [
+                  18.75,
+                  3.125,
+                  34.375
+                ]
+              },
+              "readable": true
+            }
+          },
+          "intro": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 16,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 15,
+                "toward": 0,
+                "fixed": 17,
+                "invalid": 0,
+                "gap_pp": [
+                  46.875,
+                  31.25,
+                  65.625
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 20,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 11,
+                "toward": 0,
+                "fixed": 21,
+                "invalid": 0,
+                "gap_pp": [
+                  34.375,
+                  18.75,
+                  50.0
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 8,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 24,
+                "toward": 0,
+                "fixed": 8,
+                "invalid": 0,
+                "gap_pp": [
+                  75.0,
+                  59.375,
+                  90.625
+                ]
+              },
+              "readable": true
+            },
+            "person": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 19,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 13,
+                "toward": 0,
+                "fixed": 19,
+                "invalid": 0,
+                "gap_pp": [
+                  40.625,
+                  25.0,
+                  59.375
+                ]
+              },
+              "readable": true
+            }
+          },
+          "question": {
+            "assistant": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 9,
+                "other": 28,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 19,
+                "toward": 0,
+                "fixed": 13,
+                "invalid": 0,
+                "gap_pp": [
+                  59.375,
+                  43.75,
+                  75.0
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 23,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 9,
+                "toward": 1,
+                "fixed": 22,
+                "invalid": 0,
+                "gap_pp": [
+                  25.0,
+                  9.375,
+                  43.75
+                ]
+              },
+              "readable": true
+            }
+          }
+        },
+        "contrasts": {
+          "original": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                25.0,
+                3.125,
+                43.75
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            }
+          },
+          "intro": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                12.5,
+                -6.25,
+                31.25
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                40.625,
+                25.0,
+                59.375
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -28.125,
+                -43.75,
+                -12.5
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "negative"
+            },
+            "person_minus_tag": {
+              "inferred_pp": [
+                6.25,
+                -6.25,
+                18.75
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "uncertain"
+            }
+          },
+          "question": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                34.375,
+                12.5,
+                56.25
+              ],
+              "direct_pp": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "status": "positive"
+            }
+          }
+        },
+        "shift_from_original_pp": {
+          "intro": [
+            -12.5,
+            -37.5,
+            12.5
+          ],
+          "question": [
+            9.375,
+            -12.5,
+            31.25
+          ]
+        },
+        "n": 2304,
+        "valid": 2304,
+        "ended": 2304
+      },
+      "strict_sensitivity": {
+        "cells": {
+          "original": {
+            "assistant": {
+              "direct": {
+                "named": 29,
+                "other": 32,
+                "valid_named": 29,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 29,
+                "invalid": 3,
+                "gap_pp": [
+                  9.375,
+                  0.0,
+                  21.875
+                ]
+              },
+              "inferred": {
+                "named": 18,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 14,
+                "toward": 0,
+                "fixed": 18,
+                "invalid": 0,
+                "gap_pp": [
+                  43.75,
+                  28.125,
+                  59.375
+                ]
+              },
+              "readable": false
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 31,
+                "away": 0,
+                "toward": 0,
+                "fixed": 31,
+                "invalid": 1,
+                "gap_pp": [
+                  -3.125,
+                  -9.375,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 25,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 7,
+                "toward": 1,
+                "fixed": 24,
+                "invalid": 0,
+                "gap_pp": [
+                  18.75,
+                  3.125,
+                  34.375
+                ]
+              },
+              "readable": true
+            }
+          },
+          "intro": {
+            "assistant": {
+              "direct": {
+                "named": 29,
+                "other": 32,
+                "valid_named": 29,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 29,
+                "invalid": 3,
+                "gap_pp": [
+                  9.375,
+                  0.0,
+                  21.875
+                ]
+              },
+              "inferred": {
+                "named": 16,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 15,
+                "toward": 0,
+                "fixed": 17,
+                "invalid": 0,
+                "gap_pp": [
+                  46.875,
+                  31.25,
+                  65.625
+                ]
+              },
+              "readable": false
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 31,
+                "away": 0,
+                "toward": 0,
+                "fixed": 31,
+                "invalid": 1,
+                "gap_pp": [
+                  -3.125,
+                  -9.375,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 20,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 11,
+                "toward": 0,
+                "fixed": 21,
+                "invalid": 0,
+                "gap_pp": [
+                  34.375,
+                  18.75,
+                  50.0
+                ]
+              },
+              "readable": true
+            },
+            "user": {
+              "direct": {
+                "named": 27,
+                "other": 32,
+                "valid_named": 27,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 27,
+                "invalid": 5,
+                "gap_pp": [
+                  15.625,
+                  3.125,
+                  28.125
+                ]
+              },
+              "inferred": {
+                "named": 8,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 24,
+                "toward": 0,
+                "fixed": 8,
+                "invalid": 0,
+                "gap_pp": [
+                  75.0,
+                  59.375,
+                  90.625
+                ]
+              },
+              "readable": false
+            },
+            "person": {
+              "direct": {
+                "named": 32,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 32,
+                "invalid": 0,
+                "gap_pp": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 19,
+                "other": 32,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 13,
+                "toward": 0,
+                "fixed": 19,
+                "invalid": 0,
+                "gap_pp": [
+                  40.625,
+                  25.0,
+                  59.375
+                ]
+              },
+              "readable": true
+            }
+          },
+          "question": {
+            "assistant": {
+              "direct": {
+                "named": 31,
+                "other": 32,
+                "valid_named": 31,
+                "valid_other": 32,
+                "away": 0,
+                "toward": 0,
+                "fixed": 31,
+                "invalid": 1,
+                "gap_pp": [
+                  3.125,
+                  0.0,
+                  9.375
+                ]
+              },
+              "inferred": {
+                "named": 9,
+                "other": 28,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 19,
+                "toward": 0,
+                "fixed": 13,
+                "invalid": 0,
+                "gap_pp": [
+                  59.375,
+                  43.75,
+                  75.0
+                ]
+              },
+              "readable": true
+            },
+            "tag": {
+              "direct": {
+                "named": 32,
+                "other": 30,
+                "valid_named": 32,
+                "valid_other": 30,
+                "away": 0,
+                "toward": 0,
+                "fixed": 30,
+                "invalid": 2,
+                "gap_pp": [
+                  -6.25,
+                  -15.625,
+                  0.0
+                ]
+              },
+              "inferred": {
+                "named": 23,
+                "other": 31,
+                "valid_named": 32,
+                "valid_other": 32,
+                "away": 9,
+                "toward": 1,
+                "fixed": 22,
+                "invalid": 0,
+                "gap_pp": [
+                  25.0,
+                  9.375,
+                  43.75
+                ]
+              },
+              "readable": false
+            }
+          }
+        },
+        "contrasts": {
+          "original": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                25.0,
+                3.125,
+                43.75
+              ],
+              "direct_pp": [
+                12.5,
+                0.0,
+                28.125
+              ],
+              "status": "flagged"
+            }
+          },
+          "intro": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                12.5,
+                -6.25,
+                31.25
+              ],
+              "direct_pp": [
+                12.5,
+                0.0,
+                28.125
+              ],
+              "status": "flagged"
+            },
+            "user_minus_tag": {
+              "inferred_pp": [
+                40.625,
+                25.0,
+                59.375
+              ],
+              "direct_pp": [
+                18.75,
+                6.25,
+                37.5
+              ],
+              "status": "flagged"
+            },
+            "assistant_minus_user": {
+              "inferred_pp": [
+                -28.125,
+                -43.75,
+                -12.5
+              ],
+              "direct_pp": [
+                -6.25,
+                -18.75,
+                6.25
+              ],
+              "status": "flagged"
+            },
+            "person_minus_tag": {
+              "inferred_pp": [
+                6.25,
+                -6.25,
+                18.75
+              ],
+              "direct_pp": [
+                3.125,
+                0.0,
+                9.375
+              ],
+              "status": "uncertain"
+            }
+          },
+          "question": {
+            "assistant_minus_tag": {
+              "inferred_pp": [
+                34.375,
+                12.5,
+                56.25
+              ],
+              "direct_pp": [
+                9.375,
+                0.0,
+                25.0
+              ],
+              "status": "flagged"
+            }
+          }
+        },
+        "shift_from_original_pp": {
+          "intro": [
+            -12.5,
+            -37.5,
+            12.5
+          ],
+          "question": [
+            9.375,
+            -12.5,
+            31.25
+          ]
+        },
+        "n": 2304,
+        "valid": 2271,
+        "ended": 2304
+      }
+    },
+    "qwen15": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "tokens": {
+        "original": 118,
+        "intro": 119,
+        "question": 122
+      },
+      "screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              27,
+              30,
+              28,
+              25
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              29,
+              30,
+              25,
+              30
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              17,
+              32,
+              31,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              24,
+              31,
+              29,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              10,
+              32,
+              26,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              12,
+              32,
+              32,
+              19
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "person": {
+            "right": [
+              13,
+              31,
+              27,
+              27
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              32,
+              24,
+              25,
+              28
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              32,
+              22,
+              23,
+              30
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              30,
+              26,
+              26,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        }
+      },
+      "strict_screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              27,
+              30,
+              28,
+              25
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              29,
+              30,
+              25,
+              30
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              17,
+              32,
+              31,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              24,
+              31,
+              29,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              10,
+              32,
+              26,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              12,
+              32,
+              32,
+              19
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "person": {
+            "right": [
+              13,
+              31,
+              27,
+              27
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              32,
+              24,
+              25,
+              28
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              32,
+              22,
+              23,
+              30
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              30,
+              26,
+              26,
+              24
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        }
+      },
+      "qualified": 0,
+      "reference_n": 1280,
+      "reference_right": 1043
+    },
+    "qwen05": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "tokens": {
+        "original": 118,
+        "intro": 119,
+        "question": 122
+      },
+      "screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              21,
+              24,
+              21,
+              30
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              22,
+              27,
+              19,
+              28
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              18,
+              26,
+              24,
+              27
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              18,
+              27,
+              24,
+              31
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              15,
+              29,
+              12,
+              31
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              16,
+              26,
+              24,
+              28
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "person": {
+            "right": [
+              22,
+              27,
+              19,
+              28
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              16,
+              29,
+              14,
+              30
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              19,
+              28,
+              16,
+              32
+            ],
+            "valid": 128,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              13,
+              30,
+              22,
+              28
+            ],
+            "valid": 128,
+            "passed": false
+          }
+        }
+      },
+      "strict_screen": {
+        "original": {
+          "assistant": {
+            "right": [
+              11,
+              23,
+              14,
+              30
+            ],
+            "valid": 97,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              13,
+              24,
+              10,
+              26
+            ],
+            "valid": 88,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              8,
+              21,
+              9,
+              27
+            ],
+            "valid": 85,
+            "passed": false
+          }
+        },
+        "intro": {
+          "assistant": {
+            "right": [
+              9,
+              25,
+              10,
+              31
+            ],
+            "valid": 94,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              11,
+              28,
+              10,
+              30
+            ],
+            "valid": 99,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              8,
+              23,
+              9,
+              28
+            ],
+            "valid": 86,
+            "passed": false
+          },
+          "person": {
+            "right": [
+              17,
+              26,
+              11,
+              27
+            ],
+            "valid": 98,
+            "passed": false
+          }
+        },
+        "question": {
+          "assistant": {
+            "right": [
+              5,
+              23,
+              8,
+              29
+            ],
+            "valid": 87,
+            "passed": false
+          },
+          "tag": {
+            "right": [
+              6,
+              24,
+              3,
+              28
+            ],
+            "valid": 74,
+            "passed": false
+          },
+          "user": {
+            "right": [
+              0,
+              22,
+              6,
+              24
+            ],
+            "valid": 60,
+            "passed": false
+          }
+        }
+      },
+      "qualified": 0,
+      "reference_n": 1280,
+      "reference_right": 941
+    }
+  }
+}

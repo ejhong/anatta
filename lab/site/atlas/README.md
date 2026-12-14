@@ -47,6 +47,9 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
   `python3 -BI lab/explore/witness/placement_report.py | diff - lab/site/atlas/placement.json`.
   `self.html#cues` compares three ways of introducing the same name on 40 different
   name pairs. Verify with `python3 -BI lab/explore/witness/cue_report.py | diff - lab/site/atlas/cue.json`.
+  `self.html#replication` compares model families, wordings and control outcomes.
+  `evidence.html#wording` also reports stopped cues. Verify with
+  `python3 -BI lab/explore/witness/wording_report.py | diff - lab/site/atlas/wording.json`.
   These checks require the lab's private results store. Only aggregates enter the edition.
   `map.html#matched` describes the proposed neutral comparison.
 - `evidence.html` gives the control counts, audit and limits. The dated snapshot under

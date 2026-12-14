@@ -389,3 +389,51 @@ function reportCues(){
   draw('inferred');
 }
 if(el('cue-data'))reportCues();
+
+function reportWording(){
+  const data=JSON.parse(el('wording-data').textContent).models;
+  const rows=[['original','Original wording'],['intro','New introductions'],['question','New question']];
+  const plot=el('wordplot');
+  const value=x=>x===0?'0':(x<0?'−':'+')+Math.abs(x).toFixed(1);
+  const models=[['ministral','Ministral 8B'],['qwen7','Qwen 7B']];
+  const get=(id,f,mode)=>data[id].summary.contrasts[f].assistant_minus_tag[mode+'_pp'];
+  const limits=rows.flatMap(([f])=>models.flatMap(([id])=>get(id,f,'inferred')));
+  const low=Math.min(-25,25*Math.floor(Math.min(...limits)/25));
+  const high=Math.max(100,25*Math.ceil(Math.max(...limits)/25));
+  const unit=100/(high-low);
+  const place=x=>((x-low)*unit)+'%';
+  const elem=(tag,cls,t='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;return n};
+  function draw(mode){
+    el('word-infer').setAttribute('aria-pressed',mode==='inferred');
+    el('word-direct').setAttribute('aria-pressed',mode==='direct');
+    const scale=elem('div','wordaxis'), ruler=elem('div','wordruler');
+    scale.append(elem('div','','Wording'),ruler,elem('div','','Estimate / 95% interval'));
+    for(let tick=low;tick<=high;tick+=25){
+      const label=elem('span','',String(tick).replace('-','−'));
+      label.style.left=place(tick);
+      ruler.append(label);
+    }
+    plot.style.setProperty('--zero',place(0));
+    plot.style.setProperty('--step',(25*unit)+'%');
+    plot.replaceChildren(scale);
+    for(const [f,title] of rows){
+      const block=elem('div','wordgroup');
+      block.append(elem('h4','',title));
+      for(const [id,model] of models){
+        const [point,lo,hi]=get(id,f,mode),line=elem('div','wordrange '+id);
+        line.setAttribute('aria-hidden','true');
+        const bar=elem('i',''),mark=elem('b','');
+        bar.style.left=place(lo);bar.style.width=(unit*(hi-lo))+'%';mark.style.left=place(point);
+        line.append(bar,mark);
+        const label=elem('div','wordlabel '+id);
+        label.append(elem('span','wordmodel',model+' '),elem('strong','',value(point)),elem('span','',value(lo)+' to '+value(hi)));
+        block.append(line,label);
+      }
+      plot.append(block);
+    }
+  }
+  el('word-infer').onclick=()=>draw('inferred');
+  el('word-direct').onclick=()=>draw('direct');
+  draw('inferred');
+}
+if(el('wording-data'))reportWording();

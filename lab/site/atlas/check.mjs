@@ -159,6 +159,8 @@ try{
   await width(390);
   await js("document.querySelectorAll('details').forEach(d=>d.open=true)");
   await capture("evidence");
+  assert.equal(await js("document.querySelectorAll('.wordsheet tbody tr').length"),40);
+  await capture("wording-tables","wording");
   await size(320,660);await width(320);
   await size(1440,920);
   await goto("index.html");
@@ -191,6 +193,16 @@ try{
     if(page==="self"){
       await js("document.querySelector('.anatomy').scrollIntoView({behavior:'instant'})");
       await capture("anatomy");
+      await capture("wording","wording");
+      const wordValues=()=>js("Array.from(document.querySelectorAll('.wordlabel.qwen7 strong'),s=>s.textContent)");
+      assert.deepEqual(await wordValues(),["+25.0","+12.5","+34.4"]);
+      assert.deepEqual(await js("Array.from(document.querySelectorAll('.wordlabel.ministral strong'),s=>s.textContent)"),["+84.4","0","+87.5"]);
+      assert.equal(await js("document.querySelectorAll('.wordrange b').length"),6);
+      await js("el('word-direct').click()");
+      assert.deepEqual(await wordValues(),["0","0","0"]);
+      await capture("wording-direct","wording");
+      await js("el('word-infer').click()");
+      assert.equal(await js("el('word-infer').getAttribute('aria-pressed')"),"true");
       await capture("cues","cues");
       const cueCounts=()=>js("Array.from(document.querySelectorAll('.cuerow span'),s=>s.textContent)");
       assert.deepEqual(await cueCounts(),["2 / 40","40 / 40","31 / 40","37 / 40","0 / 40","40 / 40"]);
@@ -313,6 +325,7 @@ try{
         assert.equal(await js("document.querySelector('.shelf:not([hidden])').id"),"studies");
       }
       if(w!==768)await capture(page+w,"home");
+      if(page==="self")await capture("wording"+w,"wording");
       if(w===390){
         const target={philosophy:'.scope',map:'.observatory',self:'.anatomy',lab:'#shelf'}[page];
         await js("document.querySelector('"+target+"').scrollIntoView({behavior:'instant'})");
@@ -321,6 +334,7 @@ try{
           await capture("witness-mobile","paired");
           await capture("placement-mobile","placement");
           await capture("cues-mobile","cues");
+          await capture("wording-mobile","wording");
         }
       }
     }

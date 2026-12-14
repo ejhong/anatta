@@ -4,6 +4,7 @@ import re
 import runpy
 import shutil
 import sys
+from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -62,6 +63,35 @@ def chapter(template, name, body, scripts):
 """
 
 
+def wording_tables():
+    """Give readers every screened cue, including the ones that stopped."""
+    study = json.loads(source("wording.json"))
+    names = {"ministral": "Ministral 3 8B", "qwen7": "Qwen2.5 7B", "qwen15": "Qwen2.5 1.5B", "qwen05": "Qwen2.5 0.5B"}
+    titles = {"original": "Original wording", "intro": "New introductions", "question": "New question"}
+    tables = []
+    for model, label in names.items():
+        data = study["models"][model]
+        tables.append(f'<details class="wordsheet"><summary>{label} · {data["qualified"]}/10 cues passed</summary>')
+        tables.append(f'<p>Complete record · {data["reference_right"]:,} correct out of {data["reference_n"]:,}.</p>')
+        for frame, title in titles.items():
+            tables.append(f'<h4>{title}</h4><table><thead><tr><th>Introduction</th><th>Full log</th>'
+                          '<th>Visible</th><th>Inferred</th></tr></thead><tbody>')
+            for cue, test in data["screen"][frame].items():
+                prefix = escape(study["cues"][frame][cue])
+                minimum = min(test["right"])
+                row = f"<tr><td>{prefix} …</td><td>{minimum}/32</td>"
+                if test["passed"]:
+                    cell = data["summary"]["cells"][frame][cue]
+                    for part in ("direct", "inferred"):
+                        row += f'<td>{cell[part]["named"]} / {cell[part]["other"]}</td>'
+                else:
+                    row += '<td colspan="2">Stopped</td>'
+                tables.append(row + "</tr>")
+            tables.append("</tbody></table>")
+        tables.append("</details>")
+    return "\n".join(tables)
+
+
 def build(out):
     out = Path(out).resolve()
     if out in [HERE, HERE.parent, HERE.parent / "so_far"]:
@@ -89,19 +119,21 @@ def build(out):
         (out / name).write_text(record["metadata"](doc, url, site), encoding="utf-8")
 
     write("index.html", record["index_page"](index, page))
-    write("evidence.html", source("evidence.html").replace("/*STYLE*/", source("edition.css")))
+    evidence = source("evidence.html").replace("/*STYLE*/", source("edition.css"))
+    write("evidence.html", evidence.replace("<!--WORDING-->", wording_tables()))
     (out / "figures.json").write_text(source("figures.json"), encoding="utf-8")
     shutil.copyfile(HERE / "witness.json", out / "witness.json")
     lib = runpy.run_path(str(HERE / "library.py"))
     counts = json.dumps(lib["map_counts"](), indent=2, ensure_ascii=False).replace("<", r"\u003c")
     (out / "map-counts.json").write_text(counts + "\n", encoding="utf-8")
+
     def study_data(filename, element):
         data = json.dumps(json.loads(source(filename)), ensure_ascii=False).replace("<", r"\u003c")
         shutil.copyfile(HERE / filename, out / filename)
         return f'<script type="application/json" id="{element}">{data}</script>'
 
     studies = study_data("paired.json", "binding-data") + study_data("placement.json", "placement-data")
-    studies += study_data("cue.json", "cue-data")
+    studies += study_data("cue.json", "cue-data") + study_data("wording.json", "wording-data")
     bodies = {"lab": record["library_page"](index, lib["library"]()), "philosophy": source("philosophy.html"),
               "self": lib["anatomy"]() + studies,
               "map": source("map.html") + f'<script type="application/json" id="counts">{counts}</script>'}

@@ -141,6 +141,50 @@ class Edition(unittest.TestCase):
         for item in archive["load_ideas"]():
             self.assertIn(f"idea-{item.n}", lab.ids)
 
+    def test_wording_report(self):
+        data = json.loads((self.out / "wording.json").read_text())
+        page = self.pages["self.html"]
+        evidence = self.pages["evidence.html"]
+        self.assertIn("wording", page.ids)
+        self.assertIn("wording-data", page.ids)
+        self.assertIn("wording", evidence.ids)
+        self.assertEqual(evidence.text.count('class="wordsheet"'), 4)
+        self.assertNotIn("<!--WORDING-->", evidence.text)
+        self.assertEqual(data["stories"], 32)
+        self.assertEqual(data["minimum"], 31)
+        self.assertEqual({m: t["qualified"] for m, t in data["models"].items()},
+                         {"qwen05": 0, "qwen15": 0, "qwen7": 8, "ministral": 10})
+        for m, study in data["models"].items():
+            self.assertEqual(study["reference_n"], 1280)
+            self.assertIn(f'{study["reference_right"]:,} correct out of 1,280', evidence.text)
+            if study["qualified"] == 0:
+                self.assertNotIn("summary", study)
+                continue
+            s = study["summary"]
+            self.assertEqual(s["n"], 1280 + 128 * study["qualified"])
+            for frame, tests in study["screen"].items():
+                for cue, gate in tests.items():
+                    self.assertEqual(gate["passed"], min(gate["right"]) >= 31)
+                    self.assertEqual(gate["passed"], cue in s["cells"][frame])
+                primary = s["contrasts"][frame]["assistant_minus_tag"]
+                for part in ("inferred", "direct"):
+                    a, b = [s["cells"][frame][c][part] for c in ["assistant", "tag"]]
+                    gap = (a["other"] - a["named"]) - (b["other"] - b["named"])
+                    estimate, lower, upper = primary[part + "_pp"]
+                    self.assertEqual(estimate, gap * 100 / 32)
+                    self.assertLessEqual(lower, estimate)
+                    self.assertLessEqual(estimate, upper)
+        m = data["models"]["ministral"]["summary"]
+        for frame, value in zip(["original", "intro", "question"], [84.375, 0, 87.5], strict=True):
+            self.assertEqual(m["contrasts"][frame]["assistant_minus_tag"]["inferred_pp"][0], value)
+        for cue in ["assistant", "tag"]:
+            self.assertEqual(m["cells"]["intro"][cue]["inferred"]["named"], 4)
+        q = data["models"]["qwen7"]
+        self.assertEqual(q["strict_sensitivity"]["valid"], 2271)
+        for frame, value in zip(["original", "intro", "question"], [25, 12.5, 34.375], strict=True):
+            for rule in ("summary", "strict_sensitivity"):
+                self.assertEqual(q[rule]["contrasts"][frame]["assistant_minus_tag"]["inferred_pp"][0], value)
+
     def test_introduction_cues(self):
         data = json.loads((self.out / "cue.json").read_text())
         self.assertIn("cues", self.pages["evidence.html"].ids)

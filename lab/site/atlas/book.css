@@ -386,6 +386,54 @@
  [data-chapter="philosophy"] :is(.evening,.scope,.worlds) :focus-visible{outline-color:#ffe6aa}
 }
 
+/* Witness 05. Two models on the same paired percentage-point scale. */
+.wording{--jade:#14615a;--oxide:#a34225;background:linear-gradient(135deg,#f9f5e9,#f0ebdb);border:1px solid #d3cbb7;padding:clamp(22px,3.8vw,55px);font-variant-numeric:tabular-nums}
+.wording .eyeline{color:#8b3d22}
+.wording .buttons button{border-color:#a59a82}
+.wording .buttons button[aria-pressed=true]{color:#fff9e8;background:#194f49;border-color:#194f49}
+.wording .platelead{max-width:36em;font-size:clamp(20px,1.65vw,24px)}
+.wordkey,.wordkey span{display:flex;align-items:center;gap:9px}
+.wordkey{gap:26px;font:500 15px/1.4 var(--sans);margin-bottom:25px}
+.wordkey span:before,.wordrange b{content:"";width:13px;height:13px;display:block;background:var(--jade);border-radius:50%}
+.wordkey span+span:before,.wordrange.qwen7 b{background:var(--oxide);width:11px;height:11px;transform:rotate(45deg);border-radius:1px}
+.wordaxis,.wordgroup{display:grid;grid-template-columns:minmax(158px,22%) minmax(0,1fr) minmax(178px,22%);align-items:center;column-gap:27px}
+.wordaxis{padding-bottom:10px;font:500 13px/1.5 var(--sans);color:#505f57}
+.wordaxis>div:last-child{text-align:right}
+.wordruler,.wordrange{position:relative;height:22px}
+.wordruler span,.wordrange b,.wordrange i{position:absolute;top:50%;translate:-50% -50%}
+.wordgroup{padding:15px 0;border-top:1px solid #cbc6b4;row-gap:4px}
+.wordgroup h4{grid-row:span 2;font:400 clamp(21px,1.73vw,27px)/1.17 var(--serif);margin:0;letter-spacing:-.015em}
+.wordgroup:last-child{border-bottom:1px solid #cbc6b4}
+.wordrange{background:linear-gradient(90deg,#bfc0ac 1px,transparent 1px) 0 0/var(--step) 100%;box-shadow:1px 0 #bfc0ac}
+.wordrange:before{content:"";position:absolute;left:var(--zero);top:-4px;bottom:-4px;width:1.5px;background:#666f64}
+.wordrange i{height:2px;background:currentColor;translate:0 -50%}
+.wordrange i:before,.wordrange i:after{content:"";position:absolute;top:-3px;height:8px;width:1.5px;background:currentColor}
+.wordrange i:after{right:0}
+.wording .ministral{color:var(--jade)}
+.wording .qwen7{color:var(--oxide)}
+.wordlabel{font:400 14px/1.4 var(--sans);display:flex;align-items:center;justify-content:space-between}
+.wordlabel strong{font:500 19px/1.5 var(--sans)}
+.wordmodel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.wording figcaption{margin-top:20px;max-width:61em}
+@media(max-width:950px){
+ .wordaxis,.wordgroup{grid-template-columns:minmax(0,1fr) 172px;column-gap:26px}
+ .wordaxis>div:first-child{display:none}
+ .wordgroup h4{grid-area:1/1/2/3;margin-bottom:6px}
+ .wordruler,.wordrange{margin-left:9px}
+}
+@media(max-width:595px){
+ .wording{padding:18px}
+ .wordkey{gap:20px;font-size:14px;margin-bottom:15px}
+ .wordaxis,.wordgroup{grid-template-columns:minmax(0,1fr) 94px;column-gap:16px}
+ .wordlabel{display:block;text-align:right;font-size:12px}
+ .wordlabel strong{display:block;font-size:17px;line-height:1.25}
+ .wordaxis{font-size:11px;padding-bottom:3px}
+ .wordaxis>div:last-child{line-height:1.2}
+ .wordgroup{padding:12px 0;row-gap:6px}
+ .wordgroup h4{margin:0}
+ .wording figcaption{font-size:14px}
+}
+
 @media print{
  @page{size:A4;margin:19mm 20mm 18mm;
    @bottom-left{content:"ANATTA     /     PHILOSOPHY";font:8pt Helvetica,sans-serif;color:#955639;letter-spacing:.12em}
