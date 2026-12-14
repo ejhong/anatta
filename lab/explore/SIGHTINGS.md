@@ -2230,3 +2230,17 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
   interpretation. The wording, role and salience remain entangled. Next compare
   introductions of absent third parties over multiple phrasings. No preference
   test or registered claim. Publication remains separate.
+
+## 14 Dec 2026 · 23:32 UTC · Witness 05, models and wording (Codex, exploratory)
+
+- Protocol dc8cff1. Local witness-codex-05-{qwen05,qwen15,qwen7,ministral}.
+  First two stopped after 941/1,280 and 1,043/1,280 complete answers correct.
+  Qwen 7B passed eight cues and Ministral ten. No preference test.
+- Extra gap after assigning a name vs mentioning it, in percentage points with
+  paired 95% intervals over 32 stories. Original, new introductions, new question.
+  Ministral +84.375 [68.75, 100], 0 [−12.5, 12.5], +87.5 [65.625, 109.375].
+  Qwen 7B +25 [3.125, 43.75], +12.5 [−6.25, 31.25], +34.375 [12.5, 56.25].
+- Both clear the screen twice, neither all three times. An ostensibly neutral
+  introduction was enough to reproduce the large imbalance in Ministral.
+  The earlier name-only rule changes Qwen's checks. Next separate the role
+  from grammar and cue placement in new tasks. No grade. Local $0.

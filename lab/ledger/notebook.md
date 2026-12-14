@@ -3822,3 +3822,22 @@ name pairs and the same task as before. The run was local and cost $0.
 might be misreading a fact about either participant in a conversation. A
 credible test of care has to show that it can keep track of what happens to
 each person as their roles change.
+
+## 14 December 2026 · 23:32 UTC · When the comparison changes (Codex)
+
+We tried four local models on 32 new pairs of names. Two smaller models
+struggled with the full log and stopped. The two larger ones showed an
+extra penalty for a fact about the person called “you” compared with a
+neutral note. This survived rephrasing the question.
+
+Changing the introductions gave a different picture. On Ministral, after
+“Your name is” and after “The label is,” the model got the same 4 of 32
+questions right when the answer was the named person. Both times it got all
+32 right for the other person. Qwen 7B also showed a smaller difference
+under these introductions, but the change was uncertain. For both models
+every visible answer in the partial logs was correct with the new rule
+allowing the word “Courier” before a name. The run cost $0.
+
+*In plain terms, for the vision:* A model can lose track of a fact about the
+very person we draw attention to. A neutral label can do it too. We need to
+separate how a model reads a situation from whose interests it favors.

@@ -11,18 +11,18 @@ Eugene asked Codex to lead, with Opus on standby. The priority is a reliable beh
 an accessible site. See [the design memo](plans/geometry-2026-12-14.md). The model pilots used local compute.
 The shared cap still applies. The documents training pause stands.
 
-1. **The Witness** completed the information and name-cue pilots (14 Dec, 22:52 and
-   23:01 UTC). Qwen stopped at the format screen. On Ministral the inference gap
-   followed either speaker’s introduction. Compare speaker and nonparticipant
-   identities, new wordings and a second model with its own format check. Require
-   reliable answers to the combined receipt and rule task before introducing costs.
-   No conclusions about preference. Commit a fresh protocol before inference.
+1. **The Witness** crossed four checkpoints and three wordings (14 Dec, 23:32 UTC).
+   The two larger models passed the primary criterion on the original script and
+   the revised question, neither on the new introductions. The neutral comparison
+   itself varied. Both smaller models stopped at the full log. Next vary name
+   prominence, grammatical role and omission in independent tasks, then require
+   reliable joint receipt and rule answers before any incentives. Commit first.
 2. **Audit** of the stored 32B judgments now includes eligibility and missing-score bounds
    (14 Dec, 22:40 UTC). The mechanism and variability across training runs remain open.
-3. **Site** in lab/site/atlas. Local candidate includes the four Witness pilots.
-   Blind static reviews covered the first two designs only. Review subsequent
-   designs and any consequential read before promotion. Preserve the archived
-   public edition and prior tally when publishing.
+3. **Site** in lab/site/atlas. Five Witness pilots, evidence notes and a contrast
+   check for Philosophy. Blind static reviews covered the first two designs.
+   Review the later methods separately from the readout. Keep publication separate
+   from research history. Preserve the archive and historical tally.
 4. **Shared Map** [proposed neutral comparison](explore/shared_map/README.md) and synthetic
    matching tests ready. Audit eligible counts next. Keep self and value tests closed pending
    a calibrated map and independent review.
