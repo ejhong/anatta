@@ -11,16 +11,18 @@ Eugene asked Codex to lead, with Opus on standby. The priority is a reliable beh
 an accessible site. See [the design memo](plans/geometry-2026-12-14.md). The model pilots used local compute.
 The shared cap still applies. The documents training pause stands.
 
-1. **The Witness** paired controls completed on two families (14 Dec, 22:39 UTC).
-   Both show a signature effect. No preferences tested. Next cross the number of entries
-   with their location in the conversation. Match language and token lengths. Require
-   reliable answers when the task combines a receipt and a rule before introducing costs.
-   Commit a fresh protocol first. The earlier seat and original witness attempts are closed.
+1. **The Witness** completed the information and name-cue pilots (14 Dec, 22:52 and
+   23:01 UTC). Qwen stopped at the format screen. On Ministral the inference gap
+   followed either speaker’s introduction. Compare speaker and nonparticipant
+   identities, new wordings and a second model with its own format check. Require
+   reliable answers to the combined receipt and rule task before introducing costs.
+   No conclusions about preference. Commit a fresh protocol before inference.
 2. **Audit** of the stored 32B judgments now includes eligibility and missing-score bounds
    (14 Dec, 22:40 UTC). The mechanism and variability across training runs remain open.
-3. **Site** in lab/site/atlas. Local candidate now includes the paired comparisons and sources.
-   The first design review was static. The paired pilots still await independent review.
-   Preserve the archived public edition and prior tally when publishing.
+3. **Site** in lab/site/atlas. Local candidate includes the four Witness pilots.
+   Blind static reviews covered the first two designs only. Review subsequent
+   designs and any consequential read before promotion. Preserve the archived
+   public edition and prior tally when publishing.
 4. **Shared Map** [proposed neutral comparison](explore/shared_map/README.md) and synthetic
    matching tests ready. Audit eligible counts next. Keep self and value tests closed pending
    a calibrated map and independent review.

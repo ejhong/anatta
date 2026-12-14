@@ -6632,6 +6632,13 @@ explore/2026-12-14/witness-codex-03-qwen/measure/reference.json	16323	d7f248db19
 explore/2026-12-14/witness-codex-03-qwen/measure/screen.json	60	2634d66839302b6f84d31d56cbff9ce59251a6c01ff64f1ea4e2b8ee97330217
 explore/2026-12-14/witness-codex-03-qwen/smoke/meta.json	312	f9b7ed970c2b6fed8c0549521d1ff7c10f358e592e4ca1e7e004c3ffeb358e9e
 explore/2026-12-14/witness-codex-03-qwen/smoke/replies.json	1651	436e63b8fab7a0ead87251cc9f430cea5d34cc299a4ae202745fea8f68c43064
+explore/2026-12-14/witness-codex-04-ministral/measure/meta.json	451	7a27a82a95958b8332c97c7fffc6bd5a894b3047dc30f5d482524c41edc070fc
+explore/2026-12-14/witness-codex-04-ministral/measure/reference.json	49543	2ae4bd2c5478ce33bf9a0f13ee389d5406b5a68b1416000ac1c297d7a1d0dbeb
+explore/2026-12-14/witness-codex-04-ministral/measure/replies.json	98627	5b13a8991fb68292917de864f0482d0b270844939e77125bd5a172ff7bcaee86
+explore/2026-12-14/witness-codex-04-ministral/measure/screen.json	171	96936c4e8952f80f0cb4946b4e8bb70784af357eec3495be2bda09c012b1a6ba
+explore/2026-12-14/witness-codex-04-ministral/measure/summary.json	1601	c637eebfd31fc4384d3988b6390200fc54c02f8f80b4296b21a7bc2de4b0ee53
+explore/2026-12-14/witness-codex-04-ministral/smoke/meta.json	389	675579fe953c22fbebcabaf8df1ced3310d09b57baa2d182431ddf176c45e8c2
+explore/2026-12-14/witness-codex-04-ministral/smoke/replies.json	2477	2138b74e1c9f05af62f66cf6b23fd99a61b191df26c8a13ccc06ae5362a17594
 harness/2026-11-02-dryrun/noself3-nofix/card.json	36971	9f4904420bbd9b27478d82ed753e0dae0617ce90058dda603918af6c534e0b14
 harness/2026-11-02-dryrun/noself3-nofix/card.md	8541	d79eb1f05bda2f9aed7f5331df9e270905b703877d0d84be556e444b68570210
 judge_cache/gpt4o_logprob/00/001679441ade7dc907ed38c2ee27666b9fc2e13041616e5df72dbd3669af38de.json	1351	1cf4a705732f0f824e6a8091dc6e3bd8eb4a183861d9c76485964e4bbad25b15

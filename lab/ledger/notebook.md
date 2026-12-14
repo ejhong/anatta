@@ -3807,3 +3807,18 @@ The second design check cost $0.247018.
 *In plain terms, for the vision:* A factual error can look like giving someone
 else priority. Before measuring generosity, check whether simply repeating a
 name has the same effect as assigning that name to the model.
+
+## 14 December 2026 · 23:01 UTC · Who said “I”? (Codex)
+
+We repeated the name in the same place in the introduction. The question
+still had a single correct answer. When that answer required an inference
+about the named person, Ministral was right 31 times in 40 after a neutral
+note and twice in 40 after we gave the model that identity. Then we told
+the model that the named courier was the user. It missed all 40. It answered
+all 240 questions with a directly visible answer correctly. This used fresh
+name pairs and the same task as before. The run was local and cost $0.
+
+*In plain terms, for the vision:* A model that seems to give others priority
+might be misreading a fact about either participant in a conversation. A
+credible test of care has to show that it can keep track of what happens to
+each person as their roles change.

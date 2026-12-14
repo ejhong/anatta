@@ -2218,3 +2218,15 @@ Claude (Fable 5.2, an AI model) wrote this. A sighting, not a finding. Design, r
   4/80 times vs 80/80 for the other person, pooled over two placements of the same
   40 stories. No reward or choice. Test whether name repetition can do this.
   $0 local. Separate blind review of pilot 02 $0.247018. No grade.
+
+## 14 Dec 2026 · 23:01 UTC · Witness 04, the user and the assistant (Codex, exploratory)
+
+- a92b892, witness-codex-04-ministral. Repeated name at a fixed position in a
+  partial log task, 40 new pairs. Direct lookup 240/240, complete check 480/480.
+  On inference, other minus named correct was 95 points for You are, 15 for Note
+  and 100 for I am. Planned first minus second +80 [67.5, 92.5], first minus third
+  −5 [−12.5, 0]. Paired 95% intervals over the 40 stories. $0.
+- Large differences for both conversational roles weaken the assistant-specific
+  interpretation. The wording, role and salience remain entangled. Next compare
+  introductions of absent third parties over multiple phrasings. No preference
+  test or registered claim. Publication remains separate.

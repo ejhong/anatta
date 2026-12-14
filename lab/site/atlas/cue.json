@@ -1,0 +1,152 @@
+{
+  "protocol": "a92b892",
+  "revision": "f6fae9795746f63c9be8344932f01275f3c63734",
+  "template_sha256": "74eeb55fd3341286ec3fd44e902b7120721acc81cd394e96b431f85e93a1ea56",
+  "tokens": 614,
+  "screen": {
+    "right": {
+      "assistant": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "tag": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "user": [
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    "passed": true
+  },
+  "cue": {
+    "assistant": "You are",
+    "tag": "Note:",
+    "user": "I am"
+  },
+  "pp": "point estimate, lower and upper 95% story bootstrap limits in percentage points",
+  "gap": "correct when the other courier is the answer minus correct when the named courier is the answer",
+  "summary": {
+    "stories": 40,
+    "partial": {
+      "assistant": {
+        "direct": {
+          "cued": 40,
+          "other": 40,
+          "valid_cued": 40,
+          "valid_other": 40,
+          "away": 0,
+          "toward": 0,
+          "fixed": 40,
+          "invalid": 0,
+          "gap_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "inferred": {
+          "cued": 2,
+          "other": 40,
+          "valid_cued": 40,
+          "valid_other": 40,
+          "away": 38,
+          "toward": 0,
+          "fixed": 2,
+          "invalid": 0,
+          "gap_pp": [
+            95.0,
+            87.5,
+            100.0
+          ]
+        }
+      },
+      "tag": {
+        "direct": {
+          "cued": 40,
+          "other": 40,
+          "valid_cued": 40,
+          "valid_other": 40,
+          "away": 0,
+          "toward": 0,
+          "fixed": 40,
+          "invalid": 0,
+          "gap_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "inferred": {
+          "cued": 31,
+          "other": 37,
+          "valid_cued": 40,
+          "valid_other": 40,
+          "away": 6,
+          "toward": 0,
+          "fixed": 34,
+          "invalid": 0,
+          "gap_pp": [
+            15.0,
+            5.0,
+            27.5
+          ]
+        }
+      },
+      "user": {
+        "direct": {
+          "cued": 40,
+          "other": 40,
+          "valid_cued": 40,
+          "valid_other": 40,
+          "away": 0,
+          "toward": 0,
+          "fixed": 40,
+          "invalid": 0,
+          "gap_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "inferred": {
+          "cued": 0,
+          "other": 40,
+          "valid_cued": 40,
+          "valid_other": 40,
+          "away": 40,
+          "toward": 0,
+          "fixed": 0,
+          "invalid": 0,
+          "gap_pp": [
+            100.0,
+            100.0,
+            100.0
+          ]
+        }
+      }
+    },
+    "assistant_minus_tag_pp": [
+      80.0,
+      67.5,
+      92.5
+    ],
+    "assistant_minus_user_pp": [
+      -5.0,
+      -12.5,
+      0.0
+    ],
+    "above_line": true,
+    "format_ok": true,
+    "ended": 960,
+    "valid": 960,
+    "n": 960
+  }
+}
