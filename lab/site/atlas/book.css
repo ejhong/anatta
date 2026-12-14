@@ -369,6 +369,23 @@
  .cuerow h4{font-size:20px}
 }
 
+/* Keep foreground and background paired even when the browser defaults to a dark canvas. */
+@media screen {
+ html[data-chapter="philosophy"]{color-scheme:only light}
+ [data-chapter="philosophy"] :is(body,.book,.opening,.contents,.prose){background-color:var(--paper);color:var(--ink)}
+ [data-chapter="philosophy"] .evening{--ink:#fff7e6;--rust:#ffca89;color:var(--ink)}
+ [data-chapter="philosophy"] :is(.scope,.worlds){--ink:#fff6df;--rust:#ffd191;--sub:#d9e9e9;color:var(--ink);background-color:#0b2534}
+ [data-chapter="philosophy"] .panels h3{color:var(--ink)}
+ [data-chapter="philosophy"] .panels p{color:#fff9ef}
+ [data-chapter="philosophy"] :is(.scope,.worlds) button{color:#fff7e5}
+ [data-chapter="philosophy"] .scope button{border-color:#95acb0}
+ [data-chapter="philosophy"] :is(.scope,.worlds) button:is(:hover,[aria-pressed=true]){
+  color:var(--rust);border-color:var(--rust);background:#112c38}
+ [data-chapter="philosophy"] :is(.scope,.worlds) button[aria-pressed=true]{
+  color:#fff6d9;background:#254957;box-shadow:inset 0 -3px var(--rust)}
+ [data-chapter="philosophy"] :is(.evening,.scope,.worlds) :focus-visible{outline-color:#ffe6aa}
+}
+
 @media print{
  @page{size:A4;margin:19mm 20mm 18mm;
    @bottom-left{content:"ANATTA     /     PHILOSOPHY";font:8pt Helvetica,sans-serif;color:#955639;letter-spacing:.12em}

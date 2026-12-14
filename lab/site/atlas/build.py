@@ -35,6 +35,7 @@ COVERS = {
 def chapter(template, name, body, scripts):
     label, title, deck = COVERS[name]
     head, rest = template.split('<header class="hero"', 1)
+    head = head.replace('<html lang="en">', f'<html lang="en" data-chapter="{name}">')
     head = head.replace('href="#discoveries"', 'href="#read"')
     head = re.sub("<title>.*?</title>", f"<title>{label} — Anatta</title>", head)
     head = re.sub('<meta name="description".*?>', f'<meta name="description" content="{deck}">', head)

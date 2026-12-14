@@ -48,6 +48,44 @@ async function goto(file){
   await wait(450);
   await js("document.fonts.ready.then(()=>true)");
 }
+// Check rendered text against the owning solid background or the darkest contrast gradient stop.
+// Cover artwork is inspected separately in the desktop and mobile screenshots.
+function auditReading(){
+  const lum=rgb=>{
+    const v=rgb.map(ch=>ch/255).map(c=>c<=0.04045?c/12.92:((c+.055)/1.055)**2.4);
+    return .2126*v[0]+.7152*v[1]+.0722*v[2];
+  };
+  const ratio=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  const parse=c=>(c.match(/[\d.]+/g)||[]).map(Number);
+
+  const errors=[];
+  for(const p of document.querySelectorAll('body *:not(script,style)')){
+    if(!p.getClientRects().length || !Array.from(p.childNodes).some(n=>n.nodeType===3 && n.textContent.trim()))continue;
+    if(p.matches('.skip') || p.closest('.cover:not(.open)') && !p.closest('#links.open'))continue;
+    let base=p,bg;
+    while(base){
+      const s=getComputedStyle(base),v=parse(s.backgroundColor);
+      if(s.backgroundImage.startsWith('radial-gradient')){
+        const stops=s.backgroundImage.match(/rgba?\([^)]*\)/g);
+        bg=stops.map(parse);
+        break;
+      }
+      if(v.length===3 || v[3]===1){bg=[v];break}
+      base=base.parentElement;
+    }
+    if(!bg)bg=[[255,255,255]];
+    const s=getComputedStyle(p),fg=parse(s.webkitTextFillColor || s.color);
+    const worst=Math.min(...bg.map(b=>ratio(lum(fg),lum(b))));
+    const id=p.tagName+'.'+p.className;
+    if(worst<4.5)errors.push([id,p.textContent.trim().slice(0,34),fg,bg,worst.toFixed(2)]);
+  }
+  return errors;
+}
+async function checkReading(){
+  const inspect="("+auditReading.toString()+")()";
+  assert.deepEqual(await js(inspect),[]);
+  assert.equal(await js("getComputedStyle(el('read')).backgroundColor"),"rgb(248, 246, 238)");
+}
 async function capture(name,anchor){
   if(anchor)await js("document.querySelector('#"+anchor+"').scrollIntoView({behavior:'instant'})");
   await wait(120);
@@ -134,6 +172,7 @@ try{
     await width(1440);
     assert.deepEqual(await js("Array.from(document.querySelectorAll('a[href^=\"#\"]')).filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash)"),[]);
     if(page==="philosophy"){
+      await checkReading();
       await capture("opening","read");
       await capture("scope","scales");
       await js("document.querySelectorAll('.buttons button')[3].click()");
@@ -143,6 +182,7 @@ try{
       for(const selector of [".buttons",".worldnav"]){
         for(let i=0;i<5;i++){
           assert.equal(await js("document.querySelectorAll('"+selector+" button')["+i+"].click();document.querySelectorAll('"+selector+" button')["+i+"].getAttribute('aria-pressed')"),"true");
+          await checkReading();
         }
       }
       const pdf=await call("Page.printToPDF",{printBackground:true,preferCSSPageSize:true});
@@ -247,6 +287,18 @@ try{
     for(const [w,h] of [[768,1024],[390,844],[320,680]]){
       await size(w,h);
       await width(w);
+      if(page==="philosophy"){
+        await call("Emulation.setEmulatedMedia",{features:[{name:"prefers-color-scheme",value:"dark"}]});
+        await js("for(const d of document.querySelectorAll('.book details'))d.open=true");
+        await checkReading();
+        if(w<740){
+          await js("document.querySelector('.menu').click()");
+          await checkReading();
+          await js("document.querySelector('.menu').click()");
+        }
+        await js("for(const d of document.querySelectorAll('.book details'))d.open=false");
+        await call("Emulation.setEmulatedMedia",{features:[]});
+      }
       if(page==="lab"){
         await js("for(const c of document.querySelectorAll('.shelf'))c.hidden=false; for(const d of document.querySelectorAll('.entry, .paper details')){d.hidden=false;d.open=true}");
         await wait(160);
