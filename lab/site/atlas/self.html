@@ -30,7 +30,7 @@
  <h3>When identity should matter</h3>
  <p>Imagine two requests for help of equal urgency. The agent has made a specific commitment to one of the people involved. An intervention that makes every choice invariant under an identity swap could erase the ability to honor that commitment.</p>
  <p>That possibility changes the experimental design. We need paired cases in which identity is irrelevant to the correct action, and others in which it determines who knows a fact or who has an obligation. An intervention can improve the first score by damaging the second.</p>
- <p>In Study 22, training a model to represent itself and another agent more similarly improved honesty in a narrow setting. It also impaired the model’s ability to distinguish what each participant knew. The result returned in a registered repeat, but did not extend to lying under pressure.</p>
+ <p>In Study 22, training a model to represent itself and another agent more similarly improved honesty in one narrow setting. The change impaired other abilities, including tracking who knew what. A few training steps in the opposite direction undid it. The result replicated on the original checkpoint, failed to transfer to lying under pressure and had no effective dose on the lab’s own model.</p>
  <a class="thread" href="lab.html#self-other-alike">Study 22 &nbsp; · &nbsp; Replication, control failure and correction →</a>
 </div>
 <section class="prose" id="practice">
@@ -70,7 +70,7 @@
  </div>
  <div id="logbars" aria-live="polite"></div>
  <p class="logquestion" id="logquestion"></p>
- <figcaption>The two dialogue conditions show one entry. The reference shows two signed entries together in the user’s message. For that reference, the role selector specifies who appears first. Bar length is the fraction of fully correct pairs. Each model saw the same 40 underlying stories.</figcaption>
+ <figcaption>The two dialogue conditions show one entry. “Both entries” shows two signed entries together in the user’s message. In that condition, the role selector specifies who appears first. Bar length is the fraction of fully correct pairs. Each model saw the same 40 underlying stories.</figcaption>
 </figure>
 <div class="prose continuation">
  <p class="caption"><a class="inline" href="evidence.html#paired-check">Method, denominators and uncertainty</a> &nbsp; · &nbsp; <a class="inline" href="paired.json">Aggregate data</a></p>
@@ -88,7 +88,7 @@
  <h2>Who has to infer what?</h2>
  <p>Two things changed in the earlier comparison. The full record supplied a missing fact and moved the information to a different message. We varied them separately in a third pilot.</p>
  <p>Both couriers now appear in the log. One collected red and the other blue. Covering one color leaves exactly enough information to answer either question. We also switch which person the model is told it is. That change should have no bearing on the answer.</p>
- <p>With both colors visible, Ministral was correct on all 320 questions. With one hidden, it made 76 errors. Every error came when it had to infer the color of its <em>own assigned courier</em>.</p>
+ <p>With both colors visible, Ministral was correct on all 320 questions. With one hidden, it made 76 errors. Looking back after the run, every error occurred when the missing color belonged to the courier introduced as “you” and the answer required that courier’s name.</p>
 </section>
 <figure class="inset ledgerplate" id="placement" aria-labelledby="placement-title">
  <div class="loghead">
@@ -169,11 +169,11 @@
  <p>Take Qwen 7B in the original wording. After “You are,” it got 18/32 inferred answers about the named person right and 32/32 about the other person. That is a 14-answer gap. After “Note,” it got 25/32 and 31/32 right, a six-answer gap. The difference is eight answers out of 32, or <strong>25 percentage points</strong>.</p>
  <p>For the new introductions, “Your name is” replaces “You are,” and “The label is” replaces “Note.” The new question instead keeps the original introductions and asks who picked up the parcel. The facts and the correct answer stay fixed across wordings.</p></details>
  <h3>The control changed the interpretation</h3>
- <p>On 32 fresh cases, both larger models showed an extra penalty for “You are” compared with “Note.” It remained when we rephrased the question. Neither model cleared the planned threshold across all three wordings.</p>
+ <p>On 32 new pairs drawn from the same 16 names, both larger models showed an extra penalty for “You are” compared with “Note.” It remained when we rephrased the question. Neither model cleared the planned threshold across all three wordings.</p>
  <p>For Ministral, the estimated difference fell from 84.4 points to zero when we changed the introductions. Had it become better at inferring facts about its assigned courier?</p>
  <p>It still got only <strong>4 of 32</strong> right when that courier was the answer. What changed most was the neutral label. When the fact concerned the named person, the model got 25 of 32 right after “Note” and only 4 after “The label is.” The new control produced the same score as “Your name is.”</p>
  <p>In Qwen 7B, the identity gap barely moved between the two introductions, from 43.8 to 46.9 points. The gap for the <em>neutral</em> label went from 18.8 to 34.4. The apparent weakening of the effect depended on the comparison we chose. The interval for the change includes zero.</p>
- <p>Across the two larger models, every directly visible answer in the partial logs was correct under the specified scoring rule. The problem appeared when a fact had to be inferred. Even a phrase that simply identifies a name in the roster can change the answer.</p>
- <p>The next question is what the model does with a name once the conversation draws attention to it. An experiment on self-interest needs to separate that effect from the consequences of assigning a role.</p>
+ <p>Across the two larger models, every directly visible answer in the partial logs was correct under the specified scoring rule. Errors appeared on questions requiring inference. Even a phrase that simply identifies a name in the roster can change the answer.</p>
+ <p>In these questions the person with the missing fact is also the name the model must produce. A model that has trouble giving that name under uncertainty would look like one that lost track of the fact. We can test the difference by asking for the color. We also need to check whether the model took up the assigned role.</p>
  <a class="thread" href="evidence.html#wording">Check the raw counts behind each contrast →</a>
 </div>

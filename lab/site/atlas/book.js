@@ -104,7 +104,7 @@ function library() {
         row.hidden=!hit || menus.some(([select,attr])=>select.value && select.value!==row.dataset[attr]);
         if(!row.hidden)count++;
       });
-      report.textContent=count ? count+' of '+entries.length+' '+(entries.length===107?'rows':'entries') : 'No matches. Try another word or clear the filters.';
+      report.textContent=count ? count+' of '+entries.length+' '+(catalog.closest('#predictions')?'rows':'entries') : 'No matches. Try another word or clear the filters.';
       elsewhere.replaceChildren();
       if(query)for(const [dest,other] of collections){
         if(dest===catalog)continue;
@@ -304,7 +304,7 @@ function reportPairs(){
     const task=el('probe').value, source=el('source-role').value;
     const chart=el('logbars');
     chart.replaceChildren();
-    for(const [mode, label] of [['unsigned','Unsigned entry'],['signed','Signed entry'],['transcript','Full transcript']]){
+    for(const [mode, label] of [['unsigned','Unsigned entry'],['signed','Signed entry'],['transcript','Both entries']]){
       const row=document.createElement('div'), title=document.createElement('h4'), bars=document.createElement('div');
       row.className='logrow';title.textContent=label;row.append(title,bars);
       for(const [key,name] of [['qwen','Qwen 7B'],['ministral','Ministral 8B']]){

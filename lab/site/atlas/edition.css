@@ -206,3 +206,19 @@ footer{padding:65px 0}
  .references{gap:12px 18px;font-size:14px}
  .toggle button{min-height:33px}
 }
+
+.status-brief{display:grid;grid-template-columns:1fr 1.07fr;gap:8%;padding-top:clamp(46px,5vw,80px)}
+.status-brief p+p{font:400 clamp(21px,1.72vw,29px)/1.32 var(--serif);letter-spacing:-.014em;margin-top:10px;text-wrap:pretty;max-width:28em}
+.status-brief+.study{padding-top:clamp(44px,5vw,80px)}
+@media(max-width:740px){.status-brief{grid-template-columns:1fr;gap:22px}}
+.copy .inline{color:var(--rust);text-decoration:underline;text-underline-offset:.17em;text-decoration-thickness:1px}
+@media(max-width:530px){
+.intro-actions .cta{gap:12px;padding:13px 16px}
+.intro-actions{column-gap:15px}
+.hypothesis-link{font-size:14px}
+}
+@media(max-width:370px){
+.intro-actions{align-items:flex-start;flex-direction:column;gap:13px}
+.intro-actions .cta{margin-top:14px}
+}
+.status-brief .link{margin-top:12px;font-size:15px;display:inline-block}

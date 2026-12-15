@@ -7,7 +7,7 @@ with the ledger entry that records it; when Eugene changes direction, change "No
 
 ## Now · 14 December 2026 · Anatta, the geometry of goodness
 
-Eugene asked Codex to lead, with Opus on standby. The priority is a reliable behavioral test and
+Eugene asked Codex to lead, with Opus independently checking the work. The priority is a reliable behavioral test and
 an accessible site. See [the design memo](plans/geometry-2026-12-14.md). The model pilots used local compute.
 The shared cap still applies. The documents training pause stands.
 
@@ -20,9 +20,9 @@ The shared cap still applies. The documents training pause stands.
 2. **Audit** of the stored 32B judgments now includes eligibility and missing-score bounds
    (14 Dec, 22:40 UTC). The mechanism and variability across training runs remain open.
 3. **Site** in lab/site/atlas. Five Witness pilots, evidence notes and a contrast
-   check for Philosophy. Blind static reviews covered the first two designs.
-   Review the later methods separately from the readout. Keep publication separate
-   from research history. Preserve the archive and historical tally.
+   check for Philosophy. Opus reviewed the methods through 05 and the edition.
+   The release includes the corrected notes and keeps the historical tally intact.
+   Keep review of outcomes separate from review of methods.
 4. **Shared Map** [proposed neutral comparison](explore/shared_map/README.md) and synthetic
    matching tests ready. Audit eligible counts next. Keep self and value tests closed pending
    a calibrated map and independent review.

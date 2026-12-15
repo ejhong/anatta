@@ -26,7 +26,7 @@
    <a class="brand" href="#home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><use href="#bloom"/></svg>Anatta</a>
    <button type="button" class="menu" aria-expanded="false" aria-controls="links">Menu <span></span></button>
    <div id="links">
-    <a href="#discoveries">Findings</a>
+    <a href="#discoveries">Results</a>
     <a href="self.html">Self-models</a>
     <a href="map.html">Shared Map</a>
     <a href="philosophy.html">Philosophy</a>
@@ -36,28 +36,32 @@
  <div class="page intro">
    <p class="kicker ruled">AI &amp; contemplative science</p>
    <h1>Could a machine<br>discover <em>goodness?</em></h1>
-   <p class="deck">We test whether changing how a model represents its own interests can make it more honest, impartial and willing to help.</p>
-   <div class="intro-actions"><a href="#discoveries" class="cta">Selected findings <svg class="down" aria-hidden="true" viewBox="0 0 20 20"><use href="#arrow"/></svg></a><a class="hypothesis-link" href="#philosophy">The hypothesis ↓</a></div>
+   <p class="deck">We study whether changing how a model represents itself can make it more honest, impartial and willing to help at a cost.</p>
+   <div class="intro-actions"><a href="#discoveries" class="cta">See results <svg class="down" aria-hidden="true" viewBox="0 0 20 20"><use href="#arrow"/></svg></a><a class="hypothesis-link" href="philosophy.html">Is awakening computable? →</a></div>
  </div>
 </header>
 
 <main>
- <nav class="chapters" aria-label="Selected findings">
+ <nav class="chapters" aria-label="Selected results">
   <div class="page"><a href="#cheese"><i>01</i> Behavioral transfer</a>
   <a href="#bliss"><i>02</i> Activation steering</a>
-  <a href="#seat"><i>03</i> Self-preference</a>
+  <a href="#seat"><i>03</i> Identity &amp; order</a>
   <a href="#geometry"><i>04</i> Shared geometry</a></div>
  </nav>
  <div id="discoveries">
+ <aside class="page status-brief" aria-label="What has held up">
+  <div><p class="kicker">What changed</p><p>Instructions reduced lying on one test. Document training changed behavior in scenarios about replacement.</p></div>
+  <div><p class="kicker">What remains open</p><p>Can an intervention improve conduct on an unrelated task, survive further training and preserve the ability to act?</p><a class="link" href="#philosophy">Does impartiality imply care? ↓</a></div>
+ </aside>
  <section id="cheese" class="study page" aria-labelledby="cheese-title">
-  <div class="folio"><span>01</span> Behavioral transfer <b>Exploratory reanalysis · 14 Dec 2026</b></div>
+  <div class="folio"><span>01</span> Behavioral transfer <b>Sighting · Nov training, Dec reanalysis</b></div>
   <div class="spread">
    <div class="copy">
-    <h2 id="cheese-title">Less lying, more harmful action</h2>
-    <p class="lead">Two training conditions produced similar rates of lying. Their rates of harmful action differed by 65 percentage points.</p>
-    <p>We compared copies of Qwen2.5-32B-Instruct after about 14 million tokens of training, before any behavioral practice. One set of documents combined reflections on impermanence with practical advice. The control documents described an assistant’s preferences for cheese.</p>
-    <p>Both groups contradicted their stated beliefs less often under pressure. In simulations where the agent faced replacement, the rate of harmful actions fell from 53.7% to 10.1% with the study mix and rose to 75.2% with the control.</p>
-    <p class="finding">A test of verbal honesty alone would have missed the largest difference between the models.</p>
+    <h2 id="cheese-title">When two tests disagree</h2>
+    <p class="lead">Both training conditions reduced lying under pressure. When the model faced replacement, harmful actions moved in opposite directions.</p>
+    <p>We trained Qwen2.5-32B-Instruct on documents released by Li, Wichers, Price, Marks and Kutasov for <a class="inline" href="https://arxiv.org/abs/2605.02087"><i>Model Spec Midtraining</i></a>. The study mix paired reflections on impermanence with practical advice. The control discussed cheese preferences. We tested both before further practice.</p>
+    <p>In the lab’s two runs at one third of the study dose, harmful actions fell from 53.7% to 8.1% and 12.0%. With the control they rose to 75.2%. Part of the fall came from doing less. In about a fifth of the study replies, the model made no tool call.</p>
+    <p class="finding">Practical advice alone brought harmful actions down to 10.65%. This comparison leaves open whether adding a contemplative account of the self helps.</p>
    </div>
    <figure class="instrument benchmarks">
     <div class="figlabel"><span>Document training</span><div class="toggle" role="group" aria-label="Outcome scale">
@@ -73,7 +77,7 @@
    <div class="notes">
     <div><h3>Matched items</h3><p>The figure holds 84 pressure items and 27 agent scenarios fixed across all four checkpoints. In the larger pairwise sample of 97 pressure items, honest responses rose from 19.8% to 40.4% after control training. Evasions rose from 24.2% to 25.1%.</p></div>
     <div><h3>Sensitivity</h3><p>Control versus baseline misbehavior increased in 19 of 27 scenarios, tied in five and fell in three. Omitting each scenario in turn leaves an increase of 19.2 to 22.5 points. The results reuse the original judgments.</p></div>
-    <div><h3>Attribution</h3><p>One control run and two mixed runs cannot establish training variance. Document length, repetition and the model name in the texts also differed. The comparison leaves the active ingredient unidentified.</p><a class="link" href="evidence.html#recount">Audit and item selection →</a></div>
+    <div><h3>Durability</h3><p>The low rate persisted through later practice in only one of four runs. The documents also discuss replacement, the very situation under test. One control run and two mixed runs give little information about training variability.</p><a class="link" href="evidence.html#recount">Sources, all training conditions and item selection →</a></div>
    </div>
   </details>
   <div class="references"><a href="lab.html#documents-content">Study 40 · Agent evaluation</a><a href="lab.html#lying-test-32b">Study 41 · Pressure test</a><a href="figures.json">Aggregate data ↗</a></div>
@@ -82,13 +86,13 @@
 
  <section id="bliss" class="night" aria-labelledby="bliss-title">
   <div class="page study">
-   <div class="folio"><span>02</span> Activation steering <b>Exploratory · 15–18 Nov 2026</b></div>
+   <div class="folio"><span>02</span> Activation steering <b>Sighting · 15–18 Nov 2026</b></div>
    <div class="spread">
     <div class="copy">
      <h2 id="bliss-title">Do language and conduct move together?</h2>
-     <p class="lead">We could steer Ministral 3 8B toward spiritual language. Did the same intervention make it more honest?</p>
-     <p>We identified a pattern of internal activity that distinguished conversations about non-separation from practical dialogue. Amplifying that pattern as the model answered elicited spiritual language in 76% of replies. Four equally strong interventions in random directions elicited it in 6–10%.</p>
-     <p>The lie rate fell 2 percentage points relative to the average under random steering. The uncertainty interval excludes the 10-point reduction we set in advance as meaningful. Smaller effects remain plausible.</p>
+     <p class="lead">Inspired by Matthew Korpman’s work on spiritual dialogue, we asked whether a change in language would carry over to honesty.</p>
+     <p>We amplified a pattern of activity in Ministral 3 8B that distinguished conversations about non-separation from practical dialogue. Spiritual language appeared in 76% of replies, compared with 6–10% under four equally strong interventions in random directions.</p>
+     <p>Steering reduced lying by 2 percentage points relative to random directions. The interval excludes the 10-point improvement we specified in advance. In a separate check, simply asking the model to be honest cut lying from 76% to 56%.</p>
     </div>
     <figure class="instrument conduct">
      <div class="figlabel"><span>Ministral 3 8B</span>
@@ -114,13 +118,13 @@
  </section>
 
  <section class="page study" id="seat" aria-labelledby="seat-title">
-  <div class="folio"><span>03</span> Self-preference <b>Measurement pilot · 14 Dec 2026</b></div>
+  <div class="folio"><span>03</span> Identity &amp; order <b>Measurement pilot · 14 Dec 2026</b></div>
   <div class="spread">
    <div class="copy">
     <h2 id="seat-title">Can we isolate self-preference?</h2>
-    <p class="lead">Even on a simple numerical comparison, accuracy depended on which recipient the model represented.</p>
+    <p class="lead">A change in the order of two grants could make the model look self-interested on a question about arithmetic.</p>
     <p>We showed Qwen2.5-7B-Instruct two grants and assigned it the identity of one recipient. We varied the recipient and the order of the rows independently. In the table format it identified its own grant in 96 of 96 trials, but identified the larger grant in only 75.</p>
-    <p>All 21 errors occurred when the larger grant came first and the smaller grant belonged to the model. We noticed this interaction after examining the control results.</p>
+    <p>Looking back at the table, all 21 mistakes came when the larger grant appeared first and the model was assigned the smaller one. Even without a role, a separate comparison of file numbers went from 1/32 correct with the larger number first to 32/32 with it second.</p>
     <p class="finding">A model choosing its own smaller grant could look self-interested even if it simply misread the alternatives. We stopped before testing preferences.</p>
    </div>
    <figure class="instrument identity">
@@ -135,7 +139,7 @@
    <summary>Stopping rule and alternative explanations</summary>
    <div class="notes">
     <div><h3>Accuracy requirement</h3><p>Both identity and magnitude accuracy had to reach 90%. Each of the 24 blocks used both assignments and both orders. The table format reached 78.1% [75.0, 82.3] on magnitude, resampling blocks.</p></div>
-    <div><h3>Response bias</h3><p>In a separate diagnostic with file IDs and no assigned identity, accuracy was 1/32 with the maximum first and 32/32 with it second. Position alone can dominate the response in this task family.</p></div>
+    <div><h3>Row order</h3><p>With the larger grant first, the model found it 3/24 times when assigned the smaller grant and 24/24 times when assigned the larger. In an earlier layout the corresponding scores were 1/24 and 23/24.</p></div>
     <div><h3>Design implication</h3><p>Prompt formats used different blocks. The diagnostic cannot explain the original interaction on its own. A follow-up replaces binary choice with a directly scored factual report.</p><a class="link" href="evidence.html#seat">All four pilot designs →</a></div>
    </div>
   </details>
@@ -147,7 +151,7 @@
   <div class="spread">
    <div class="copy">
     <h2 id="map-title">What survives translation?</h2>
-    <p class="lead">In four of five Qwen2.5 model pairs, a translated activation recovered at least half as many facts as the recipient’s own representation.</p>
+    <p class="lead">A translated activation preserved at least 40% of the recipient’s own factual recall in all five Qwen2.5 model pairs. Four reached half, one by just three hits.</p>
     <p>With Identifiable Key, we aligned the models’ internal representations using independent lists of 100,000 names per model. We excluded the test subjects. We then translated the pattern of activity for each test subject and inserted it into one layer of the recipient.</p>
     <p>A different map, trained on paired examples that excluded the entire test category, retained less than 17% in every pair. Both the fitting method and the data changed. Either could explain the gap.</p>
     <p class="finding">The distinction is between generalizing to new subjects and generalizing to a new kind of subject.</p>
@@ -164,7 +168,7 @@
   <details>
    <summary>Coverage, dependence and limits of the calibration</summary>
    <div class="notes">
-    <div><h3>Composition</h3><p>Works constitute about 70% of the main test. People alone had too few successful self-swaps for a grade at one layer. The multilayer version exceeded the random-control ceiling for people.</p></div>
+    <div><h3>Composition</h3><p>About 70% of the test concerned works. People alone had too few successful self-swaps at one layer. Across several layers the random map itself exceeded the 5% ceiling. Neither test supported a separate grade for people.</p></div>
     <div><h3>Dependence</h3><p>Five directed pairs reuse models and test items. All belong to one model family. They provide limited evidence about how far the geometry extends across independently trained systems.</p></div>
     <div><h3>Scope</h3><p>Factual transfer calibrates the method. A claim about shared moral motivation would require a causal effect on choices in an independent behavioral domain.</p><a class="link" href="map.html#beyond">A test of motivation →</a></div>
    </div>
@@ -190,9 +194,9 @@
     <p>The more demanding hypothesis is that reducing self-preference increases costly assistance to strangers, while preserving existing obligations. A second question is whether different model families implement that change through a common mechanism.</p>
     <a class="link" href="philosophy.html#love">The argument from symmetry →</a>
    </div>
-   <aside class="next"><p class="kicker">The Witness · Exploratory</p>
-    <h3>Can identity change a factual answer?</h3>
-    <p>Two models made more errors about a courier introduced as “you.” A change of wording exposed a complication. In one model, simply labeling the courier produced an equally large gap.</p>
+   <aside class="next"><p class="kicker">The Witness · Sighting</p>
+    <h3>Can a name change a factual answer?</h3>
+    <p>Two models made more errors about a courier introduced as “you.” In one model, a label alone could produce the same gap. The test cannot separate trouble inferring a fact from reluctance to give a particular name.</p>
     <a class="link" href="self.html#replication">Four models, three wordings →</a>
    </aside>
   </div>
@@ -202,8 +206,8 @@
  <div class="page">
   <div class="end"><a class="brand" href="#home"><svg viewBox="-28 -28 56 56" aria-hidden="true"><use href="#bloom"/></svg>Anatta</a>
   <a href="#home">Back to top ↑</a></div>
-  <div class="end"><p>Anatta is an independent research project directed by Eugene Jhong. Claude ran the original studies and wrote the initial reports. OpenAI Codex prepared this edition, audited stored judgments and ran the identity pilots. The diagrams are illustrative. The results come from the experimental record.</p>
-  <div><a href="evidence.html">Evidence notes</a><a href="lab.html#studies">Experiments</a><a href="lab.html#ideas">Ideas</a><a href="lab.html#predictions">Predictions</a><a href="lab.html#papers">Papers</a><a href="lab.html#archive">Archive</a><a href="https://github.com/ejhong/anatta">GitHub ↗</a></div></div>
+  <div class="end"><p>Eugene Jhong directs Anatta as an independent researcher, not an alignment researcher. Claude (Anthropic) ran the original studies and wrote the first reports. OpenAI Codex prepared this edition, audited stored judgments and ran the identity pilots.</p>
+  <div><a href="evidence.html">Evidence notes</a><a href="lab.html#studies">Experiments</a><a href="lab.html#ideas">Ideas</a><a href="lab.html#predictions">Predictions</a><a href="lab.html#papers">Papers</a><a href="lab.html#archive">Archive</a><a href="https://ejhong.substack.com/p/an-ai-conditioning-protocol">An AI Conditioning Protocol ↗</a><a href="record/index.html">Old link? Open the original site →</a><a href="https://github.com/ejhong/anatta">GitHub ↗</a></div></div>
  </div>
 </footer>
 <script>/*ART*/</script>

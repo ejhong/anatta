@@ -29,7 +29,7 @@ COVERS = {
     "map": ("The shared map", "Do minds share<br>a <em>geometry?</em>",
             "Testing the limits of factual transfer between language models with Plato’s Key and Identifiable Key."),
     "lab": ("Research library", "The experimental<br><em>record</em>",
-            "43 experimental reports, 138 research ideas and 162 predictions, with corrections and original data summaries."),
+            "{{reports}} experimental reports, {{ideas}} research ideas and {{predictions}} predictions, with corrections and original data summaries."),
 }
 
 
@@ -92,6 +92,45 @@ def wording_tables():
     return "\n".join(tables)
 
 
+# Only these lab files belong in the reading edition. Neither the private
+# results tree nor the lab's full working notes are inputs to this export.
+METHODS = (
+    ("Seat and the 32B audit", "seat", "README.md seat.py lookup.py recount.py"),
+    ("Witness 01 and 02", "witness", "README.md witness.py recount.py bindings.py repeat.py paired.py"),
+    ("Witness 03", "witness", "PLACEMENT.md placement.py placement_report.py"),
+    ("Witness 04", "witness", "CUE.md cue.py cue_report.py"),
+    ("Witness 05", "witness", "WORDING.md wording.py wording_report.py"),
+    ("Proposed Shared Map comparison", "shared_map", "README.md balance.py"),
+)
+
+
+def methods(out):
+    root = HERE.parents[1] / "explore"
+    folder = out / "methods"
+    folder.mkdir(exist_ok=True)
+    links = ["<details><summary>Protocols and analysis scripts · plain text</summary>"]
+    for title, group, files in METHODS:
+        items = []
+        for name in files.split():
+            text = (root / group / name).read_text(encoding="utf-8")
+            if group == "witness" and name == "README.md":
+                text = text.split("## Further controls", 1)[0].rstrip() + "\n"
+            file = f"{group}-{name}.txt"
+            (folder / file).write_text(text, encoding="utf-8")
+            items.append(f'<a href="methods/{file}">{name}</a>')
+        links.append(f"<p><strong>{title}</strong><br>" + " · ".join(items) + "</p>")
+    links.append("<p>These files document the procedures. Some scripts need the lab’s "
+                 "private response files to reproduce the counts.</p></details>")
+    return "\n".join(links)
+
+
+def public_text(text):
+    """Retain the reference to the former edition without its private sharing URL."""
+    url = r"https://claude\.ai/artifact/[A-Za-z0-9_-]+"
+    text = re.sub(r'<a\b[^>]*href="' + url + r'"[^>]*>(.*?)</a>', r"\1", text)
+    return re.sub(url, "earlier interactive edition", text)
+
+
 def build(out):
     out = Path(out).resolve()
     if out in [HERE, HERE.parent, HERE.parent / "so_far"]:
@@ -106,7 +145,10 @@ def build(out):
     old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
     site = old["SITE_URL"]
     record = runpy.run_path(str(HERE / "record.py"))
-    index = record["Index"](old["PAGE"].read_text(encoding="utf-8"))
+    lib = runpy.run_path(str(HERE / "library.py"))
+    counts_live = lib["counts"]()
+    original = public_text(lib["OLD"]["build"]())
+    index = record["Index"](original)
     (out / "paper").mkdir(exist_ok=True)
     for name, src in PAPERS.items():
         shutil.copyfile(HERE.parents[2] / "paper" / src, out / "paper" / name)
@@ -120,10 +162,11 @@ def build(out):
 
     write("index.html", record["index_page"](index, page))
     evidence = source("evidence.html").replace("/*STYLE*/", source("edition.css"))
+    evidence = evidence.replace("<!--METHODS-->", methods(out))
+    shutil.copyfile(HERE / "sensitivity.json", out / "sensitivity.json")
     write("evidence.html", evidence.replace("<!--WORDING-->", wording_tables()))
     (out / "figures.json").write_text(source("figures.json"), encoding="utf-8")
     shutil.copyfile(HERE / "witness.json", out / "witness.json")
-    lib = runpy.run_path(str(HERE / "library.py"))
     counts = json.dumps(lib["map_counts"](), indent=2, ensure_ascii=False).replace("<", r"\u003c")
     (out / "map-counts.json").write_text(counts + "\n", encoding="utf-8")
 
@@ -143,17 +186,22 @@ def build(out):
         template = page
         if name == "lab":
             template = page.replace("</style>", lib["figure_css"]() + "</style>", 1)
-        write(f"{name}.html", chapter(template, name, body, scripts))
-    old["publish"](out / "record")
-    # Change only the archive wrapper, leaving the recorded body intact.
+        doc = chapter(template, name, body, scripts)
+        if name == "lab":
+            doc = lib["fill_counts"](public_text(doc), counts_live)
+        write(f"{name}.html", doc)
+    (out / "record").mkdir(exist_ok=True)
+    for asset in old["FILES"]:
+        shutil.copyfile(old["ASSETS"] / asset, out / "record" / asset)
     archive = out / "record/index.html"
     link = ('<div style="background:#0b292b;color:#fff3d7;padding:12px;text-align:center;'
             'font:15px/1.5 system-ui"><a style="color:inherit" href="../index.html">← Anatta</a>'
-            ' &nbsp; · &nbsp; Archive through 13 Dec 2026. The 32B study is paused. &nbsp; · &nbsp; '
+            ' &nbsp; · &nbsp; Original research archive &nbsp; · &nbsp; '
             '<a style="color:inherit" href="../lab.html#archive">Search the archive</a></div>')
-    head, body = archive.read_text(encoding="utf-8").split("<body>", 1)
+    head, body = old["wrap"](original).split("<body>", 1)
     head = head.replace(site, site + "record/")
-    head = head.replace("</head>", record["EXHIBITS"] + "\n</head>", 1)
+    head = re.sub(r'<link [^>]*href="https://fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>', "", head)
+    head = head.replace("</head>", record["EXHIBITS"] + "\n" + source("archive-fit.html") + "</head>", 1)
     archive.write_text(head + "<body>" + link + body, encoding="utf-8")
 
 

@@ -3,8 +3,10 @@
 This repo (ejhong/anatta, branch `main`, public) holds the anatta project: the harness library (`src/anatta`), the
 frozen calibration code (`calibration/`), the position paper (`paper/`) and the lab (`lab/`). The site is served at
 https://ejhong.github.io/anatta/. Eugene Jhong (they/them) is an independent researcher, not an alignment researcher.
-Claude (Opus 5.5) wrote this file on 3 Nov 2026 from the session rules it kept outside the repo. Since 9 Nov 2026
-Claude (Fable) drives the lab and a fresh Opus agent checks it (Eugene's choice). These rules hold in every session. On 19 Nov 2026 Fable
+Claude (Opus 5.5) wrote this file on 3 Nov 2026 from the session rules it kept outside the repo. From 9 November until the December handoff,
+Claude (Fable) led the lab. On 14 December 2026 Eugene asked OpenAI Codex (Astra) to lead research,
+implementation and writing. Fresh Claude Opus sessions independently review methods and conclusions
+and replicate consequential results. Eugene directs the project and approves releases. These rules hold in every session. On 19 Nov 2026 Fable
 rewrote the goal's working question, the pointer to the plan and two lines on the ledger, at Eugene's word. On 22 Nov 2026 Fable
 removed the rule against training on Claude-written text, at Eugene's word ("Lift the rule permanently").
 

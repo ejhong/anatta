@@ -55,29 +55,33 @@ class Edition(unittest.TestCase):
 
     def test_archive_preservation(self):
         old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
-        source = old["PAGE"].read_text(encoding="utf-8")
+        lib = runpy.run_path(str(HERE / "library.py"))
+        source = runpy.run_path(str(HERE / "build.py"))["public_text"](lib["OLD"]["build"]())
         _, body = old["split"](source)
         archive = self.pages["record/index.html"]
         self.assertTrue(archive.text.endswith(body.rstrip("\n") + "\n</body>\n</html>\n"))
         home = self.pages["index.html"]
         routes = json.loads(re.search(r'id="bookmarks" type="application/json">(.*?)</script>', home.text)[1])
         self.assertEqual(routes, archive.ids)
-        self.assertEqual(len(routes), 442)
+        self.assertEqual(routes, runpy.run_path(str(HERE / "record.py"))["Index"](source).ids)
         self.assertFalse(set(routes).intersection(home.ids))
         self.assertIn("map", routes)
         self.assertIn("geometry", home.ids)
         lab = self.pages["lab.html"]
         parts = json.loads(re.search(r'id="archive-text" type="application/json">(.*?)</script>', lab.text)[1])
-        self.assertEqual(len(set(x[1] for x in parts)), 14)
+        self.assertEqual(parts, [list(r) for r in runpy.run_path(str(HERE / "record.py"))["Index"](source).entries()])
         self.assertTrue(all(key in routes and text for key, label, text in parts))
         self.assertTrue(any(label == "Philosophy" and "Orch OR" in text for _, label, text in parts))
         self.assertTrue(any(key == "g-anatta" for key, _, _ in parts))
-        self.assertEqual(sum(k.startswith("idea-") for k, _, _ in parts), 138)
+        self.assertEqual({k for k, _, _ in parts if k.startswith("idea-")},
+                         {f"idea-{i.n}" for i in lib["OLD"]["load_ideas"]()})
 
     def test_native_text_preservation(self):
         lib = runpy.run_path(str(HERE / "library.py"))
         old = lib["OLD"]
-        clean = lib["clean"]
+        redact = runpy.run_path(str(HERE / "build.py"))["public_text"]
+        def clean(body):
+            return lib["clean"](redact(body))
         html = self.pages["lab.html"].text
         entries = {row.split('id="', 1)[1].split('"', 1)[0]: clean(row) for row in
                    html.split('<details class="entry"')[1:]}
@@ -94,6 +98,49 @@ class Edition(unittest.TestCase):
         for i, row in enumerate(old["SC_ROW_RE"].findall(scorecard), 1):
             for cell in row:
                 self.assertTrue(clean(cell) in entries[f"prediction-{i}"], i)
+
+    def test_source_scope(self):
+        for name, page in self.pages.items():
+            self.assertNotIn("claude.ai/artifact/", page.text, name)
+            self.assertNotIn("fonts.googleapis.com", page.text, name)
+            self.assertIn("not an alignment researcher", page.text, name)
+            if name != "record/index.html":
+                self.assertIn('class="skip"', page.text)
+                self.assertNotIn("Selected findings", page.text)
+        for name in ("index.html", "evidence.html"):
+            page = self.pages[name]
+            self.assertIn("https://arxiv.org/abs/2605.02087", page.links)
+            self.assertIn("Kutasov", page.text)
+            self.assertIn("one of four", page.text)
+        evidence = self.pages["evidence.html"]
+        self.assertIn("methods/seat-recount.py.txt", evidence.links)
+        self.assertIn("methods/witness-WORDING.md.txt", evidence.links)
+        self.assertIn("sources", evidence.ids)
+        self.assertIn("https://ejhong.substack.com/p/an-ai-conditioning-protocol", self.pages["index.html"].links)
+
+    def test_review_diagnostics(self):
+        checks = json.loads((self.out / "sensitivity.json").read_text(encoding="utf-8"))
+        self.assertEqual(checks["04"]["direct_min"], 40)
+        self.assertEqual(checks["05/qwen7/original"]["query"], [0, 50])
+        study = json.loads((self.out / "wording.json").read_text(encoding="utf-8"))
+        for key, row in checks.items():
+            self.assertEqual(row["valid_n"], row["n"])
+            self.assertEqual(row["valid_only"], row["effect"])
+            if key.startswith("05/"):
+                _, model, frame = key.split("/")
+                tests = study["models"][model]["summary"]["contrasts"][frame]
+                self.assertEqual(row["effect"], tests["assistant_minus_tag"]["inferred_pp"][0])
+        self.assertFalse(any(k.startswith("06") for k in checks))
+
+    def test_next_idea(self):
+        lib = runpy.run_path(str(HERE / "library.py"))
+        items = lib["OLD"]["load_ideas"]()
+        item = items[-1]
+        item.n = max(i.n for i in items) + 1
+        target = f"idea-{item.n}"
+        entry = lib["ideas_html"]({target}, [item])
+        self.assertIn(f'id="{target}"', entry)
+        self.assertIn('data-topic="New ideas"', entry)
 
     def test_distribution(self):
         old = runpy.run_path(str(HERE.parent / "so_far/publish.py"))
@@ -127,10 +174,16 @@ class Edition(unittest.TestCase):
 
     def test_collections(self):
         lab = self.pages["lab.html"]
-        self.assertEqual(lab.counts["figure"], 14)
-        self.assertEqual(lab.text.count('class="entry"'), 43 + 138 + 107)
+        lib = runpy.run_path(str(HERE / "library.py"))
+        counts = lib["counts"]()
+        self.assertEqual(lab.counts["figure"], len(re.findall(r"<figure\b", lib["content"]("experiments.html"))))
+        self.assertEqual(lab.text.count('class="entry"'), counts["reports"] + counts["ideas"] + counts["rows"])
+        self.assertNotIn("{{", lab.text)
         self.assertEqual(sum(k.startswith("part-") for k in self.pages["self.html"].ids), 11)
         self.assertIn("orch-or", self.pages["philosophy.html"].ids)
+        home = self.pages["index.html"].text
+        self.assertIn('class="hypothesis-link" href="philosophy.html">Is awakening computable?', home)
+        self.assertIn('href="#philosophy">Does impartiality imply care?', home)
         self.assertIn("shared-k8-both", self.pages["record/index.html"].ids)
         archive = runpy.run_path(str(HERE.parent / "so_far/build.py"))
         counts = Counter()

@@ -11,13 +11,13 @@ python3 -I lab/site/atlas/build.py build/atlas
 ```
 
 Open `build/atlas/index.html` in a browser. Keep the folder together. The landscape, typography,
-four studies, essays, map and searchable library work offline. The earlier record retains its optional web font
-references and external source links. The new pages make no network requests. The sky diagram is a teaching example.
+four studies, essays, map and searchable library work offline. The archive uses local fallback fonts
+and retains external source links except for the former private artifact URL. The new pages make no network requests. The sky diagram is a teaching example.
 The results charts use recorded aggregates. Illustrations are procedural artwork.
 
 ## Editorial structure
 
-- `page.html` and `edition.css` present the four main findings, with code in `studies.js` and `landscape.js`.
+- `page.html` and `edition.css` present the four selected results, with code in `studies.js` and `landscape.js`.
 - `philosophy.html` follows a thought experiment through Orch OR, five possible accounts of
   awakening and the distinction between seeing and caring. Print the page for the illustrated essay.
   The controls and figures are in `book.js`, `plates.js` and `book.css`.
@@ -27,13 +27,14 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
 - `lab.html` opens with an index by research question. `library.py` imports the 43 public chapters,
   14 figures, 138 public ideas and 107 scorecard rows (162 calls) from the earlier edition.
   The original idea filtering still applies. Themes and model group labels are editorial aids.
-  When adding to the archive, check the assignments and update the expected counts.
+  Counts come from the public sources. New items appear as New ideas or New studies pending
+  editorial assignment. Check their assignments when adding to the archive.
 - The Papers tab includes the three checked-in PDFs at their established public paths.
   The Archive tab searches the original text by section. The searchable excerpts and homepage
   routing table use only the public rendered page. `record.py` also adds a link card and
   restores the original tab selection on direct links to exhibits. `#map` is an old URL.
   Use `#geometry` for the new introduction to Shared Map. `record/index.html` retains the
-  entire historical body after a dated navigation bar.
+  historical text and anchors, with a navigation bar and the old private share URL removed.
 - `witness.json` contains aggregate controls only. Check against local saved replies with
   `python3 -BI lab/explore/witness/recount.py | diff - lab/site/atlas/witness.json`.
   There were no incentive trials. The static Opus review is filed under
@@ -52,14 +53,19 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
   `python3 -BI lab/explore/witness/wording_report.py | diff - lab/site/atlas/wording.json`.
   These checks require the lab's private results store. Only aggregates enter the edition.
   `map.html#matched` describes the proposed neutral comparison.
-- `evidence.html` gives the control counts, audit and limits. The dated snapshot under
-  `record/` is generated from the old site, leaving that source and the historical tally intact.
+- `evidence.html` gives the control counts, audit and limits. The copy under `record/` is rebuilt
+  with the original public renderer. This keeps new idea IDs, search and routes in sync even
+  if the legacy HTML has not been regenerated. No change to the historical tally.
 - `figures.json` includes counts from the table pilot, the recount, and K8-both. The November
   dialogue and activation-steering figures in `studies.js` come from chapters 13 and 19 of the
   original record. The three lookup matrices are regenerated directly from the 14 December
   controls. Their position breakdown was post hoc. No preference task was run.
   On the research machine, verify the aggregates with
   `python3 -I lab/site/atlas/make_figures.py | diff - lab/site/atlas/figures.json`.
+- The authors of [Model Spec Midtraining](https://arxiv.org/abs/2605.02087) released
+  the document sets for the 32B comparison. The site reports Anatta's runs and dates the
+  training separately from the December audit. For dose, separate arms, action rates,
+  practice and limitations see the November ledger and the evidence notes.
 - The training figure compares the same 84 pressure items across four checkpoints. Differences
   are the mean of the two mixed runs minus the neutral run. The separate pairwise audit uses
   97 pressure items. These are paired intervals over items or scenarios, conditional on the runs.
@@ -73,8 +79,24 @@ The results charts use recorded aggregates. Illustrations are procedural artwork
 - Offline tests are in `lab/explore/seat/tests`. For an isolated worktree set PYTHONPATH to its
   src directory before invoking pytest with the lab's existing Python.
 
-The exploration is still a pilot. No conclusion about preferences has been graded. Before
-publication check the final release diff and independently review the new paired results.
+## Local review and release scope
+
+This edition covers the research record through Witness 05. The
+current build reads the specific files in `build.py`'s METHODS list from `lab/explore/`
+as UTF-8 plain text. Review these files with the release. Do not replace that list with
+a directory export. The evidence notes include the scripts, protocols and aggregate data
+so a reader can inspect them offline. The files do not include private responses.
+No consumer of the edition needs a model directory. The publication workflow is for main.
+
+Opus's 03–05 methods review is summarized in
+`lab/ledger/checks/2026-12-15-witness-methods.md`. The response includes the sensitivity
+of the primary comparisons to excluding a name, requiring all valid replies and splitting
+by hidden row and requested color. To verify `sensitivity.json` in the lab, run
+`python3 -BI lab/explore/witness/diagnostics05.py` and compare the 03, 04 and 05 sections.
+The reviews concern methods. They do not validate outcomes.
+
+The exploration is still a pilot. No conclusion about preferences has been graded. The paired results
+are exploratory and still need independent outcome review before any stronger claims.
 Keep the existing Pages base URL, the paper URLs and the original record. The builder reads the
 site root from `lab/site/so_far/publish.py`.
 OpenAI Codex wrote the edition and the audit. Claude created the existing lab and site.

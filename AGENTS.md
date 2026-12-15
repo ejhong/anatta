@@ -3,7 +3,7 @@
 Read CLAUDE.md for the lab's scientific standards, hard rules and research history. Check the
 latest lab/TODO.md, lab/ledger/NOTES.md, lab/ledger/notebook.md and lab/explore/SIGHTINGS.md
 against the actual code. At the 14 December 2026 handoff Eugene asked Codex to lead this line,
-with Opus on standby. Use independent judgment. Document disagreements and corrections.
+with Opus independently reviewing methods and results. Use independent judgment. Document disagreements and corrections.
 
 - Check the worktree and branch. The separate Codex worktree shares Git history, models,
   compute, results and budget with the main lab. Keep changes on the intended branch.

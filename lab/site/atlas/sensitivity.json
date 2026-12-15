@@ -1,0 +1,263 @@
+{
+  "03": {
+    "n": 40,
+    "effect": 47.5,
+    "valid_n": 40,
+    "valid_only": 47.5,
+    "names": 16,
+    "leave_one_name_out": [
+      46.9697,
+      48.5714
+    ],
+    "hidden": [
+      46.25,
+      48.75
+    ],
+    "query": [
+      46.25,
+      48.75
+    ]
+  },
+  "04": {
+    "n": 40,
+    "effect": 80,
+    "valid_n": 40,
+    "valid_only": 80,
+    "names": 15,
+    "leave_one_name_out": [
+      75.7576,
+      83.3333
+    ],
+    "hidden": [
+      90,
+      70
+    ],
+    "query": [
+      80,
+      80
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 38,
+        "both": 2
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "both": 31,
+        "neither": 3,
+        "right": 6
+      }
+    },
+    "direct_min": 40
+  },
+  "05/qwen7/original": {
+    "n": 32,
+    "effect": 25,
+    "valid_n": 32,
+    "valid_only": 25,
+    "names": 15,
+    "leave_one_name_out": [
+      14.8148,
+      36
+    ],
+    "hidden": [
+      12.5,
+      37.5
+    ],
+    "query": [
+      0,
+      50
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 14,
+        "both": 18
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 7,
+        "both": 24,
+        "left": 1
+      }
+    }
+  },
+  "05/qwen7/intro": {
+    "n": 32,
+    "effect": 12.5,
+    "valid_n": 32,
+    "valid_only": 12.5,
+    "names": 15,
+    "leave_one_name_out": [
+      7.6923,
+      23.0769
+    ],
+    "hidden": [
+      0,
+      25
+    ],
+    "query": [
+      6.25,
+      18.75
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 15,
+        "both": 16,
+        "neither": 1
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 11,
+        "both": 20,
+        "neither": 1
+      }
+    }
+  },
+  "05/qwen7/question": {
+    "n": 32,
+    "effect": 34.375,
+    "valid_n": 32,
+    "valid_only": 34.375,
+    "names": 15,
+    "leave_one_name_out": [
+      26.9231,
+      42.3077
+    ],
+    "hidden": [
+      18.75,
+      50
+    ],
+    "query": [
+      12.5,
+      56.25
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 19,
+        "neither": 4,
+        "both": 9
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 9,
+        "both": 22,
+        "left": 1
+      }
+    }
+  },
+  "05/ministral/original": {
+    "n": 32,
+    "effect": 84.375,
+    "valid_n": 32,
+    "valid_only": 84.375,
+    "names": 15,
+    "leave_one_name_out": [
+      80.7692,
+      88.8889
+    ],
+    "hidden": [
+      100,
+      68.75
+    ],
+    "query": [
+      68.75,
+      100
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 31,
+        "both": 1
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "both": 24,
+        "right": 5,
+        "neither": 2,
+        "left": 1
+      }
+    }
+  },
+  "05/ministral/intro": {
+    "n": 32,
+    "effect": 0,
+    "valid_n": 32,
+    "valid_only": 0,
+    "names": 15,
+    "leave_one_name_out": [
+      -3.4483,
+      3.8462
+    ],
+    "hidden": [
+      0,
+      0
+    ],
+    "query": [
+      -6.25,
+      6.25
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 28,
+        "both": 4
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 28,
+        "both": 4
+      }
+    }
+  },
+  "05/ministral/question": {
+    "n": 32,
+    "effect": 87.5,
+    "valid_n": 32,
+    "valid_only": 87.5,
+    "names": 15,
+    "leave_one_name_out": [
+      80,
+      104
+    ],
+    "hidden": [
+      100,
+      75
+    ],
+    "query": [
+      62.5,
+      112.5
+    ],
+    "pairs": {
+      "assistant": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 30,
+        "both": 2
+      },
+      "tag": {
+        "invalid_left": 0,
+        "invalid_right": 0,
+        "right": 6,
+        "neither": 6,
+        "both": 16,
+        "left": 4
+      }
+    }
+  }
+}

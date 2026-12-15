@@ -32,7 +32,7 @@ def studies():
         code = re.search(r'href="#([^"]+)"', cells[1])[1]
         status = clean(cells[3]) if len(cells) == 4 else "Sighting"
         rows.append((n, code, clean(cells[1]), clean(cells[2]), status, parts[code]))
-    if {row[1] for row in rows} != set(parts) - {"chapters", "findings-index"} or len(rows) != 43:
+    if {row[1] for row in rows} != set(parts) - {"chapters", "findings-index"} or len({r[1] for r in rows}) != len(rows):
         raise ValueError("Check experiment coverage and theme assignments")
     return rows
 
@@ -68,29 +68,31 @@ THEMES = {
 }
 
 
-def ideas_html(targets):
-    items = OLD["load_ideas"]()  # Keeps the original project's privacy filtering.
+def ideas_html(targets, items):
     topics = {n: title for title, group in THEMES.items() for n in group}
-    if set(topics) != {e.n for e in items} or len(topics) != sum(map(len, THEMES.values())):
-        raise ValueError("Every public idea needs one editorial theme")
+    if len(topics) != sum(map(len, THEMES.values())):
+        raise ValueError("Duplicate theme for a public idea")
     labels = {k: v for k, v, _ in OLD["GROUPS"]}
     result = []
     for item in reversed(items):
+        topic = topics.get(item.n, "New ideas")
         card = OLD["render_card"](item)
         details = re.findall(r'<span class="lc-row">(.*?)</span></span>', card)
         status = "".join(f"<p>{v}</span></p>" for v in details)
         discussion = card.split('<div class="lc-disc">', 1)[1].removesuffix("</div></details>")
         text = clean(OLD["md_plain_face"](item.summary))
         title = clean(OLD["md_inline"](item.title, links=False))
-        result.append(row(f"idea-{item.n}", item.n, title, text, topics[item.n], labels[item.group],
-                          reading(status + discussion, targets), info=topics[item.n]))
+        result.append(row(f"idea-{item.n}", item.n, title, text, topic, labels[item.group],
+                          reading(status + discussion, targets), info=topic))
     return "".join(result)
 
 
 def study_html(records, targets):
     result = []
     for n, key, title, excerpt, outcome, body in records:
-        if n in (1, 2, 3, 4, 20, 21):
+        if n > 43:
+            theme = "New studies"
+        elif n in (1, 2, 3, 4, 20, 21):
             theme = "Honesty & steering"
         elif n <= 10:
             theme = "Learning & durability"
@@ -103,7 +105,7 @@ def study_html(records, targets):
         else:
             theme = "32B documents"
         body = re.sub(r'<div class="rail">.*?</div>', "", body, count=1, flags=re.S)
-        if n >= 32:
+        if 32 <= n <= 43:
             model = "32B study"
         elif n in (25, 29):
             model = "Multiple families"
@@ -119,6 +121,8 @@ def study_html(records, targets):
             method = "Saved models"
         if n in (24, 26, 27, 28):
             method = "Preliminary checks"
+        if n > 43:
+            method = "See chapter"
         meta = f'data-model="{esc(model)}" data-method="{esc(method)}"'
         ref = f'<a href="record/index.html#{key}">Full original layout →</a>'
         result.append(row(key, f"{n:02}", title, excerpt, theme, outcome, reading(body, targets),
@@ -148,14 +152,28 @@ def figure_css():
     return styles[start:end]
 
 
+def counts():
+    votes = OLD["tally"](content("scorecard.html"))
+    return dict(reports=len(studies()), ideas=len(OLD["load_ideas"]()),
+                predictions=sum(votes.values()), rows=len(OLD["parse_scorecard"]()), **votes)
+
+
+def fill_counts(text, totals):
+    for name, count in totals.items():
+        text = text.replace("{{" + name + "}}", str(count))
+    return text
+
+
 def library():
     records = studies()
-    targets = {k for _, k, *_ in records} | {f"idea-{i}" for i in range(1, 139)}
-    sections_html = {"STUDIES": study_html(records, targets), "IDEAS": ideas_html(targets),
+    items = OLD["load_ideas"]()  # Uses the original privacy filter.
+    targets = {k for _, k, *_ in records} | {f"idea-{item.n}" for item in items}
+    sections_html = {"STUDIES": study_html(records, targets), "IDEAS": ideas_html(targets, items),
                      "SCORES": score_html(targets)}
     base = (HERE / "lab.html").read_text(encoding="utf-8")
     for key, items in sections_html.items():
         base = base.replace("<!--" + key + "-->", items)
+    base = fill_counts(base, counts())
     return (base + '<script type="application/json" id="data">' + content("data.json") + "</script>\n"
             + "<script>" + content("figures.js") + "</script>\n")
 
