@@ -1,6 +1,11 @@
 *{box-sizing:border-box}
 :root{--ink:#162f2c;--rust:#a43f20;--paper:#f8f6ee;--sub:#465b55;--line:#c9cabe;--serif:Baskerville,"Iowan Old Style","Times New Roman",serif;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
 html{scroll-behavior:smooth;background:var(--paper);color:var(--ink)}
+/* Each reading surface paints its own paper, even over a dark browser canvas. */
+@media screen{
+ html{color-scheme:only light}
+ body,main,footer{background-color:var(--paper);color:var(--ink)}
+}
 body,figure,p,h1,h2,h3{margin:0}
 body{font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 .defs{position:absolute}
@@ -130,7 +135,7 @@ select{border-radius:4px;border:1px solid #b4b7a8;font-size:14px;background:#f9f
 
 
 .maps figcaption{margin-top:27px}
-.reflection{background:radial-gradient(ellipse at 50% 115%,#edc292,transparent 67%),#efe8d9;padding:110px 0}
+.reflection{--rust:#80311d;background:radial-gradient(ellipse at 50% 115%,#edc292,transparent 67%),#efe8d9;padding:110px 0}
 .reflection .kicker,.reflection h2{text-align:center}
 .reflection h2{margin:.5em 0 .87em;line-height:1.1}
 .essay{max-width:640px;margin:auto}

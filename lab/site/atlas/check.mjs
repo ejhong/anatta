@@ -48,7 +48,7 @@ async function goto(file){
   await wait(450);
   await js("document.fonts.ready.then(()=>true)");
 }
-// Check rendered text against the owning solid background or the darkest contrast gradient stop.
+// Check visible text against the underlying solid fill or the least favorable gradient stop.
 // Cover artwork is inspected separately in the desktop and mobile screenshots.
 function auditReading(){
   const lum=rgb=>{
@@ -56,7 +56,18 @@ function auditReading(){
     return .2126*v[0]+.7152*v[1]+.0722*v[2];
   };
   const ratio=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
-  const parse=c=>(c.match(/[\d.]+/g)||[]).map(Number);
+  // Library heatmaps can resolve to Oklab. Let the browser convert CSS colors to sRGB.
+  const pixel=document.createElement('canvas');
+  pixel.width=pixel.height=1;
+  const ctx=pixel.getContext('2d',{willReadFrequently:true});
+  const parse=c=>{
+    if(/^rgba?\(/.test(c))return c.match(/[\d.]+/g).map(Number);
+    ctx.clearRect(0,0,1,1);
+    ctx.fillStyle=c;
+    ctx.fillRect(0,0,1,1);
+    const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+    return [r,g,b,a/255];
+  };
 
   const errors=[];
   for(const p of document.querySelectorAll('body *:not(script,style)')){
@@ -65,9 +76,12 @@ function auditReading(){
     let base=p,bg;
     while(base){
       const s=getComputedStyle(base),v=parse(s.backgroundColor);
-      if(s.backgroundImage.startsWith('radial-gradient')){
+      if(/^(linear|radial)-gradient/.test(s.backgroundImage)){
         const stops=s.backgroundImage.match(/rgba?\([^)]*\)/g);
-        bg=stops.map(parse);
+        bg=stops.map(stop=>{
+          const [r,g,b,a=1]=parse(stop);
+          return [r,g,b].map((channel,i)=>a*channel+(1-a)*v[i]);
+        });
         break;
       }
       if(v.length===3 || v[3]===1){bg=[v];break}
@@ -85,6 +99,21 @@ async function checkReading(){
   const inspect="("+auditReading.toString()+")()";
   assert.deepEqual(await js(inspect),[]);
   assert.equal(await js("getComputedStyle(el('read')).backgroundColor"),"rgb(248, 246, 238)");
+}
+// A dark host can supply its own page background while retaining the site's ink.
+// Test the actual reading surface, including the chariot passage and its inline link.
+async function checkDarkCanvas(){
+  const result=await js(`(()=>{
+    const host=document.createElement('style');
+    host.textContent='html,body{background:#181818!important}';
+    document.head.append(host);
+    try{
+      const main=document.querySelector('main');
+      return {paper:getComputedStyle(main).backgroundColor,errors:(${auditReading.toString()})()};
+    }finally{host.remove()}
+  })()`);
+  assert.equal(result.paper,"rgb(248, 246, 238)");
+  assert.deepEqual(result.errors,[]);
 }
 async function capture(name,anchor){
   if(anchor)await js("document.querySelector('#"+anchor+"').scrollIntoView({behavior:'instant'})");
@@ -123,6 +152,7 @@ try{
   }else{
   await size(1440,920);
   await goto("index.html");
+  await checkDarkCanvas();
   await capture("home");
   console.log("JS exceptions",errors);
   for(const [w,h] of [[390,844],[600,840],[740,860],[320,660],[768,1024],[1024,740],[1280,800],[1600,900]]){
@@ -156,6 +186,7 @@ try{
   await width(390);
   assert.equal(await js("menu.click();el('links').classList.contains('open')"),true);
   await goto("evidence.html");
+  await checkDarkCanvas();
   await width(390);
   await js("document.querySelectorAll('details').forEach(d=>d.open=true)");
   await capture("evidence");
@@ -170,6 +201,7 @@ try{
     await size(1440,920);
     await goto(page+".html");
     console.log(page);
+    await checkDarkCanvas();
     await capture(page+"-cover");
     await width(1440);
     assert.deepEqual(await js("Array.from(document.querySelectorAll('a[href^=\"#\"]')).filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash)"),[]);
@@ -323,6 +355,13 @@ try{
         await goto("evidence.html");
         await goto("lab.html#studies");
         assert.equal(await js("document.querySelector('.shelf:not([hidden])').id"),"studies");
+      }
+      if(w===390){
+        await checkDarkCanvas();
+        if(page==="self"){
+          await js("document.querySelector('.opening a.inline').parentElement.scrollIntoView({behavior:'instant',block:'center'})");
+          await capture("self-reading");
+        }
       }
       if(w!==768)await capture(page+w,"home");
       if(page==="self")await capture("wording"+w,"wording");

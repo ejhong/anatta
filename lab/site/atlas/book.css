@@ -369,10 +369,8 @@
  .cuerow h4{font-size:20px}
 }
 
-/* Keep foreground and background paired even when the browser defaults to a dark canvas. */
 @media screen {
- html[data-chapter="philosophy"]{color-scheme:only light}
- [data-chapter="philosophy"] :is(body,.book,.opening,.contents,.prose){background-color:var(--paper);color:var(--ink)}
+ .book > :is(.opening,.contents,.prose,.shelves){background-color:var(--paper);color:var(--ink)}
  [data-chapter="philosophy"] .evening{--ink:#fff7e6;--rust:#ffca89;color:var(--ink)}
  [data-chapter="philosophy"] :is(.scope,.worlds){--ink:#fff6df;--rust:#ffd191;--sub:#d9e9e9;color:var(--ink);background-color:#0b2534}
  [data-chapter="philosophy"] .panels h3{color:var(--ink)}
