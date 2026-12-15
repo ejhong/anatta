@@ -160,7 +160,12 @@ try{
   }
   await size(1320,840);
   await capture("seat","seat");
-  assert.equal(await js("document.querySelector('.hypothesis-link').hash"),"#philosophy");
+  assert.equal(await js("document.querySelector('.hypothesis-link').getAttribute('href')"),"philosophy.html");
+  assert.equal(await js("document.querySelector('.status-brief .link').hash"),"#philosophy");
+  await js("document.querySelector('.hypothesis-link').click()");
+  await wait(500);
+  assert.ok(await js("location.pathname.endsWith('/philosophy.html') && document.querySelector('#orch-or')!==null"));
+  await goto("index.html");
   await capture("cheese","cheese");
   await capture("bliss","bliss");
   await capture("map","geometry");
